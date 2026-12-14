@@ -45,24 +45,20 @@
   #restart { background:#a77139; }
   .panel { padding:10px; background:var(--panel); border:1px solid var(--rim); border-top:0; border-radius:0 0 10px 10px; }
   .order { display:grid; gap:8px; }
-  #recruit { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-  .troop-card { display:grid; align-content:start; gap:6px; min-width:0; padding:8px; border:1px solid #56644d; border-top:2px solid #a8c88e; border-radius:8px; background:linear-gradient(#343d32,#2c322d); }
-  .troop-card + .troop-card { border-color:#4b6274; border-top-color:#a6bfdb; background:linear-gradient(#354252,#2b3441); }
+  .order-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .troop-card { display:grid; grid-template-rows:auto 1fr; gap:6px; min-width:0; padding:8px; border:1px solid #56644d; border-top:2px solid #a8c88e; border-radius:8px; background:linear-gradient(#343d32,#2c322d); }
+  #recruit .troop-card + .troop-card { border-color:#4b6274; border-top-color:#a6bfdb; background:linear-gradient(#354252,#2b3441); }
+  .mason-card { border-color:#80634c; border-top-color:#ba936e; background:linear-gradient(#45382f,#332e2b); }
+  .hospital-card { border-color:#567063; border-top-color:#84a38e; background:linear-gradient(#34443c,#2a3732); }
   .troop-card h2 { display:flex; align-items:center; justify-content:space-between; gap:5px; margin:0; font-size:clamp(13px,3.5vw,16px); }
-  .troop-condition { grid-row:3; margin:0; font-size:11px; color:#ffbd9e; }
-  .troop-count { min-width:2ch; color:var(--gold); text-align:right; font-variant-numeric:tabular-nums; }
-  .troop-card button { grid-row:2; min-height:44px; padding:5px 3px; }
-  button strong, button small { display:block; }
-  button small { font-size:11px; margin-top:2px; }
+  .troop-count { min-width:2ch; color:var(--gold); text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .troop-card button { min-height:50px; padding:5px; line-height:1.2; }
+  .troop-card button strong, .troop-card button small { display:block; }
+  .troop-card button small { font-size:11px; margin-top:3px; }
   [hidden] { display:none!important; }
-  .mason-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-  .mason-controls button { background:linear-gradient(#514236,#3e332d); color:#fae0b7; border-color:#997453; padding:5px; }
-  .hospital-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-  .hospital-controls button { background:linear-gradient(#34483e,#2a3934); border-color:#64816f; padding:5px; }
-  #expand-hospital { grid-column:1/-1; }
-  #mason-status, #hospital-status, #casualty-status { margin:0; color:var(--muted); font-size:12px; text-align:center; }
-  #casualty-status { color:#ffbd9e; }
-  #push-status { margin:0; text-align:center; font-size:12px; color:var(--muted); }
+  .order-status { display:grid; gap:4px; padding:8px 2px 0; border-top:1px solid var(--rim); }
+  .order-status p { margin:0; color:var(--muted); font-size:12px; line-height:1.35; }
+  .order-status #casualty-status { color:#ffbd9e; }
 </style>
 <main>
   <div class="siege-layout">
@@ -82,20 +78,37 @@
       </div>
       <section class="panel" aria-label="Garrison orders">
         <div class="order">
-          <div id="recruit"></div>
-          <div class="mason-controls">
-            <button id="builder"><strong>Hire dwarf builder</strong><small id="builder-cost"></small></button>
-            <button id="carrier"><strong>Hire stone carrier</strong><small id="carrier-cost"></small></button>
+          <div class="order-grid" id="recruit"></div>
+          <div class="order-grid">
+            <article class="troop-card mason-card">
+              <h2>Dwarf builders <span class="troop-count" id="builder-count"></span></h2>
+              <button id="builder"><strong>Hire dwarf builder</strong><small id="builder-cost"></small></button>
+            </article>
+            <article class="troop-card mason-card">
+              <h2>Stone carriers <span class="troop-count" id="carrier-count"></span></h2>
+              <button id="carrier"><strong>Hire stone carrier</strong><small id="carrier-cost"></small></button>
+            </article>
           </div>
-          <p id="mason-status" aria-live="polite" hidden></p>
-          <p id="push-status" role="status" hidden></p>
-          <div class="hospital-controls">
-            <button id="medic"><strong>Hire medic</strong><small id="medic-cost"></small></button>
-            <button id="bearer"><strong>Hire stretcher bearers</strong><small id="bearer-cost"></small></button>
+          <div class="order-grid">
+            <article class="troop-card hospital-card">
+              <h2>Medics <span class="troop-count" id="medic-count"></span></h2>
+              <button id="medic"><strong>Hire medic</strong><small id="medic-cost"></small></button>
+            </article>
+            <article class="troop-card hospital-card">
+              <h2>Stretcher teams <span class="troop-count" id="bearer-count"></span></h2>
+              <button id="bearer"><strong>Hire stretcher bearers</strong><small id="bearer-cost"></small></button>
+            </article>
+          </div>
+          <article class="troop-card hospital-card">
+            <h2>Hospital beds <span class="troop-count" id="bed-count"></span></h2>
             <button id="expand-hospital"><strong>Expand hospital</strong><small id="expand-hospital-cost"></small></button>
+          </article>
+          <div class="order-status" id="order-status" aria-live="polite" hidden>
+            <p id="mason-status" hidden></p>
+            <p id="push-status" hidden></p>
+            <p id="hospital-status" hidden></p>
+            <p id="casualty-status" hidden></p>
           </div>
-          <p id="hospital-status"></p>
-          <p id="casualty-status" aria-live="polite" hidden></p>
         </div>
       </section>
     </div>
@@ -469,9 +482,9 @@ const cards = Object.entries(troops).map(([kind, troop]) => {
   count.className = 'troop-count';
   heading.append(title,count);
   const condition = document.createElement('p');
-  condition.className = 'troop-condition';
   condition.hidden = true;
-  card.append(heading,condition);
+  get('order-status').append(condition);
+  card.append(heading);
   const recruit = makeButton(card, 'Hire ' + troop.singular, troop.cost + ' gold', () => {
     if (game.wall <= 0 || game.gold < troop.cost) return;
     const unit = makeUnit(kind);
@@ -552,6 +565,10 @@ get('restart').onclick = () => {
   cards[0].recruit.focus();
   save();
 };
+function setUnitCount(element,total,singular,plural) {
+  setText(element,String(total));
+  element.setAttribute('aria-label',total + ' ' + (total === 1 ? singular : plural));
+}
 function update() {
   const alive = game.wall > 0;
   setText(get('gold'), Math.floor(game.gold) + ' gold');
@@ -565,10 +582,11 @@ function update() {
     setText(get(role+'-cost'),cost+' gold');
     get(role).disabled = !alive || game.gold < cost;
   }
-  setText(get('medic-cost'),medicCost + ' gold · ' + game.medics + (game.medics === 1 ? ' medic' : ' medics'));
+  setText(get('medic-cost'),medicCost + ' gold');
+  setUnitCount(get('medic-count'),game.medics,'medic','medics');
   get('medic').disabled = !alive || game.gold < medicCost;
-  const teams = game.bearers.length;
-  setText(get('bearer-cost'),bearerCost + ' gold · ' + teams + (teams === 1 ? ' team' : ' teams'));
+  setText(get('bearer-cost'),bearerCost + ' gold');
+  setUnitCount(get('bearer-count'),game.bearers.length,'stretcher team','stretcher teams');
   get('bearer').disabled = !alive || game.gold < bearerCost;
   setText(get('expand-hospital-cost'),hospitalBedCost + ' gold · +1 bed');
   get('expand-hospital').disabled = !alive || game.gold < hospitalBedCost;
@@ -577,8 +595,12 @@ function update() {
   const pickup = patients.filter(unit => unit.fieldTime != null).length;
   const bedQueue = patients.filter(unit => unit.bedTime != null).length;
   const enRoute = patients.length - treated - pickup - bedQueue;
+  const beds = get('bed-count');
+  setText(beds,treated + '/' + game.hospitalBeds);
+  beds.setAttribute('aria-label',treated + ' of ' + game.hospitalBeds + ' beds occupied');
   const hospitalStatus = get('hospital-status');
-  setText(hospitalStatus,['Beds ' + treated + '/' + game.hospitalBeds,pickup ? pickup + ' awaiting pickup' : '',
+  hospitalStatus.hidden = !(pickup || enRoute || bedQueue);
+  setText(hospitalStatus,[pickup ? pickup + ' awaiting pickup' : '',
     enRoute ? enRoute + ' on stretchers' : '',bedQueue ? bedQueue + ' waiting for a bed' : ''].filter(Boolean).join(' · '));
   const lossStatus = get('casualty-status');
   const fieldLosses = game.losses.field;
@@ -589,17 +611,18 @@ function update() {
   const masonStatus = get('mason-status');
   const builders = game.masons.filter(dwarf => dwarf.role === 'builder').length;
   const stoneCarriers = game.masons.length - builders;
+  setUnitCount(get('builder-count'),builders,'dwarf builder','dwarf builders');
+  setUnitCount(get('carrier-count'),stoneCarriers,'stone carrier','stone carriers');
   const loads = game.breaches.reduce((total,breach) => total + (breach.stone ?? 0),0);
   const needed = game.breaches.length * loadsToSeal;
-  const crew = builders + (builders === 1 ? ' builder' : ' builders') + ' · ' + stoneCarriers + (stoneCarriers === 1 ? ' carrier' : ' carriers');
   const repair = needed ? loads + '/' + needed + ' stone laid in tunnels'
-    : game.patches.length ? 'All tunnels sealed' : 'Waiting for a breach';
+    : game.patches.length && !game.stairRepairs.length ? 'All tunnels sealed' : '';
   const stairLoads = game.stairRepairs.reduce((total,stair) => total + stair.stone,0);
   const stairWork = game.stairRepairs.length
     ? stairLoads + '/' + game.stairRepairs.length * loadsToRebuildStair + ' stone laid in stairs' : '';
   const stock = [...game.breaches,...game.stairRepairs].reduce((total,site) => total + (site.stock ?? 0),0);
-  masonStatus.hidden = !(game.masons.length || needed || game.patches.length || stairWork);
-  setText(masonStatus,[crew,repair,stairWork,stock ? stock + ' stone stacked' : ''].filter(Boolean).join(' · '));
+  masonStatus.hidden = !(repair || stairWork || stock);
+  setText(masonStatus,[repair,stairWork,stock ? stock + ' stone stacked' : ''].filter(Boolean).join(' · '));
   const onWall = game.enemies.filter(enemy => enemy.stage === 'wall' || enemy.stage === 'stair').length;
   const inside = game.enemies.filter(enemy => enemy.stage === 'courtyard').length;
   const atKeep = game.enemies.filter(enemy => enemy.stage === 'keep').length;
@@ -633,12 +656,14 @@ function update() {
     const recovering = wounded ? wounded + ' recovering' : '';
     const reserve = kind === 'archer' ? Math.max(0,ready - firingCapacity) : 0;
     const standingBy = reserve ? reserve + ' in reserve' : '';
-    condition.hidden = !duty && !recovering && !standingBy;
-    setText(condition,[duty,recovering,standingBy].filter(Boolean).join(' · '));
-    setText(count, String(total));
-    count.setAttribute('aria-label', total + ' ' + (total === 1 ? troop.singular : troop.plural));
+    const activity = [duty,recovering,standingBy].filter(Boolean);
+    condition.hidden = !activity.length;
+    setText(condition,activity.length ? [troop.name,...activity].join(' · ') : '');
+    setUnitCount(count,total,troop.singular,troop.plural);
     recruit.disabled = !alive || game.gold < troop.cost;
   }
+  get('order-status').hidden = [masonStatus,hospitalStatus,lossStatus,get('push-status'),...cards.map(card => card.condition)]
+    .every(status => status.hidden);
 }
 function stepToward(position, target, distance) {
   return position + Math.sign(target - position) * Math.min(distance, Math.abs(target - position));
