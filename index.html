@@ -25,6 +25,7 @@
   }
   header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
   h1 { margin:0; font:700 clamp(24px,7vw,38px)/1 Georgia,serif; letter-spacing:.07em; text-transform:uppercase; text-shadow:0 2px #18151f; }
+  .game-version { display:inline-block; margin-left:.25em; color:var(--muted); font:600 11px system-ui,sans-serif; letter-spacing:0; text-transform:none; text-shadow:none; vertical-align:middle; white-space:nowrap; }
   button { color:inherit; border:1px solid var(--rim); background:linear-gradient(#393845,#2b2b35); border-radius:4px; min-height:44px; font:inherit; cursor:pointer; touch-action:manipulation; }
   button:focus-visible { outline:3px solid white; outline-offset:2px; }
   button:disabled { opacity:.48; cursor:default; }
@@ -97,7 +98,7 @@
   <div class="siege-layout">
     <div class="game-column">
       <header>
-        <h1>Last Watch</h1>
+        <h1>Last Watch <small class="game-version">v0.1.0</small></h1>
         <div class="header-controls">
           <button id="sound" type="button" aria-label="Sound effects" aria-pressed="true">Sound on</button>
           <button id="pause" type="button">Pause</button>
@@ -156,7 +157,7 @@
       </section>
       <section>
         <h3>Breaches and stairs</h3>
-        <p>Explosive carriers can open a tunnel through the wall. Stone carriers haul supplies and dwarf builders lay them. The tunnel closes after 12 loads. A damaged stair needs 3 more before troops can use it again.</p>
+        <p>Explosive carriers can open a tunnel through the wall. Stone carriers haul supplies and builders lay them. The tunnel closes after 12 loads. A damaged stair needs 3 more before troops can use it again.</p>
       </section>
       <section>
         <h3>The field hospital</h3>
@@ -2643,19 +2644,38 @@ function drawTunnel({x,stone = 0}) {
   rect(x-27,290,54,3,'#bab092');
 
   const y = breachExit - 28;
-  const rearMouth = [[x-24,y+28],[x-21,y+10],[x-12,y+5],[x+12,y+5],[x+21,y+10],[x+24,y+28]];
-  polygon([[x-32,y+28],[x-27,y+7],[x-17,y],[x+17,y],[x+27,y+7],[x+32,y+28]],'#a18e80');
-  polygon(rearMouth,'#26232b');
-  for (const side of [-1,1]) {
-    polygon([[x+side*13,y],[x+side*16,y],[x+side*13,y+5],[x+side*11,y+5]],'#564c50');
-    polygon([[x+side*24,y+5],[x+side*26,y+7],[x+side*20,y+12],[x+side*19,y+10]],'#62565a');
-    rect(x+side*26-3,y+18,6,1,'#6b5c5e');
+  const seed = Math.round(x*10);
+  const outline = [[-24,28],[-25,23],[-21,20],[-22,13],[-16,12],[-17,7],[-10,8],[-9,3],[-2,2],
+    [5,6],[11,4],[13,9],[19,8],[20,14],[24,16],[21,21],[26,24],[24,28]];
+  const rearMouth = outline.map(([dx,dy],i) => [
+    x+dx+Math.floor(artNoise(seed+i,81)*5)-2,
+    y+dy+(dy===28 ? 0 : Math.floor(artNoise(seed+i,82)*5)-2)
+  ]);
+  polygon([[x-37,y+26],[x-33,y+14],[x-25,y+13],[x-26,y+6],[x-17,y+6],[x-13,y],[x-6,y+2],
+    [x+1,y-4],[x+11,y],[x+20,y-1],[x+21,y+6],[x+30,y+8],[x+28,y+15],
+    [x+34,y+17],[x+33,y+24],[x+38,y+28],[x-33,y+30]],'#4b454c');
+  polygon([[x-26,y+25],[x+22,y+25],[x+34,y+36],[x+27,y+39],[x-14,y+36],[x-30,y+39]],'#564c47');
+  polygon(rearMouth,'#252229');
+  for (const [i,edge] of [1,4,5,8,11,13,15,16].entries()) {
+    const [px,py] = rearMouth[edge];
+    const direction = px<x ? -1 : 1;
+    const dx = 4+Math.floor(artNoise(seed+i,83)*6);
+    const dy = 2+Math.floor(artNoise(seed+i,84)*4);
+    polygon([[px,py],[px+direction*dx,py-dy],[px+direction*(dx+1),py+1],
+      [px+direction*3,py+4]],stoneFace[(i+2)%stoneFace.length]);
+    if (i%2===0) rect(px+direction*dx/2-1,py-dy+1,3,1,'#998b84');
   }
-  polygon([[x-24,y+26],[x+24,y+26],[x+31,y+39],[x-28,y+37]],'#5b4e47');
-  polygon([[x-33,y+29],[x-27,y+25],[x-19,y+32],[x-26,y+35]],'#a18d6b');
-  polygon([[x+19,y+33],[x+28,y+27],[x+36,y+35],[x+26,y+38]],'#948059');
+  for (let i=0;i<12;i++) {
+    const side = i%2 ? 1 : -1;
+    const rx = x+side*(20+Math.floor(artNoise(seed+i,85)*18));
+    const ry = y+28+Math.floor(artNoise(seed+i,86)*13);
+    const width = 2+Math.floor(artNoise(seed+i,87)*7);
+    polygon([[rx-width,ry+2],[rx-2,ry-2],[rx+width-2,ry-3],[rx+width,ry+1],[rx+1,ry+4]],
+      stoneFace[i%stoneFace.length]);
+    if (i%3===0) rect(rx-2,ry-1,width,1,'#a29386');
+  }
   if (stone) {
-    drawTunnelFill(x,y+28,6,rearMouth,stone);
+    drawTunnelFill(x,y+28,7,rearMouth,stone);
     if (stone < 7) {
       // Timber braces mark the early masonry work at the mouth.
       for (const side of [-1,1]) {
