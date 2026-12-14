@@ -152,7 +152,7 @@
       </section>
       <section>
         <h3>Swordsmen and ladders</h3>
-        <p>Swordsmen fight on the wall and in the courtyard. They push ladders off automatically. One takes 4 seconds, two take 2. If an enemy reaches the top, the push starts over.</p>
+        <p>Swordsmen fight on the wall and in the courtyard. They push ladders off automatically. One takes 4 seconds, two take 3. If an enemy reaches the top, the push starts over.</p>
       </section>
       <section>
         <h3>Breaches and stairs</h3>
@@ -178,6 +178,7 @@ const ladderPickupReach = 135;
 const ladderSupply = 3;
 const groupedAttacksAt = 90;
 const pushTime = 4;
+const pairedPushTime = 3;
 const fallTime = .42;
 const ladderDropDistance = 54;
 const archerLine = 305;
@@ -1693,7 +1694,15 @@ function attackWithDefenders(dt) {
     ladder.push.blocked = false;
   }
   const freeSwords = swords.filter(unit => !ladderPushes.has(unit));
-  const wallGuards = assignWallGuards(freeSwords,yardGuards,melee);
+  const wallThreatXs = [...game.ladders.filter(raisedLadder).map(ladder => ladder.x+ladderOffset),
+    ...melee.filter(enemy => enemy.hp > 0).map(enemy => enemy.x)];
+  let swordFront = null;
+  if (wallThreatXs.length) {
+    const left = Math.min(...wallThreatXs);
+    const right = Math.max(...wallThreatXs);
+    swordFront = {center:(left+right)/2,width:right-left};
+  }
+  const wallGuards = swordFront ? assignWallGuards(freeSwords,yardGuards,melee) : new Map();
   const countershots = pendingCountershots(ranged);
   updateWallFront(ranged,melee,dt);
   const archers = game.units.filter(unit => unit.kind === 'archer' && fitToFight(unit));
@@ -1724,10 +1733,10 @@ function attackWithDefenders(dt) {
   const courtyardArchers = assignCourtyardArchers(interior,freeSwords,yardGuards,ranged,melee,countershots,firingPosts,keepTargets);
   const wallPosts = new Map();
   const swordsOnWall = freeSwords.filter(unit => !yardGuards.has(unit) && !wallGuards.has(unit)).sort(leftToRight);
-  const totalSwords = game.units.filter(unit => unit.kind === 'sword' && !unit.dead).length;
+  const wallSpan = canvas.width - 2*deckInset;
   swordsOnWall.forEach((unit,index) => {
-    const station = game.wallFront ? battlePostX(index,swordsOnWall.length,game.wallFront)
-      : swordsOnWall.length === totalSwords ? unit.home : formationX(index,swordsOnWall.length);
+    const station = swordFront ? battlePostX(index,swordsOnWall.length,swordFront)
+      : deckInset+wallSpan*(index+.5)/swordsOnWall.length;
     wallPosts.set(unit,station);
   });
   game.units.forEach((unit,index) => {
@@ -1907,7 +1916,7 @@ function attackWithDefenders(dt) {
       order.progress = 0;
       continue;
     }
-    order.progress += dt * order.ready;
+    order.progress += order.ready === 2 ? dt * pushTime / pairedPushTime : dt;
     if (order.progress >= pushTime - 1e-8) pushLadderOff(ladder);
   }
 }
