@@ -102,7 +102,7 @@
   <div class="siege-layout">
     <div class="game-column">
       <header>
-        <h1>Last Watch <small class="game-version">v0.1.1</small></h1>
+        <h1>Last Watch <small class="game-version">v0.1.2</small></h1>
         <div class="header-controls">
           <button id="sound" type="button" aria-label="Sound effects" aria-pressed="true">Sound on</button>
           <button id="pause" type="button">Pause</button>
@@ -223,6 +223,8 @@ const stairs = [{x:194},{x:400},{x:606}];
 const stairDamageReach = 46;
 const breachExit = 384;
 const keepGate = {x:400,y:480};
+const keepMaxHealth = 180;
+const keepHitInterval = .6;
 const breachWidth = 60;
 const breachBounds = {left:54,right:746};
 const tunnelAccessReach = 150;
@@ -247,7 +249,7 @@ const troops = {
   sword: {name:'Swordsmen', singular:'swordsman', plural:'swordsmen', cost:35, health:90, melee:26, delay:.87, colour:'#a9cce9'}
 };
 const saveKey = 'last-watch-siege-v1';
-const saveVersion = 11;
+const saveVersion = 12;
 function siegePressure() { return Math.min(22,1 + game.siegeTime / 52); }
 function passiveGoldRate(siegeTime) {
   return 2 - Math.min(.6,Math.max(0,(siegeTime-groupedAttacksAt)/200));
@@ -324,7 +326,7 @@ function stretcherTeam(position = keepGate) {
 }
 function fresh() {
   return {
-    version:saveVersion, gold:65, wall:100, siegeTime:0, spawned:0, units:starterGarrison(), enemies:[], arrows:[], nextEnemyId:1,
+    version:saveVersion, gold:65, wall:keepMaxHealth, keepNextHit:0, siegeTime:0, spawned:0, units:starterGarrison(), enemies:[], arrows:[], nextEnemyId:1,
     ladders:[], breaches:[], stairRepairs:[], masons:[dwarfMason('builder',{x:304,y:485}),dwarfMason('carrier',stoneStockpile)], medics:1, bearers:[stretcherTeam(stretcherStaging)], patches:[], nextLadderId:1,
     spawn:4, paused:false, wallFront:null, hospitalBeds:startingHospitalBeds, losses:{field:0,hospital:0}, savedAt:Date.now()
   };
@@ -333,6 +335,8 @@ function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(saveKey));
     if (!Array.isArray(saved?.units) || !Array.isArray(saved.enemies)) return fresh();
+    if (!(saved.version >= 12)) saved.wall = Math.round((saved.wall ?? 100)*keepMaxHealth/100);
+    saved.keepNextHit ??= 0;
     saved.arrows ??= [];
     saved.nextEnemyId ??= 1;
     saved.masons ??= [];
@@ -638,11 +642,14 @@ function setUnitCount(element,total,singular,plural) {
   setText(element,String(total));
   element.setAttribute('aria-label',total + ' ' + (total === 1 ? singular : plural));
 }
+function keepHealthPercent() {
+  return game.wall > 0 ? Math.max(1,Math.round(game.wall*100/keepMaxHealth)) : 0;
+}
 function update() {
   const alive = game.wall > 0;
   setText(get('gold'), Math.floor(game.gold) + ' gold');
   setText(get('siege'), 'Siege ' + siegeClock());
-  setText(get('wall'), 'Keep ' + game.wall + '%');
+  setText(get('wall'), 'Keep ' + keepHealthPercent() + '%');
   setText(get('pause'), game.paused ? 'Resume' : 'Pause');
   get('pause').disabled = !alive;
   get('end').hidden = alive;
@@ -1042,9 +1049,11 @@ function advanceInside(enemy,dt) {
       enemy.time = .8;
     }
   } else if (enemy.stage === 'keep') {
-    enemy.time -= dt;
-    if (enemy.time <= 0) {
+    enemy.time = Math.max(0,enemy.time - dt);
+    // Ready attackers take turns striking the gate instead of all hitting in the same frame.
+    if (enemy.time === 0 && game.wall > 0 && game.siegeTime >= game.keepNextHit - 1e-8) {
       game.wall = Math.max(0, game.wall - Math.min(11,3 + Math.floor(siegePressure())));
+      game.keepNextHit = game.siegeTime + keepHitInterval;
       enemy.time = 2.3;
       effects.push({x:enemy.x-9,y:keepGate.y,toX:enemy.x+9,toY:keepGate.y+12,colour:'#ff9576',life:.25});
     }
@@ -2416,7 +2425,7 @@ function drawKeep(damage) {
   }
 }
 function updateKeepScenery() {
-  const health = keepPreviewHealth ?? game.wall;
+  const health = keepPreviewHealth ?? keepHealthPercent();
   const damage = Math.max(0,Math.min(10,Math.floor((100-health)/10)));
   if (damage === cachedKeepDamage) return;
   const {x,y,width,height} = keepArea;
