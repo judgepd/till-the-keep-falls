@@ -15,7 +15,8 @@
   button:focus-visible { outline:3px solid white; outline-offset:2px; }
   button:disabled { opacity:.48; cursor:default; }
   button:not(:disabled):active { filter:brightness(1.3); }
-  #pause { padding:0 13px; }
+  .header-controls { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; }
+  .header-controls button { padding:0 10px; white-space:nowrap; }
   .stats { display:flex; justify-content:space-between; gap:8px; padding:8px 10px; background:#252430; border:1px solid var(--rim); border-bottom:0; border-radius:4px 4px 0 0; font-variant-numeric:tabular-nums; }
   .stats span:first-child { color:#ffcc8a; }
   .field { position:relative; aspect-ratio: 16/11; border:1px solid var(--rim); background:#54534c; }
@@ -45,14 +46,19 @@
   .hospital-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
   .hospital-controls button { background:linear-gradient(#34483e,#2a3934); border-color:#64816f; padding:5px; }
   #expand-hospital { grid-column:1/-1; }
-  #test-breach { justify-self:center; padding:0 13px; font-size:12px; background:#252c2d; }
   #mason-status, #hospital-status, #casualty-status { margin:0; color:var(--muted); font-size:12px; text-align:center; }
   #casualty-status { color:#ffbd9e; }
   #push-status { margin:0; text-align:center; font-size:12px; color:var(--muted); }
   footer { margin-top:9px; text-align:center; color:var(--muted); font-size:12px; }
 </style>
 <main>
-  <header><h1>Last Watch</h1><button id="pause">Pause</button></header>
+  <header>
+    <h1>Last Watch</h1>
+    <div class="header-controls">
+      <button id="sound" type="button" aria-label="Sound effects" aria-pressed="true">Sound on</button>
+      <button id="pause" type="button">Pause</button>
+    </div>
+  </header>
   <div class="stats"><span id="gold"></span><span id="siege"></span><span id="wall"></span></div>
   <div class="field">
     <canvas id="battle" width="800" height="550" aria-label="Attackers cross the field toward a battlement above the courtyard, where dwarf carriers deliver stone and builders repair breaches"></canvas>
@@ -75,7 +81,6 @@
       </div>
       <p id="hospital-status"></p>
       <p id="casualty-status" aria-live="polite" hidden></p>
-      <button id="test-breach">Open test breach</button>
     </div>
   </section>
   <footer>Swordsmen push ladders whenever they can. Stretcher teams collect wounded defenders for the field hospital.</footer>
@@ -327,6 +332,87 @@ function save() {
 function setText(element, value) {
   if (element.textContent !== value) element.textContent = value;
 }
+const battleSoundKey = 'last-watch-sound';
+const soundEffects = {
+  bow:     {duration:.15, gap:.10, volume:.24, from:520, to:170, noise:.70, cutoff:2500},
+  impact:  {duration:.11, gap:.12, volume:.23, from:215, to:95,  noise:.57, cutoff:1700},
+  clash:   {duration:.22, gap:.16, volume:.30, from:770, to:380, noise:.45, cutoff:3300},
+  ladder:  {duration:.38, gap:.18, volume:.50, from:180, to:69,  noise:.68, cutoff:1150},
+  breach:  {duration:.72, gap:.25, volume:.78, from:95,  to:40,  noise:.79, cutoff:580},
+  repair:  {duration:.27, gap:.22, volume:.40, from:300, to:165, noise:.42, cutoff:1100},
+  recruit: {duration:.19, gap:.12, volume:.31, from:330, to:510, noise:.04, cutoff:1200},
+  defeat:  {duration:.85, gap:1,   volume:.56, from:190, to:69,  noise:.10, cutoff:440}
+};
+const soundControl = get('sound');
+const AudioEngine = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+let soundEnabled = true;
+try { soundEnabled = localStorage.getItem(battleSoundKey) !== 'off'; } catch {}
+let battleAudio;
+function updateSoundControl() {
+  soundControl.hidden = !AudioEngine;
+  soundControl.setAttribute('aria-pressed',String(soundEnabled));
+  setText(soundControl,soundEnabled ? 'Sound on' : 'Sound off');
+}
+async function unlockBattleAudio() {
+  if (!AudioEngine || !soundEnabled) return;
+  try {
+    if (!battleAudio) {
+      const context = new AudioEngine();
+      const master = context.createGain();
+      master.gain.value = .34;
+      master.connect(context.destination);
+      battleAudio = {context,master,buffers:new Map(),lastPlayed:new Map()};
+    }
+    if (battleAudio.context.state !== 'running') await battleAudio.context.resume();
+  } catch {
+    // Audio can be blocked by browser settings. The siege remains playable.
+  }
+}
+function soundBuffer(context,{duration,volume,from,to,noise,cutoff}) {
+  const buffer = context.createBuffer(1,Math.ceil(context.sampleRate*duration),context.sampleRate);
+  const samples = buffer.getChannelData(0);
+  const filter = 1 - Math.exp(-2*Math.PI*cutoff/context.sampleRate);
+  let phase = 0;
+  let smoothNoise = 0;
+  let seed = 731;
+  for (let i=0;i<samples.length;i++) {
+    const progress = i/samples.length;
+    phase += 2*Math.PI*(from+(to-from)*progress)/context.sampleRate;
+    seed = (Math.imul(seed,1664525)+1013904223) >>> 0;
+    smoothNoise += (seed/2147483648-1-smoothNoise)*filter;
+    const tone = .7*Math.sin(phase)+.3*Math.sin(1.67*phase);
+    const envelope = Math.min(1,progress*45)*(1-progress)**2;
+    samples[i] = volume*envelope*((1-noise)*tone+noise*smoothNoise);
+  }
+  return buffer;
+}
+function playBattleSound(name) {
+  if (!soundEnabled || battleAudio?.context.state !== 'running') return;
+  const {context,master,buffers,lastPlayed} = battleAudio;
+  const effect = soundEffects[name];
+  const now = context.currentTime;
+  if (now-(lastPlayed.get(name) ?? -Infinity) < effect.gap) return;
+  lastPlayed.set(name,now);
+  if (!buffers.has(name)) buffers.set(name,soundBuffer(context,effect));
+  const source = context.createBufferSource();
+  source.buffer = buffers.get(name);
+  source.connect(master);
+  source.start();
+}
+soundControl.onclick = async () => {
+  soundEnabled = !soundEnabled;
+  try { localStorage.setItem(battleSoundKey,soundEnabled ? 'on' : 'off'); } catch {}
+  updateSoundControl();
+  if (battleAudio) battleAudio.master.gain.value = soundEnabled ? .34 : 0;
+  if (soundEnabled) {
+    await unlockBattleAudio();
+    playBattleSound('recruit');
+  }
+};
+document.addEventListener('click',event => {
+  if (event.target !== soundControl) void unlockBattleAudio();
+},{capture:true});
+updateSoundControl();
 function makeButton(parent, label, description, action) {
   const button = document.createElement('button');
   button.innerHTML = '<strong></strong><small></small>';
@@ -353,6 +439,7 @@ const cards = Object.entries(troops).map(([kind, troop]) => {
   const recruit = makeButton(card, 'Hire ' + troop.singular, troop.cost + ' gold', () => {
     if (game.wall <= 0 || game.gold < troop.cost) return;
     const unit = makeUnit(kind);
+    playBattleSound('recruit');
     game.gold -= troop.cost;
     game.units.push(unit);
     makeRoomAtCenter(game.units,unit);
@@ -375,22 +462,16 @@ for (const [role,cost] of Object.entries(dwarfCosts)) {
     if (game.wall <= 0 || game.gold < cost) return;
     game.gold -= cost;
     game.masons.push(dwarfMason(role));
+    playBattleSound('recruit');
     update();
     save();
   };
 }
-get('test-breach').onclick = () => {
-  const location = testBreachLocation();
-  if (game.wall <= 0 || location === null) return;
-  openBreach(location);
-  update();
-  render();
-  save();
-};
 get('medic').onclick = () => {
   if (game.wall <= 0 || game.gold < medicCost) return;
   game.gold -= medicCost;
   game.medics++;
+  playBattleSound('recruit');
   update();
   save();
 };
@@ -398,6 +479,7 @@ get('bearer').onclick = () => {
   if (game.wall <= 0 || game.gold < bearerCost) return;
   game.gold -= bearerCost;
   game.bearers.push(stretcherTeam());
+  playBattleSound('recruit');
   update();
   save();
 };
@@ -405,6 +487,7 @@ get('expand-hospital').onclick = () => {
   if (game.wall <= 0 || game.gold < hospitalBedCost) return;
   game.gold -= hospitalBedCost;
   game.hospitalBeds++;
+  playBattleSound('repair');
   const occupied = game.units.filter(unit => unit.atHospital).length;
   const queue = game.units.filter(unit => unit.recovering && unit.bedTime != null);
   fillAvailableBeds(queue,game.hospitalBeds - occupied);
@@ -467,7 +550,6 @@ function update() {
   lossStatus.hidden = !fieldLosses && !hospitalLosses;
   setText(lossStatus,[fieldLosses ? fieldLosses + ' lost awaiting pickup' : '',
     hospitalLosses ? hospitalLosses + ' lost awaiting a bed' : ''].filter(Boolean).join(' · '));
-  get('test-breach').disabled = !alive || testBreachLocation() === null;
   const masonStatus = get('mason-status');
   const builders = game.masons.filter(dwarf => dwarf.role === 'builder').length;
   const stoneCarriers = game.masons.length - builders;
@@ -620,6 +702,7 @@ function arrowAccuracy(distance) {
 }
 function flyArrow(shooter,target,damage,hostile = false) {
   showAttack(shooter,target,'shoot');
+  playBattleSound('bow');
   const distance = distanceBetween(shooter,target);
   const duration = Math.min(.58,Math.max(.18,distance / 620));
   const willHit = Math.random() < arrowAccuracy(distance);
@@ -654,6 +737,7 @@ function advanceArrows(dt) {
     if (arrow.life > 0) return true;
     const hit = !arrow.lostTarget && arrow.damage > 0;
     if (hit) {
+      playBattleSound('impact');
       if (arrow.hostile) {
         wound(target,arrow.damage);
         if (target.kind === 'archer' && fitToFight(target) && arrow.shooterId != null) {
@@ -670,6 +754,7 @@ function advanceArrows(dt) {
 }
 function hurtDefender(unit, damage, enemy) {
   showAttack(enemy,unit,'swing');
+  playBattleSound('clash');
   wound(unit,damage);
   effects.push({x:enemy.x, y:enemy.y, toX:unit.x, toY:unit.y, colour:'#ff9e9b', life:.2});
 }
@@ -703,19 +788,6 @@ function sendUpLadder(enemy, ladder) {
 }
 function nearBreach(x) {
   return game.breaches.some(breach => Math.abs(breach.x - x) < breachWidth);
-}
-function testBreachLocation() {
-  const edges = [breachBounds.left - breachWidth,...game.breaches.map(breach => breach.x),breachBounds.right + breachWidth]
-    .sort((a,b) => a - b);
-  let widest = 2 * breachWidth;
-  let location = null;
-  for (let i=1;i<edges.length;i++) {
-    const width = edges[i] - edges[i-1];
-    if (width < widest) continue;
-    widest = width;
-    location = (edges[i] + edges[i-1]) / 2;
-  }
-  return location;
 }
 function stairHasBreach(x,breaches) {
   return breaches.some(breach => Math.abs(breach.x-x) < stairDamageReach);
@@ -761,6 +833,7 @@ function openBreach(x) {
     evacuateBlockedStairs(game);
   }
   effects.push({x,y:wallFoot + 32,burst:true,life:.55});
+  playBattleSound('breach');
 }
 function detonateAtWall(enemy) {
   if (nearBreach(enemy.x)) {
@@ -1465,6 +1538,7 @@ function dispatchLadderPushes(swords,hasCourtyardThreat) {
   return assignments;
 }
 function pushLadderOff(ladder) {
+  playBattleSound('ladder');
   delete ladder.push;
   ladder.state = 'falling';
   ladder.y = ladderFoot;
@@ -1657,6 +1731,7 @@ function attackWithDefenders(dt) {
       if (countershots.get(unit) === target && unit.returnFire) unit.returnFire = unit.returnFire.filter(id => id !== target.id);
     } else {
       showAttack(unit,target,'swing');
+      playBattleSound('clash');
       target.hp -= damage;
       effects.push({x:unit.x, y:unit.y, toX:target.x, toY:target.y, colour:troop.colour, life:.15});
     }
@@ -1684,6 +1759,7 @@ function repairStockpile(x,y) {
   return {x:x + (x>735 ? -37 : 37),y:y+5};
 }
 function finishRepair({target,tunnel}) {
+  playBattleSound('repair');
   if (!tunnel) {
     game.stairRepairs = game.stairRepairs.filter(open => open !== target);
     return;
@@ -1801,6 +1877,7 @@ function fight(dt) {
     return enemy.y > 39;
   });
   if (game.wall <= 0) {
+    playBattleSound('defeat');
     update();
     save();
     get('restart').focus();
