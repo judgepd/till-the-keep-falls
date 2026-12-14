@@ -69,7 +69,6 @@
   .order-count { font-weight:650; }
   .order-price { padding-left:6px; border-left:1px solid #ffffff38; color:var(--gold); font-size:11px; font-weight:700; }
   .hospital-order .order-price { border-color:#a89e89; color:#554728; }
-  .hospital-orders { display:grid; }
   .compact-currency { display:none; }
   @media (max-width:539px) {
     .order-button { gap:4px; padding-inline:6px; font-size:12px; }
@@ -111,7 +110,7 @@
     <div class="game-column">
       <header>
         <div class="game-title">
-          <h1>Till the Keep Falls <small class="game-version">v0.1.3</small></h1>
+          <h1>Till the Keep Falls <small class="game-version">v0.1.4</small></h1>
           <p class="game-subtitle">The Siege of Flintmere</p>
         </div>
         <div class="header-controls">
@@ -128,11 +127,10 @@
       <section class="panel" aria-label="Garrison orders">
         <div class="order">
           <div class="order-grid" id="hire-orders"></div>
-          <div class="hospital-orders" id="hospital-orders"></div>
           <div class="order-status" id="order-status" role="region" aria-label="Siege messages" aria-live="polite" tabindex="0">
             <p id="mason-status" hidden></p>
             <p id="push-status" hidden></p>
-            <p id="hospital-status" hidden></p>
+            <p id="hospital-status"></p>
             <p id="casualty-status" hidden></p>
           </div>
         </div>
@@ -155,7 +153,7 @@
       </section>
       <section>
         <h3>The field hospital</h3>
-        <p>Stretcher teams collect wounded defenders. Medics help them heal and return to duty. Hire more stretcher teams if people are waiting for pickup, and add beds if the hospital is full.</p>
+        <p>Stretcher teams carry wounded defenders to the hospital. Each medic treats one patient at a time, starting with whoever has been in a bed longest. Patients can wait safely in beds. Hiring a medic also adds a bed.</p>
       </section>
     </aside>
   </div>
@@ -209,10 +207,9 @@ const hospitalIntake = {x:565,y:490};
 const stretcherStaging = {x:549,y:519};
 const visibleHospitalBeds = 10;
 const startingHospitalBeds = 3;
-const hospitalBedCost = 60;
 const pickupLimit = 26;
 const bedWaitLimit = 24;
-const baseTreatmentRate = .048;
+const treatmentRate = .75 / 8;
 const medicCost = 55;
 const bearerCost = 45;
 const retreatHealth = .25;
@@ -221,7 +218,7 @@ const troops = {
   sword: {name:'Swordsmen', singular:'swordsman', plural:'swordsmen', cost:35, health:90, melee:26, delay:.87, colour:'#a9cce9'}
 };
 const saveKey = 'last-watch-siege-v1';
-const saveVersion = 12;
+const saveVersion = 13;
 function siegePressure() { return Math.min(22,1 + game.siegeTime / 52); }
 function passiveGoldRate(siegeTime) {
   return 2 - Math.min(.6,Math.max(0,(siegeTime-groupedAttacksAt)/200));
@@ -371,6 +368,7 @@ function load() {
     admitted.slice(saved.hospitalBeds).forEach((unit,index) => {
       Object.assign(unit,hospitalQueueSpot(index),{atHospital:false,bedTime:bedWaitLimit});
       delete unit.bedIndex;
+      delete unit.hospitalAdmissionOrder;
     });
     const occupiedBeds = new Set();
     for (const unit of admitted.slice(0,saved.hospitalBeds)) {
@@ -385,6 +383,9 @@ function load() {
       unit.bedIndex = firstFreeBed(occupiedBeds);
       occupiedBeds.add(unit.bedIndex);
     }
+    admitted.slice(0,saved.hospitalBeds).forEach((unit,index) => {
+      unit.hospitalAdmissionOrder ??= index;
+    });
     saved.version = saveVersion;
     restoreLooseLadders(saved);
     arrangeGarrison(saved.units);
@@ -497,20 +498,19 @@ document.addEventListener('click',event => {
   if (event.target !== soundControl) void unlockBattleAudio();
 },{capture:true});
 updateSoundControl();
-function makeOrderButton(parent, id, label, cost, icon, style = '', prefix = 'Hire ') {
+function makeOrderButton(parent, id, label, cost, icon, style = '') {
   const button = document.createElement('button');
   button.type = 'button';
   button.id = id;
   button.className = 'order-button ' + style;
-  button.setAttribute('aria-label',prefix + label + ', ' + cost + ' gold');
+  button.setAttribute('aria-label','Hire ' + label + ', ' + cost + ' gold');
   button.setAttribute('aria-describedby',id + '-count');
   button.innerHTML = '<span class="order-icon" aria-hidden="true"></span>'
-    + '<strong class="order-action"><span class="order-prefix"></span><span></span></strong>'
+    + '<strong class="order-action"><span class="order-prefix">Hire </span><span></span></strong>'
     + '<span class="order-count"></span>'
     + '<small class="order-price"><span></span><span class="full-currency"> gold</span><span class="compact-currency">g</span></small>';
   setText(button.firstElementChild,icon);
   const action = button.querySelector('.order-action');
-  setText(action.firstElementChild,prefix);
   setText(action.lastElementChild,label);
   button.querySelector('.order-count').id = id + '-count';
   setText(button.lastElementChild.firstElementChild,String(cost));
@@ -546,9 +546,8 @@ const cards = Object.entries(troops).map(([kind, troop]) => {
 });
 makeOrderButton(hireOrders,'builder','builder',dwarfCosts.builder,'⚒︎','mason-order');
 makeOrderButton(hireOrders,'carrier','stone carrier',dwarfCosts.carrier,'▦','mason-order');
-makeOrderButton(hireOrders,'medic','medic',medicCost,'✚','hospital-order');
+makeOrderButton(hireOrders,'medic','medic + bed',medicCost,'✚','hospital-order');
 makeOrderButton(hireOrders,'bearer','stretcher team',bearerCost,'↔','hospital-order');
-makeOrderButton(get('hospital-orders'),'expand-hospital','Expand hospital',hospitalBedCost,'▰','hospital-order','');
 get('pause').onclick = () => { game.paused = !game.paused; update(); save(); };
 function inField(enemy) { return enemy.stage === 'approach' || enemy.stage === 'volley'; }
 for (const [role,cost] of Object.entries(dwarfCosts)) {
@@ -565,6 +564,10 @@ get('medic').onclick = () => {
   if (game.wall <= 0 || game.gold < medicCost) return;
   game.gold -= medicCost;
   game.medics++;
+  game.hospitalBeds++;
+  const occupied = game.units.filter(unit => unit.atHospital).length;
+  const queue = game.units.filter(unit => unit.recovering && unit.bedTime != null);
+  fillAvailableBeds(queue,game.hospitalBeds - occupied);
   playBattleSound('recruit');
   update();
   save();
@@ -574,17 +577,6 @@ get('bearer').onclick = () => {
   game.gold -= bearerCost;
   game.bearers.push(stretcherTeam());
   playBattleSound('recruit');
-  update();
-  save();
-};
-get('expand-hospital').onclick = () => {
-  if (game.wall <= 0 || game.gold < hospitalBedCost) return;
-  game.gold -= hospitalBedCost;
-  game.hospitalBeds++;
-  playBattleSound('repair');
-  const occupied = game.units.filter(unit => unit.atHospital).length;
-  const queue = game.units.filter(unit => unit.recovering && unit.bedTime != null);
-  fillAvailableBeds(queue,game.hospitalBeds - occupied);
   update();
   save();
 };
@@ -633,18 +625,13 @@ function update() {
   get('medic').disabled = !alive || game.gold < medicCost;
   setUnitCount(get('bearer-count'),game.bearers.length,'stretcher team','stretcher teams');
   get('bearer').disabled = !alive || game.gold < bearerCost;
-  get('expand-hospital').disabled = !alive || game.gold < hospitalBedCost;
   const patients = game.units.filter(unit => unit.recovering);
-  const treated = patients.filter(unit => unit.atHospital).length;
+  const occupied = patients.filter(unit => unit.atHospital).length;
   const pickup = patients.filter(unit => unit.fieldTime != null).length;
   const bedQueue = patients.filter(unit => unit.bedTime != null).length;
-  const enRoute = patients.length - treated - pickup - bedQueue;
-  const beds = get('expand-hospital-count');
-  setText(beds,treated + '/' + game.hospitalBeds);
-  beds.setAttribute('aria-label',treated + ' of ' + game.hospitalBeds + ' beds occupied');
-  const hospitalStatus = get('hospital-status');
-  hospitalStatus.hidden = !(pickup || enRoute || bedQueue);
-  setText(hospitalStatus,[pickup ? pickup + ' awaiting pickup' : '',
+  const enRoute = patients.length - occupied - pickup - bedQueue;
+  setText(get('hospital-status'),[occupied + '/' + game.hospitalBeds + ' beds occupied',
+    pickup ? pickup + ' awaiting pickup' : '',
     enRoute ? enRoute + ' on stretchers' : '',bedQueue ? bedQueue + ' waiting for a bed' : ''].filter(Boolean).join(' · '));
   const lossStatus = get('casualty-status');
   const fieldLosses = game.losses.field;
@@ -1231,6 +1218,7 @@ function losePatient(unit,where) {
   unit.atHospital = false;
   delete unit.fieldTime;
   delete unit.bedTime;
+  delete unit.hospitalAdmissionOrder;
   game.losses[where]++;
 }
 function firstFreeBed(occupied) {
@@ -1239,8 +1227,12 @@ function firstFreeBed(occupied) {
   return index;
 }
 function admitPatient(unit) {
-  const occupied = new Set(game.units.filter(patient => patient.atHospital).map(patient => patient.bedIndex));
-  Object.assign(unit,hospitalIntake,{atHospital:true,bedIndex:firstFreeBed(occupied)});
+  const patients = game.units.filter(patient => patient.atHospital);
+  const occupied = new Set(patients.map(patient => patient.bedIndex));
+  const lastAdmission = patients.reduce((last,patient) => Math.max(last,patient.hospitalAdmissionOrder),-1);
+  Object.assign(unit,hospitalIntake,{
+    atHospital:true,bedIndex:firstFreeBed(occupied),hospitalAdmissionOrder:lastAdmission + 1
+  });
   delete unit.bedTime;
 }
 function fillAvailableBeds(queue,beds) {
@@ -1251,6 +1243,11 @@ function fillAvailableBeds(queue,beds) {
 }
 function hospitalQueueSpot(index) {
   return {x:604 + (index % 5) * 32,y:525 + (Math.floor(index / 5) % 2) * 13};
+}
+function patientsInTreatment() {
+  return game.units.filter(unit => unit.recovering && unit.atHospital)
+    .sort((a,b) => a.hospitalAdmissionOrder - b.hospitalAdmissionOrder)
+    .slice(0,game.medics);
 }
 function workHospital(dt) {
   const waiting = new Set();
@@ -1273,17 +1270,19 @@ function workHospital(dt) {
       bedQueue.push(unit);
       return;
     }
-    if (!unit.atHospital) return;
+    if (unit.atHospital) beds--;
+  });
+  for (const unit of patientsInTreatment()) {
     const full = maxHealth(unit);
-    unit.hp = Math.min(full,unit.hp + full * (baseTreatmentRate + game.medics * .026) * dt);
+    unit.hp = Math.min(full,unit.hp + full * treatmentRate * dt);
     if (unit.hp === full) {
       unit.recovering = false;
       unit.atHospital = false;
       delete unit.bedIndex;
-    } else {
-      beds--;
+      delete unit.hospitalAdmissionOrder;
+      beds++;
     }
-  });
+  }
   let queueLength = 0;
   beds = fillAvailableBeds(bedQueue,beds);
   for (const unit of bedQueue) {
@@ -2521,29 +2520,19 @@ function drawWardMedic(x,y,pose,left = false) {
 }
 function drawHospitalWard() {
   const beds = hospitalBedLayout(game.hospitalBeds);
-  const treated = new Map(game.units.filter(unit => unit.atHospital).map(unit => [unit.bedIndex,unit]));
-  const wardRounds = beds.filter((_,index) => treated.has(index));
-  beds.forEach((bed,index) => drawCot(bed,treated.get(index)));
+  const occupied = new Map(game.units.filter(unit => unit.atHospital).map(unit => [unit.bedIndex,unit]));
+  const treating = patientsInTreatment();
+  beds.forEach((bed,index) => drawCot(bed,occupied.get(index)));
+  const visiblePatients = treating.filter(unit => beds[unit.bedIndex]);
   const staff = Math.min(5,game.medics);
   for (let i=0;i<staff;i++) {
-    const home = {x:598 + i * 14,y:501};
-    if (!wardRounds.length || i >= wardRounds.length) {
-      drawWardMedic(home.x,home.y,'idle');
-      continue;
+    const bed = beds[visiblePatients[i]?.bedIndex];
+    if (bed) {
+      const pose = Math.floor((game.siegeTime + i*.1) * 7) % 2 ? 'wrap' : 'tend';
+      drawWardMedic(bed.x + 15,bed.y + 17,pose,true);
+    } else if (i >= treating.length) {
+      drawWardMedic(598 + i * 14,501,'idle');
     }
-    const phase = (game.siegeTime + i * .35) / 3.6;
-    const round = Math.floor(phase);
-    const t = Math.min(1,(phase - round) * 3.2);
-    const previous = round ? wardRounds[(round - 1 + i) % wardRounds.length] : home;
-    const next = wardRounds[(round + i) % wardRounds.length];
-    const x = previous.x + (round ? 15 : 0);
-    const y = previous.y + (round ? 17 : 0);
-    const dx = next.x + 15 - x;
-    const dy = next.y + 17 - y;
-    const beat = Math.floor((game.siegeTime + i*.1)*7)%2;
-    const pose = t === 1 ? (beat ? 'wrap' : 'tend')
-      : Math.abs(dx)+Math.abs(dy) > 1 ? (beat ? 'step-left' : 'step-right') : 'idle';
-    drawWardMedic(x + dx*t,y + dy*t,pose,t === 1 || dx < 0);
   }
   if (game.hospitalBeds > beds.length) {
     ctx.save();
