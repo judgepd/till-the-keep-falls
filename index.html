@@ -38,23 +38,32 @@
   .wall-status { position:absolute; top:7px; left:50%; transform:translateX(-50%); padding:4px 8px; border:1px solid #a4a38b; border-radius:5px; background:#262631eb; font-size:12px; width:max-content; max-width:calc(100% - 14px); text-align:center; pointer-events:none; }
   .wall-status[data-threat=true] { color:#ffbd9e; border-color:#fb8d77; }
   @media (max-width:540px) { .field { aspect-ratio:4/5; } }
-  #end { position:absolute; inset:0; background:#171c20eb; display:grid; place-content:center; text-align:center; padding:16px; }
+  #end { position:absolute; inset:0; background:linear-gradient(#171c20ee 0%,#171c20ee 58%,#171c2088 100%); display:grid; place-content:center; text-align:center; padding:16px; }
   #end[hidden] { display:none; }
   #end h2 { margin:0; font:700 32px Georgia,serif; }
   #end p { margin:8px 0 14px; }
   #restart { background:#a77139; }
-  .panel { padding:10px; background:var(--panel); border:1px solid var(--rim); border-top:0; border-radius:0 0 10px 10px; }
+  .panel { padding:8px; background:var(--panel); border:1px solid var(--rim); border-top:0; border-radius:0 0 10px 10px; }
   .order { display:grid; gap:8px; }
   .order-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-  .troop-card { display:grid; grid-template-rows:auto 1fr; gap:6px; min-width:0; padding:8px; border:1px solid #56644d; border-top:2px solid #a8c88e; border-radius:8px; background:linear-gradient(#343d32,#2c322d); }
+  #recruit { display:contents; }
+  @media (min-width:760px) {
+    .order-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .order-grid .troop-card button { display:flex; align-items:center; justify-content:space-between; gap:5px; }
+    .order-grid .troop-card button small { margin:0; white-space:nowrap; }
+  }
+  .troop-card { display:grid; grid-template-rows:auto 1fr; gap:5px; min-width:0; padding:6px; border:1px solid #56644d; border-top:2px solid #a8c88e; border-radius:8px; background:linear-gradient(#343d32,#2c322d); }
   #recruit .troop-card + .troop-card { border-color:#4b6274; border-top-color:#a6bfdb; background:linear-gradient(#354252,#2b3441); }
   .mason-card { border-color:#80634c; border-top-color:#ba936e; background:linear-gradient(#45382f,#332e2b); }
   .hospital-card { border-color:#567063; border-top-color:#84a38e; background:linear-gradient(#34443c,#2a3732); }
   .troop-card h2 { display:flex; align-items:center; justify-content:space-between; gap:5px; margin:0; font-size:clamp(13px,3.5vw,16px); }
   .troop-count { min-width:2ch; color:var(--gold); text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .troop-card button { min-height:50px; padding:5px; line-height:1.2; }
+  .troop-card button { min-height:44px; padding:5px; line-height:1.2; }
   .troop-card button strong, .troop-card button small { display:block; }
-  .troop-card button small { font-size:11px; margin-top:3px; }
+  .troop-card button small { font-size:11px; margin-top:2px; }
+  .bed-card { grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto; align-items:center; gap:10px; }
+  .bed-card h2 { justify-content:flex-start; gap:10px; flex-wrap:wrap; }
+  .bed-card button { padding-inline:9px; }
   [hidden] { display:none!important; }
   .order-status { display:grid; gap:4px; padding:8px 2px 0; border-top:1px solid var(--rim); }
   .order-status p { margin:0; color:var(--muted); font-size:12px; line-height:1.35; }
@@ -78,8 +87,8 @@
       </div>
       <section class="panel" aria-label="Garrison orders">
         <div class="order">
-          <div class="order-grid" id="recruit"></div>
           <div class="order-grid">
+            <div id="recruit"></div>
             <article class="troop-card mason-card">
               <h2>Dwarf builders <span class="troop-count" id="builder-count"></span></h2>
               <button id="builder"><strong>Hire dwarf builder</strong><small id="builder-cost"></small></button>
@@ -88,8 +97,6 @@
               <h2>Stone carriers <span class="troop-count" id="carrier-count"></span></h2>
               <button id="carrier"><strong>Hire stone carrier</strong><small id="carrier-cost"></small></button>
             </article>
-          </div>
-          <div class="order-grid">
             <article class="troop-card hospital-card">
               <h2>Medics <span class="troop-count" id="medic-count"></span></h2>
               <button id="medic"><strong>Hire medic</strong><small id="medic-cost"></small></button>
@@ -99,7 +106,7 @@
               <button id="bearer"><strong>Hire stretcher bearers</strong><small id="bearer-cost"></small></button>
             </article>
           </div>
-          <article class="troop-card hospital-card">
+          <article class="troop-card hospital-card bed-card">
             <h2>Hospital beds <span class="troop-count" id="bed-count"></span></h2>
             <button id="expand-hospital"><strong>Expand hospital</strong><small id="expand-hospital-cost"></small></button>
           </article>
@@ -1963,6 +1970,11 @@ scenery.height = canvas.height;
 const stairScenery = document.createElement('canvas');
 stairScenery.width = canvas.width;
 stairScenery.height = canvas.height;
+const keepArea = {x:keepGate.x-140,y:keepGate.y-26,width:280,height:96};
+const keepScenery = document.createElement('canvas');
+keepScenery.width = keepArea.width;
+keepScenery.height = keepArea.height;
+let cachedKeepDamage = -1;
 function artNoise(index, salt = 0) {
   let hash = index ^ Math.imul(salt,0x9e3779b9);
   hash = Math.imul(hash ^ (hash >>> 16),0x7feb352d);
@@ -2120,7 +2132,6 @@ function drawScenery() {
     rect(x+6,y-14,2,6,'#cfb681');
     rect(x+4,y-12,6,2,'#cfb681');
   }
-  drawKeep();
   drawStockpile();
   drawHospital();
   scenery.getContext('2d').drawImage(canvas,0,0);
@@ -2174,35 +2185,108 @@ function torch(x,y) {
   polygon([[x-4,y+4],[x-6,y-3],[x-2,y-1],[x+1,y-9],[x+4,y-4],[x+5,y+2],[x+3,y+4]],'#dd7a43');
   polygon([[x-2,y+3],[x-3,y],[x+1,y-4],[x+2,y],[x+4,y+2],[x+2,y+4]],'#ffcc80');
 }
-function drawKeep() {
-  const {x,y}=keepGate;
+function drawKeepCrack(points) {
+  ctx.strokeStyle = '#302a33';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(...points[0]);
+  for (const point of points.slice(1)) ctx.lineTo(...point);
+  ctx.stroke();
+}
+function drawKeep(damage) {
+  const {x,y} = keepGate;
   polygon([[x-112,y+5],[x+111,y+5],[x+131,542],[x-100,542]],'#383b3c');
-  masonry(x-96,y-5,192,63,28,11,stoneFace);
-  polygon([[x-65,y+38],[x-48,y+23],[x+48,y+23],[x+65,y+38],[x+58,y+53],[x-57,y+53]],'#333e54');
-  polygon([[x-65,y+38],[x-48,y+23],[x+48,y+23],[x+65,y+38]],'#53617a');
-  for (let row=0;row<4;row++) {
-    const ty=y+25+row*7;
-    const span=51+Math.min(3,row)*3;
-    rect(x-span,ty,span*2,1,row<2 ? '#758099' : '#242f41');
-    for (let tx=x-span+row%2*5;tx<x+span-3;tx+=11) rect(tx,ty+1,1,5,'#303d52');
-  }
-  for (const side of [-1,1]) {
-    const tower=x+side*78;
-    masonry(tower-18,y-10,36,66,20,11,stoneFace);
-    masonry(tower-21,y-12,42,12,19,11,stoneRim);
-    for (let tooth=-20;tooth<=14;tooth+=14) {
-      masonry(tower+tooth,y-19,9,9,12,9,stoneRim);
+  if (damage === 10) {
+    ctx.save();
+    ctx.beginPath();
+    const rubbleEdge = [[x-96,y+54],[x-91,y+14],[x-79,y+23],[x-73,y+42],[x-45,y+40],[x-24,y+23],
+      [x+2,y+32],[x+22,y+44],[x+62,y+32],[x+77,y+8],[x+91,y+24],[x+96,y+54]];
+    ctx.moveTo(...rubbleEdge[0]);
+    for (const point of rubbleEdge.slice(1)) ctx.lineTo(...point);
+    ctx.closePath();
+    ctx.clip();
+    masonry(x-96,y+7,192,49,21,9,stoneFace);
+    ctx.restore();
+    polygon([[x-35,y+50],[x-17,y+29],[x+9,y+32],[x+28,y+51]],'#2e2a31');
+    polygon([[x-22,y+30],[x-16,y+29],[x+17,y+53],[x+10,y+54]],'#745149');
+    polygon([[x+9,y+32],[x+14,y+35],[x-23,y+54],[x-29,y+52]],'#6b4c47');
+  } else {
+    masonry(x-96,y-5,192,63,28,11,stoneFace);
+    polygon([[x-65,y+38],[x-48,y+23],[x+48,y+23],[x+65,y+38],[x+58,y+53],[x-57,y+53]],'#333e54');
+    polygon([[x-65,y+38],[x-48,y+23],[x+48,y+23],[x+65,y+38]],'#53617a');
+    for (let row=0;row<4;row++) {
+      const ty=y+25+row*7;
+      const span=51+Math.min(3,row)*3;
+      rect(x-span,ty,span*2,1,row<2 ? '#758099' : '#242f41');
+      for (let tx=x-span+row%2*5;tx<x+span-3;tx+=11) rect(tx,ty+1,1,5,'#303d52');
     }
-    banner(tower,y+10);
-    torch(x+side*45,y+12);
+    if (damage >= 5) {
+      polygon([[x-45,y+28],[x-31,y+24],[x-16,y+30],[x-9,y+39],[x-33,y+43],[x-43,y+37]],'#2d292f');
+      polygon([[x-45,y+28],[x-37,y+26],[x-31,y+38],[x-37,y+40]],'#6d6672');
+    }
+    if (damage >= 9) {
+      polygon([[x-39,y+30],[x-6,y+24],[x+24,y+29],[x+50,y+27],[x+60,y+40],[x+43,y+49],
+        [x+18,y+43],[x-6,y+48],[x-24,y+39]],'#302830');
+      polygon([[x-15,y+31],[x-10,y+28],[x+30,y+45],[x+25,y+47]],'#745149');
+      polygon([[x+18,y+28],[x+22,y+27],[x-6,y+45],[x-11,y+44]],'#9b6951');
+    }
+    for (const side of [-1,1]) {
+      const tower=x+side*78;
+      const broken = side<0 ? damage>=4 : damage>=8;
+      const top = broken ? y+2 : y-10;
+      masonry(tower-18,top,36,y+56-top,20,11,stoneFace);
+      if (broken) {
+        polygon([[tower-18,top],[tower-13,top-6],[tower-7,top-2],[tower-1,top-5],[tower+5,top+4],
+          [tower+13,top-2],[tower+18,top]],'#726670');
+      } else {
+        masonry(tower-21,y-12,42,12,19,11,stoneRim);
+        for (let tooth=-20;tooth<=14;tooth+=14) {
+          if ((side<0 && damage>=3 && tooth===-20) || (side>0 && damage>=6 && tooth===8)) continue;
+          masonry(tower+tooth,y-19,9,9,12,9,stoneRim);
+        }
+      }
+      if (!broken) banner(tower,y+10);
+      else if (damage < 9) polygon([[tower-7,y+11],[tower+6,y+12],[tower+3,y+24],[tower-1,y+20],[tower-6,y+27]],'#324762');
+      if (damage < (side<0 ? 7 : 8)) torch(x+side*45,y+12);
+    }
+    polygon([[x-34,y+22],[x-34,y+4],[x-24,y-8],[x+24,y-8],[x+34,y+4],[x+34,y+22]],'#b3a093');
+    polygon([[x-28,y+22],[x-28,y+5],[x-19,y-3],[x+19,y-3],[x+28,y+5],[x+28,y+22]],'#26242d');
+    for (let bar=-23;bar<=23;bar+=8) {
+      if (damage>=4 && (bar===1 || (damage>=7 && bar>-16))) continue;
+      rect(x+bar,y+4,3,16,'#97774e');
+      rect(x+bar,y+5,1,13,'#d5a76a');
+    }
+    rect(x-33,y+21,66,3,'#716459');
+    if (damage >= 1) drawKeepCrack([[x-26,y-5],[x-30,y+2],[x-27,y+6],[x-33,y+15]]);
+    if (damage >= 2) drawKeepCrack([[x+96,y+20],[x+89,y+24],[x+92,y+30],[x+83,y+35],[x+85,y+43]]);
+    if (damage >= 6) drawKeepCrack([[x+81,y-8],[x+75,y+2],[x+79,y+7],[x+70,y+13]]);
   }
-  polygon([[x-34,y+22],[x-34,y+4],[x-24,y-8],[x+24,y-8],[x+34,y+4],[x+34,y+22]],'#b3a093');
-  polygon([[x-28,y+22],[x-28,y+5],[x-19,y-3],[x+19,y-3],[x+28,y+5],[x+28,y+22]],'#26242d');
-  for (let bar=-23;bar<=23;bar+=8) {
-    rect(x+bar,y+4,3,16,'#97774e');
-    rect(x+bar,y+5,1,13,'#d5a76a');
+  for (let i=0;i<damage*3;i++) {
+    const side=i%2 ? 1 : -1;
+    const rx=x+side*(damage===10 ? 8+i*6%111 : 78+i*7%50);
+    const ry=y+43+Math.floor(artNoise(i,52)*25);
+    polygon([[rx-5,ry+3],[rx-3,ry],[rx+3,ry-1],[rx+5,ry+4],[rx+2,ry+6],[rx-4,ry+5]],stoneFace[i%stoneFace.length]);
+    rect(rx-2,ry,4,1,'#a49387');
   }
-  rect(x-33,y+21,66,3,'#716459');
+  if (damage >= 7) {
+    for (const [dx,dy] of [[-49,26],[42,36],[-10,14]]) {
+      if ((dx>0 && damage<8) || (dx===-10 && damage<9)) continue;
+      polygon([[x+dx-5,y+dy+2],[x+dx-9,y+dy-7],[x+dx-3,y+dy-5],[x+dx+1,y+dy-17],
+        [x+dx+6,y+dy-8],[x+dx+8,y+dy+3]],'#b85b3e');
+      polygon([[x+dx-3,y+dy+2],[x+dx,y+dy-9],[x+dx+4,y+dy+2]],'#f5b76d');
+    }
+  }
+}
+function updateKeepScenery() {
+  const damage = Math.max(0,Math.min(10,Math.floor((100-game.wall)/10)));
+  if (damage === cachedKeepDamage) return;
+  const {x,y,width,height} = keepArea;
+  ctx.clearRect(x,y,width,height);
+  drawKeep(damage);
+  const layer = keepScenery.getContext('2d');
+  layer.clearRect(0,0,width,height);
+  layer.drawImage(canvas,x,y,width,height,0,0,width,height);
+  cachedKeepDamage = damage;
 }
 function drawStockpile() {
   const {x,y} = stoneStockpile;
@@ -2744,7 +2828,9 @@ function drawStretcherTeam(team) {
   drawBearer(x+dx,y+dy,frontPose,true);
 }
 function render() {
+  updateKeepScenery();
   ctx.drawImage(scenery,0,0);
+  ctx.drawImage(keepScenery,keepArea.x,keepArea.y);
   for (const ladder of game.ladders) {
     if (ladder.state !== "carried") drawLadder(ladder);
   }
@@ -2780,10 +2866,6 @@ function render() {
     const top = stairTop-3;
     const height = stairBottom-top+8;
     ctx.drawImage(stairScenery,left,top,70,height,left,top,70,height);
-  }
-  if (game.wall <= 70) {
-    polygon([[370,483],[377,487],[374,493],[382,498],[372,495],[373,488]],'#3e3931');
-    if (game.wall <= 35) polygon([[421,484],[418,493],[424,497],[417,502],[418,496],[412,494]],'#3e3931');
   }
   drawHospitalWard();
   const figures = game.enemies
