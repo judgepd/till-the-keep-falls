@@ -65,8 +65,24 @@
   .bed-card h2 { justify-content:flex-start; gap:10px; flex-wrap:wrap; }
   .bed-card button { padding-inline:9px; }
   [hidden] { display:none!important; }
-  .order-status { display:grid; gap:4px; padding:8px 2px 0; border-top:1px solid var(--rim); }
-  .order-status p { margin:0; color:var(--muted); font-size:12px; line-height:1.35; }
+  .order-status {
+    --line-height:17px;
+    --message-height:var(--line-height);
+    --message-gap:4px;
+    display:grid;
+    align-content:start;
+    gap:var(--message-gap);
+    /* Reserve four activity messages and two troop messages. */
+    block-size:calc(6 * var(--message-height) + 5 * var(--message-gap) + 9px);
+    overflow:auto;
+    scrollbar-gutter:stable;
+    padding:8px 2px 0;
+    border-top:1px solid var(--rim);
+  }
+  .order-status p { margin:0; color:var(--muted); font-size:12px; line-height:var(--line-height); overflow-wrap:anywhere; }
+  @media (max-width:640px) {
+    .order-status { --message-height:calc(2 * var(--line-height)); }
+  }
   .order-status #casualty-status { color:#ffbd9e; }
 </style>
 <main>
@@ -110,7 +126,7 @@
             <h2>Hospital beds <span class="troop-count" id="bed-count"></span></h2>
             <button id="expand-hospital"><strong>Expand hospital</strong><small id="expand-hospital-cost"></small></button>
           </article>
-          <div class="order-status" id="order-status" aria-live="polite" hidden>
+          <div class="order-status" id="order-status" role="region" aria-label="Siege messages" aria-live="polite" tabindex="0">
             <p id="mason-status" hidden></p>
             <p id="push-status" hidden></p>
             <p id="hospital-status" hidden></p>
@@ -671,8 +687,6 @@ function update() {
       + ' fit for duty, ' + wounded + ' wounded');
     recruit.disabled = !alive || game.gold < troop.cost;
   }
-  get('order-status').hidden = [masonStatus,hospitalStatus,lossStatus,get('push-status'),...cards.map(card => card.condition)]
-    .every(status => status.hidden);
 }
 function stepToward(position, target, distance) {
   return position + Math.sign(target - position) * Math.min(distance, Math.abs(target - position));
