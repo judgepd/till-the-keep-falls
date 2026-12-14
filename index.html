@@ -5,7 +5,7 @@
 <meta name="google-site-verification" content="zI6y-v-ZP5_M5RNkyFdfLhYfK6tGCtN0UmhKfkyl5bA">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#171e22">
-<title>Till the Keep Falls – Free Castle Defence Browser Game</title>
+<title>Till the Keep Falls: The Siege of Flintmere – Free Castle Defence Browser Game</title>
 <meta name="description" content="Play Till the Keep Falls for free in your browser. Recruit archers and swordsmen, repel ladder assaults, and repair breaches in an endless castle siege.">
 <link rel="canonical" href="https://judgepd.github.io/till-the-keep-falls/">
 <style>
@@ -37,6 +37,8 @@
   button:focus-visible { outline:3px solid white; outline-offset:2px; }
   button:disabled { opacity:.48; cursor:default; }
   button:not(:disabled):active { filter:brightness(1.3); }
+  .game-title { min-width:0; }
+  .game-subtitle { margin:5px 0 0; color:var(--gold); font:600 clamp(14px,3.5vw,18px)/1.2 Georgia,serif; }
   .header-controls { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; }
   .header-controls button { padding:0 10px; white-space:nowrap; }
   .stats { display:flex; justify-content:space-between; gap:8px; padding:8px 10px; background:#252430; border:1px solid var(--rim); border-bottom:0; border-radius:4px 4px 0 0; font-variant-numeric:tabular-nums; }
@@ -109,7 +111,10 @@
   <div class="siege-layout">
     <div class="game-column">
       <header>
-        <h1>Till the Keep Falls <small class="game-version">v0.1.2</small></h1>
+        <div class="game-title">
+          <h1>Till the Keep Falls <small class="game-version">v0.1.2</small></h1>
+          <p class="game-subtitle">The Siege of Flintmere</p>
+        </div>
         <div class="header-controls">
           <button id="sound" type="button" aria-label="Sound effects" aria-pressed="true">Sound on</button>
           <button id="pause" type="button">Pause</button>
