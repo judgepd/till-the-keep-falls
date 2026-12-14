@@ -9,6 +9,20 @@
   * { box-sizing:border-box; }
   body { margin:0; min-height:100dvh; background:radial-gradient(ellipse at top,#3f3545,#16151c 72%); color:var(--ink); font: 15px system-ui,sans-serif; }
   main { max-width:880px; margin:auto; padding:14px 12px 24px; }
+  .siege-layout { display:grid; gap:16px; }
+  .game-column { min-width:0; }
+  .guide { align-self:start; padding:16px; background:linear-gradient(160deg,#34303a,#252430); border:1px solid var(--rim); border-radius:8px; }
+  .guide h2 { margin:0 0 6px; color:var(--gold); font:700 24px/1.1 Georgia,serif; }
+  .guide p { margin:0; color:var(--muted); font-size:14px; line-height:1.45; }
+  .guide section { margin-top:11px; padding-top:10px; border-top:1px solid #514653; }
+  .guide h3 { margin:0 0 3px; font-size:14px; }
+  @media (min-width:980px) {
+    main { max-width:1190px; }
+    .siege-layout { grid-template-columns:minmax(0,1fr) minmax(248px,285px); }
+  }
+  @media (min-width:980px) and (min-height:780px) {
+    .guide { position:sticky; top:14px; }
+  }
   header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
   h1 { margin:0; font:700 clamp(24px,7vw,38px)/1 Georgia,serif; letter-spacing:.07em; text-transform:uppercase; text-shadow:0 2px #18151f; }
   button { color:inherit; border:1px solid var(--rim); background:linear-gradient(#393845,#2b2b35); border-radius:4px; min-height:44px; font:inherit; cursor:pointer; touch-action:manipulation; }
@@ -49,41 +63,63 @@
   #mason-status, #hospital-status, #casualty-status { margin:0; color:var(--muted); font-size:12px; text-align:center; }
   #casualty-status { color:#ffbd9e; }
   #push-status { margin:0; text-align:center; font-size:12px; color:var(--muted); }
-  footer { margin-top:9px; text-align:center; color:var(--muted); font-size:12px; }
 </style>
 <main>
-  <header>
-    <h1>Last Watch</h1>
-    <div class="header-controls">
-      <button id="sound" type="button" aria-label="Sound effects" aria-pressed="true">Sound on</button>
-      <button id="pause" type="button">Pause</button>
+  <div class="siege-layout">
+    <div class="game-column">
+      <header>
+        <h1>Last Watch</h1>
+        <div class="header-controls">
+          <button id="sound" type="button" aria-label="Sound effects" aria-pressed="true">Sound on</button>
+          <button id="pause" type="button">Pause</button>
+        </div>
+      </header>
+      <div class="stats"><span id="gold"></span><span id="siege"></span><span id="wall"></span></div>
+      <div class="field">
+        <canvas id="battle" width="800" height="550" aria-label="Attackers cross the field toward a battlement above the courtyard, where dwarf carriers deliver stone and builders repair breaches"></canvas>
+        <div id="wall-status" class="wall-status"></div>
+        <div id="end" hidden><h2>The keep has fallen</h2><p id="result"></p><button id="restart">Start a new siege</button></div>
+      </div>
+      <section class="panel" aria-label="Garrison orders">
+        <div class="order">
+          <div id="recruit"></div>
+          <div class="mason-controls">
+            <button id="builder"><strong>Hire dwarf builder</strong><small id="builder-cost"></small></button>
+            <button id="carrier"><strong>Hire stone carrier</strong><small id="carrier-cost"></small></button>
+          </div>
+          <p id="mason-status" aria-live="polite" hidden></p>
+          <p id="push-status" role="status" hidden></p>
+          <div class="hospital-controls">
+            <button id="medic"><strong>Hire medic</strong><small id="medic-cost"></small></button>
+            <button id="bearer"><strong>Hire stretcher bearers</strong><small id="bearer-cost"></small></button>
+            <button id="expand-hospital"><strong>Expand hospital</strong><small id="expand-hospital-cost"></small></button>
+          </div>
+          <p id="hospital-status"></p>
+          <p id="casualty-status" aria-live="polite" hidden></p>
+        </div>
+      </section>
     </div>
-  </header>
-  <div class="stats"><span id="gold"></span><span id="siege"></span><span id="wall"></span></div>
-  <div class="field">
-    <canvas id="battle" width="800" height="550" aria-label="Attackers cross the field toward a battlement above the courtyard, where dwarf carriers deliver stone and builders repair breaches"></canvas>
-    <div id="wall-status" class="wall-status"></div>
-    <div id="end" hidden><h2>The keep has fallen</h2><p id="result"></p><button id="restart">Start a new siege</button></div>
+    <aside class="guide" aria-labelledby="guide-title">
+      <h2 id="guide-title">How to play</h2>
+      <p>Keep the castle standing for as long as you can. Gold comes in over time and when enemies fall. Spend it on reinforcements, who find their own posts.</p>
+      <section>
+        <h3>Archers</h3>
+        <p>Archers shoot from the front of the wall once they stop moving. They aim for explosive carriers first and return enemy fire when they can. They can also shoot into the courtyard if the swordsmen need help.</p>
+      </section>
+      <section>
+        <h3>Swordsmen and ladders</h3>
+        <p>Swordsmen fight on the wall and in the courtyard. They push ladders off automatically. One takes 4 seconds, two take 2. If an enemy reaches the top, the push starts over.</p>
+      </section>
+      <section>
+        <h3>Breaches and stairs</h3>
+        <p>Explosive carriers can open a tunnel through the wall. Stone carriers haul supplies and dwarf builders lay them. The tunnel closes after 12 loads. A damaged stair needs 3 more before troops can use it again.</p>
+      </section>
+      <section>
+        <h3>The field hospital</h3>
+        <p>Stretcher teams collect wounded defenders. Medics help them heal and return to duty. Hire more stretcher teams if people are waiting for pickup, and add beds if the hospital is full.</p>
+      </section>
+    </aside>
   </div>
-  <section class="panel" aria-label="Garrison orders">
-    <div class="order">
-      <div id="recruit"></div>
-      <div class="mason-controls">
-        <button id="builder"><strong>Hire dwarf builder</strong><small id="builder-cost"></small></button>
-        <button id="carrier"><strong>Hire stone carrier</strong><small id="carrier-cost"></small></button>
-      </div>
-      <p id="mason-status" aria-live="polite" hidden></p>
-      <p id="push-status" role="status" hidden></p>
-      <div class="hospital-controls">
-        <button id="medic"><strong>Hire medic</strong><small id="medic-cost"></small></button>
-        <button id="bearer"><strong>Hire stretcher bearers</strong><small id="bearer-cost"></small></button>
-        <button id="expand-hospital"><strong>Expand hospital</strong><small id="expand-hospital-cost"></small></button>
-      </div>
-      <p id="hospital-status"></p>
-      <p id="casualty-status" aria-live="polite" hidden></p>
-    </div>
-  </section>
-  <footer>Swordsmen push ladders whenever they can. Stretcher teams collect wounded defenders for the field hospital.</footer>
 </main>
 <script>
 'use strict';
