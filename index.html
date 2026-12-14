@@ -666,7 +666,9 @@ function update() {
     const activity = [duty,recovering,standingBy].filter(Boolean);
     condition.hidden = !activity.length;
     setText(condition,activity.length ? [troop.name,...activity].join(' · ') : '');
-    setUnitCount(count,total,troop.singular,troop.plural);
+    setText(count,ready + '/' + total);
+    count.setAttribute('aria-label',ready + ' of ' + total + ' ' + (total === 1 ? troop.singular : troop.plural)
+      + ' fit for duty, ' + wounded + ' wounded');
     recruit.disabled = !alive || game.gold < troop.cost;
   }
   get('order-status').hidden = [masonStatus,hospitalStatus,lossStatus,get('push-status'),...cards.map(card => card.condition)]
