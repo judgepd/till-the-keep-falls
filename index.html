@@ -16,6 +16,9 @@
   .guide p { margin:0; color:var(--muted); font-size:14px; line-height:1.45; }
   .guide section { margin-top:11px; padding-top:10px; border-top:1px solid #514653; }
   .guide h3 { margin:0 0 3px; font-size:14px; }
+  .keep-preview { display:grid; gap:4px; }
+  .keep-preview select { width:100%; min-height:44px; padding:6px 8px; color:var(--ink); background:#2a2832; border:1px solid var(--rim); border-radius:4px; font:inherit; }
+  .keep-preview select:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
   @media (min-width:980px) {
     main { max-width:1190px; }
     .siege-layout { grid-template-columns:minmax(0,1fr) minmax(248px,285px); }
@@ -41,6 +44,7 @@
   @media (max-width:540px) { .field { aspect-ratio:4/5; } }
   #end { position:absolute; inset:0; background:linear-gradient(#171c20ee 0%,#171c20ee 58%,#171c2088 100%); display:grid; place-content:center; text-align:center; padding:16px; }
   #end[hidden] { display:none; }
+  #end[data-preview=true] { background:linear-gradient(#171c20ee 0%,#171c20ee 58%,#171c2000 82%); }
   #end h2 { margin:0; font:700 32px Georgia,serif; }
   #end p { margin:8px 0 14px; }
   #restart { background:#a77139; }
@@ -98,7 +102,7 @@
   <div class="siege-layout">
     <div class="game-column">
       <header>
-        <h1>Last Watch <small class="game-version">v0.1.0</small></h1>
+        <h1>Last Watch <small class="game-version">v0.1.1</small></h1>
         <div class="header-controls">
           <button id="sound" type="button" aria-label="Sound effects" aria-pressed="true">Sound on</button>
           <button id="pause" type="button">Pause</button>
@@ -162,6 +166,24 @@
       <section>
         <h3>The field hospital</h3>
         <p>Stretcher teams collect wounded defenders. Medics help them heal and return to duty. Hire more stretcher teams if people are waiting for pickup, and add beds if the hospital is full.</p>
+      </section>
+      <section class="keep-preview">
+        <h3><label for="keep-preview">Keep graphics preview</label></h3>
+        <select id="keep-preview" aria-describedby="keep-preview-note">
+          <option value="live" selected>Live health</option>
+          <option value="100">100% · Intact</option>
+          <option value="90">90%</option>
+          <option value="80">80%</option>
+          <option value="70">70%</option>
+          <option value="60">60%</option>
+          <option value="50">50%</option>
+          <option value="40">40%</option>
+          <option value="30">30%</option>
+          <option value="20">20%</option>
+          <option value="10">10%</option>
+          <option value="0">0% · Ruined</option>
+        </select>
+        <p id="keep-preview-note">Changes the artwork only. Combat continues normally.</p>
       </section>
     </aside>
   </div>
@@ -404,6 +426,7 @@ function load() {
   }
 }
 let game = load();
+let keepPreviewHealth = null;
 let effects = [];
 const wallSteps = new WeakMap();
 const archerAim = new WeakMap();
@@ -595,8 +618,17 @@ function siegeClock() {
   const seconds = Math.floor(game.siegeTime);
   return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0');
 }
+const keepPreview = get('keep-preview');
+keepPreview.onchange = () => {
+  keepPreviewHealth = keepPreview.value === 'live' ? null : Number(keepPreview.value);
+  get('end').dataset.preview = String(keepPreviewHealth !== null);
+  render();
+};
 get('restart').onclick = () => {
   game = fresh();
+  keepPreview.value = 'live';
+  keepPreviewHealth = null;
+  get('end').dataset.preview = 'false';
   effects = [];
   update();
   cards[0].recruit.focus();
@@ -2384,7 +2416,8 @@ function drawKeep(damage) {
   }
 }
 function updateKeepScenery() {
-  const damage = Math.max(0,Math.min(10,Math.floor((100-game.wall)/10)));
+  const health = keepPreviewHealth ?? game.wall;
+  const damage = Math.max(0,Math.min(10,Math.floor((100-health)/10)));
   if (damage === cachedKeepDamage) return;
   const {x,y,width,height} = keepArea;
   ctx.clearRect(x,y,width,height);
