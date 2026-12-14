@@ -48,7 +48,11 @@
   .order-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
   #recruit { display:contents; }
   @media (min-width:760px) {
-    .order-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .order-grid {
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      grid-template-rows:repeat(2,auto);
+      grid-auto-flow:column;
+    }
     .order-grid .troop-card button { display:flex; align-items:center; justify-content:space-between; gap:5px; }
     .order-grid .troop-card button small { margin:0; white-space:nowrap; }
   }
@@ -56,6 +60,10 @@
   #recruit .troop-card + .troop-card { border-color:#4b6274; border-top-color:#a6bfdb; background:linear-gradient(#354252,#2b3441); }
   .mason-card { border-color:#80634c; border-top-color:#ba936e; background:linear-gradient(#45382f,#332e2b); }
   .hospital-card { border-color:#567063; border-top-color:#84a38e; background:linear-gradient(#34443c,#2a3732); }
+  .order-grid .hospital-card { background:#f4f0e6; color:#292a24; border-color:#bbb29e; border-top-color:#fffaf0; }
+  .order-grid .hospital-card .troop-count { color:#554728; }
+  .order-grid .hospital-card button { background:#fffdf7; border-color:#a89e89; }
+  .order-grid .hospital-card button:focus-visible { outline-color:#363831; }
   .troop-card h2 { display:flex; align-items:center; justify-content:space-between; gap:5px; margin:0; font-size:clamp(13px,3.5vw,16px); }
   .troop-count { min-width:2ch; color:var(--gold); text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .troop-card button { min-height:44px; padding:5px; line-height:1.2; }
