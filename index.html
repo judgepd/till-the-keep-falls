@@ -837,8 +837,8 @@ function advanceArrows(dt) {
       if (arrow.hostile) {
         wound(target,arrow.damage);
         if (target.kind === 'archer' && fitToFight(target) && arrow.shooterId != null) {
-          target.returnFire ??= [];
-          if (!target.returnFire.includes(arrow.shooterId)) target.returnFire.push(arrow.shooterId);
+          const previous = target.returnFire ?? [];
+          target.returnFire = [arrow.shooterId,...previous.filter(id => id !== arrow.shooterId)];
         }
       } else target.hp = Math.max(0,target.hp - arrow.damage);
       effects.push({x:arrow.toX,y:arrow.toY,hit:true,life:.16});
@@ -1475,18 +1475,22 @@ function matchThreats(threats,options) {
 function pendingCountershots(ranged) {
   const attackers = new Map(ranged.filter(enemy => enemy.role === 'archer' && enemy.hp > 0 && enemy.id != null)
     .map(enemy => [enemy.id,enemy]));
+  const hitTargets = new Map();
   const countershots = new Map();
-  for (const enemy of attackers.values()) {
-    const unit = game.units[enemy.aimedAt];
-    if (enemy.aimedUntil <= game.siegeTime || unit?.kind !== 'archer' || !fitToFight(unit)) continue;
-    const current = countershots.get(unit);
-    if (!current || enemy.aimedUntil > current.aimedUntil) countershots.set(unit,enemy);
-  }
   for (const unit of game.units) {
     if (!unit.returnFire?.length || !fitToFight(unit)) continue;
     unit.returnFire = unit.returnFire.filter(id => attackers.has(id));
-    if (!countershots.has(unit) && unit.returnFire.length) countershots.set(unit,attackers.get(unit.returnFire[0]));
+    if (unit.returnFire.length) hitTargets.set(unit,attackers.get(unit.returnFire[0]));
   }
+  for (const enemy of attackers.values()) {
+    const unit = game.units[enemy.aimedAt];
+    if (!(enemy.aimedUntil > game.siegeTime) || unit?.kind !== 'archer' || !fitToFight(unit)) continue;
+    if (hitTargets.has(unit)) continue;
+    const current = countershots.get(unit);
+    if (!current || enemy.aimedUntil > current.aimedUntil) countershots.set(unit,enemy);
+  }
+  // A damaging hit remains a threat after retaliation, even if the shooter changes targets.
+  for (const [unit,enemy] of hitTargets) countershots.set(unit,enemy);
   return countershots;
 }
 function assignCourtyardArchers(interior,swords,yardGuards,ranged,melee,countershots,firingPosts,keepTargets) {
@@ -1889,7 +1893,6 @@ function attackWithDefenders(dt) {
     const damage = power * (1 + (unit.level - 1) * .49);
     if (rangedShot) {
       flyArrow(unit,target,damage);
-      if (countershots.get(unit) === target && unit.returnFire) unit.returnFire = unit.returnFire.filter(id => id !== target.id);
     } else {
       showAttack(unit,target,'swing');
       playBattleSound('clash');
