@@ -114,8 +114,8 @@
           <div class="order-grid">
             <div id="recruit"></div>
             <article class="troop-card mason-card">
-              <h2>Dwarf builders <span class="troop-count" id="builder-count"></span></h2>
-              <button id="builder"><strong>Hire dwarf builder</strong><small id="builder-cost"></small></button>
+              <h2>Builders <span class="troop-count" id="builder-count"></span></h2>
+              <button id="builder"><strong>Hire builder</strong><small id="builder-cost"></small></button>
             </article>
             <article class="troop-card mason-card">
               <h2>Stone carriers <span class="troop-count" id="carrier-count"></span></h2>
@@ -219,8 +219,8 @@ const medicCost = 55;
 const bearerCost = 45;
 const retreatHealth = .25;
 const troops = {
-  archer: {name:'Elf archers', singular:'archer', plural:'archers', cost:45, health:42, power:13, melee:4, delay:1.1, colour:'#b4e294'},
-  sword: {name:'Human swordsmen', singular:'swordsman', plural:'swordsmen', cost:35, health:90, melee:26, delay:.87, colour:'#a9cce9'}
+  archer: {name:'Archers', singular:'archer', plural:'archers', cost:45, health:42, power:13, melee:4, delay:1.1, colour:'#b4e294'},
+  sword: {name:'Swordsmen', singular:'swordsman', plural:'swordsmen', cost:35, health:90, melee:26, delay:.87, colour:'#a9cce9'}
 };
 const saveKey = 'last-watch-siege-v1';
 const saveVersion = 11;
@@ -644,7 +644,7 @@ function update() {
   const masonStatus = get('mason-status');
   const builders = game.masons.filter(dwarf => dwarf.role === 'builder').length;
   const stoneCarriers = game.masons.length - builders;
-  setUnitCount(get('builder-count'),builders,'dwarf builder','dwarf builders');
+  setUnitCount(get('builder-count'),builders,'builder','builders');
   setUnitCount(get('carrier-count'),stoneCarriers,'stone carrier','stone carriers');
   const loads = game.breaches.reduce((total,breach) => total + (breach.stone ?? 0),0);
   const needed = game.breaches.length * loadsToSeal;
