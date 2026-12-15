@@ -8,24 +8,29 @@
 <title>Till the Keep Falls: The Siege of Flintmere – Free Castle Defence Browser Game</title>
 <meta name="description" content="Play Till the Keep Falls for free in your browser. Recruit archers and swordsmen, repel ladder assaults, and repair breaches in an endless castle siege.">
 <link rel="canonical" href="https://judgepd.github.io/till-the-keep-falls/">
+<script data-goatcounter="https://judgepd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <style>
   :root { color-scheme:dark; --ink:#f1e1c9; --muted:#c2b7ae; --gold:#f2bc79; --rim:#655962; --panel:#262630; }
   * { box-sizing:border-box; }
   body { margin:0; min-height:100dvh; background:radial-gradient(ellipse at top,#3f3545,#16151c 72%); color:var(--ink); font: 15px system-ui,sans-serif; }
-  main { max-width:880px; margin:auto; padding:14px 12px 24px; }
+  main { max-width:1920px; margin:auto; padding:14px 18px 20px; }
+  @media (min-width:1040px) {
+    main { width:min(100%, calc(100dvh * 1.774 + 105px)); }
+  }
   .siege-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
-  .game-column { min-width:0; }
+  .game-column, .control-column { min-width:0; }
+  .control-column { display:grid; align-content:start; gap:10px; }
+  .guide summary { cursor:pointer; font:700 21px Georgia,serif; color:var(--gold); }
+  .guide summary + p { margin-top:12px; }
   .guide { align-self:start; padding:16px; background:linear-gradient(160deg,#34303a,#252430); border:1px solid var(--rim); border-radius:8px; }
   .guide h2 { margin:0 0 6px; color:var(--gold); font:700 24px/1.1 Georgia,serif; }
   .guide p { margin:0; color:var(--muted); font-size:14px; line-height:1.45; }
   .guide section { margin-top:11px; padding-top:10px; border-top:1px solid #514653; }
   .guide h3 { margin:0 0 3px; font-size:14px; }
-  @media (min-width:980px) {
-    main { max-width:1190px; }
-    .siege-layout { grid-template-columns:minmax(0,1fr) minmax(248px,285px); }
-  }
-  @media (min-width:980px) and (min-height:780px) {
-    .guide { position:sticky; top:14px; }
+  @media (min-width:1040px) {
+    .siege-layout { grid-template-columns:minmax(0,1fr) 280px; }
+    .control-column .order-grid { grid-template-columns:minmax(0,1fr); grid-template-rows:auto; grid-auto-flow:row; }
+    .control-column .order-button { font-size:14px; }
   }
   header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
   h1 { margin:0; font:700 clamp(24px,7vw,38px)/1 Georgia,serif; letter-spacing:.07em; text-transform:uppercase; text-shadow:0 2px #18151f; }
@@ -56,7 +61,7 @@
   #end h2 { margin:0; font:700 clamp(24px,6vw,32px) Georgia,serif; }
   #end p { margin:8px 0 14px; }
   #restart { background:#a77139; }
-  .panel { padding:8px; background:var(--panel); border:1px solid var(--rim); border-top:0; border-radius:0 0 10px 10px; }
+  .panel { padding:8px; background:var(--panel); border:1px solid var(--rim); border-radius:8px; }
   .order { display:grid; gap:8px; }
   .order-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
   @media (min-width:760px) {
@@ -88,6 +93,12 @@
     .order-grid .order-price { font-size:10px; }
   }
   [hidden] { display:none!important; }
+  .loading-screen { position:fixed; inset:0; z-index:10; display:grid; place-items:center; padding:24px; background:radial-gradient(ellipse at center,#392c41,#171823 73%); }
+  .loading-panel { width:min(396px,100%); }
+  .loading-panel h2 { margin:0 0 14px; color:var(--ink); font:700 clamp(23px,5vw,34px)/1 Georgia,serif; }
+  .loading-panel progress { display:block; width:100%; height:12px; accent-color:var(--gold); }
+  .loading-panel p { margin:9px 0 0; color:var(--muted); font-size:13px; }
+
   .order-status {
     --line-height:17px;
     --message-height:var(--line-height);
@@ -108,28 +119,37 @@
   }
   .order-status #casualty-status { color:#ffbd9e; }
 </style>
-<script data-goatcounter="https://judgepd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
-<main>
+<div class="loading-screen" id="loading-screen">
+  <div class="loading-panel">
+    <h2>Till the Keep Falls</h2>
+    <progress id="loading-progress" max="100" value="5" aria-label="Loading the siege"></progress>
+    <p id="loading-stage" role="status">Opening the siege…</p>
+  </div>
+</div>
+<main id="game-root" inert>
+  <header>
+    <div class="game-title">
+      <h1>Till the Keep Falls <small class="game-version">Widescreen · breach recovery</small></h1>
+      <p class="game-subtitle">The Siege of Flintmere</p>
+    </div>
+    <div class="header-controls">
+      <button id="sound" type="button" aria-label="Sound effects" aria-pressed="true">Sound on</button>
+      <button id="pause" type="button">Pause</button>
+      <button id="fullscreen" type="button" aria-pressed="false">Fullscreen</button>
+    </div>
+  </header>
   <div class="siege-layout">
     <div class="game-column">
-      <header>
-        <div class="game-title">
-          <h1>Till the Keep Falls <small class="game-version">v0.1.5</small></h1>
-          <p class="game-subtitle">The Siege of Flintmere</p>
-        </div>
-        <div class="header-controls">
-          <button id="sound" type="button" aria-label="Sound effects" aria-pressed="true">Sound on</button>
-          <button id="pause" type="button">Pause</button>
-        </div>
-      </header>
       <div class="stats"><span id="gold"></span><span id="siege"></span><span id="wall"></span></div>
       <div class="field">
-        <canvas id="battle" width="800" height="550" aria-label="Attackers cross the field toward a battlement above the courtyard, where dwarf carriers deliver stone and builders repair breaches"></canvas>
+        <canvas id="battle" width="2200" height="1240" aria-label="Attackers cross the field toward a battlement above the courtyard, where dwarf carriers deliver stone and builders repair breaches"></canvas>
         <div id="wall-status" class="wall-status"></div>
         <div id="end" hidden><h2>The keep has fallen</h2><p id="result"></p><button id="restart">Start a new siege</button></div>
       </div>
+    </div>
+    <div class="control-column">
       <section class="panel" aria-label="Garrison orders">
         <div class="order">
           <div class="order-grid" id="hire-orders"></div>
@@ -141,27 +161,27 @@
           </div>
         </div>
       </section>
+      <details class="guide">
+        <summary>How to play</summary>
+        <p>Recruit archers and swordsmen, repel ladder assaults, and repair breaches in an endless castle siege. Gold comes in over time and when enemies fall. Spend it on reinforcements, who find their own posts.</p>
+        <section>
+          <h3>Archers</h3>
+          <p>Archers shoot from the front of the wall once they stop moving. Extra archers wait in reserve until a firing position opens. If all stairs are blocked, archers in the courtyard defend it until a route to the wall reopens. When attackers reach the keep, archers in range turn to defend it. Otherwise they prioritise explosive carriers, return enemy fire and help in the courtyard when needed.</p>
+        </section>
+        <section>
+          <h3>Swordsmen and ladders</h3>
+          <p>Swordsmen fight on the wall and in the courtyard. They push ladders off automatically. One takes 4 seconds, two take 3. If an enemy reaches the top, the push starts over.</p>
+        </section>
+        <section>
+          <h3>Breaches and stairs</h3>
+          <p>Explosive carriers can open a tunnel through the wall. Stone carriers shovel rubble into wheelbarrows and deliver it to the builders. The tunnel closes after 8 loads. A damaged stair needs 3 more before troops can use it again.</p>
+        </section>
+        <section>
+          <h3>The field hospital</h3>
+          <p>Stretcher teams carry wounded defenders to the hospital. Each medic treats one patient at a time, starting with whoever has been in a bed longest. Patients can wait safely in beds. Hiring a medic also adds a bed.</p>
+        </section>
+      </details>
     </div>
-    <aside class="guide" aria-labelledby="guide-title">
-      <h2 id="guide-title">How to play</h2>
-      <p>Recruit archers and swordsmen, repel ladder assaults, and repair breaches in an endless castle siege. Gold comes in over time and when enemies fall. Spend it on reinforcements, who find their own posts.</p>
-      <section>
-        <h3>Archers</h3>
-        <p>Archers shoot from the front of the wall once they stop moving. When attackers reach the keep, archers in range turn to defend it. Otherwise they prioritise explosive carriers, return enemy fire and help in the courtyard when needed.</p>
-      </section>
-      <section>
-        <h3>Swordsmen and ladders</h3>
-        <p>Swordsmen fight on the wall and in the courtyard. They push ladders off automatically. One takes 4 seconds, two take 3. If an enemy reaches the top, the push starts over.</p>
-      </section>
-      <section>
-        <h3>Breaches and stairs</h3>
-        <p>Explosive carriers can open a tunnel through the wall. Stone carriers haul supplies and builders lay them. The tunnel closes after 12 loads. A damaged stair needs 3 more before troops can use it again.</p>
-      </section>
-      <section>
-        <h3>The field hospital</h3>
-        <p>Stretcher teams carry wounded defenders to the hospital. Each medic treats one patient at a time, starting with whoever has been in a bed longest. Patients can wait safely in beds. Hiring a medic also adds a bed.</p>
-      </section>
-    </aside>
   </div>
 </main>
 <script>
@@ -169,13 +189,42 @@
 const get = id => document.getElementById(id);
 const canvas = get('battle');
 const ctx = canvas.getContext('2d');
+const renderScale = 2;
+const fieldWidth = canvas.width / renderScale;
+const fieldHeight = canvas.height / renderScale;
+ctx.scale(renderScale,renderScale);
+ctx.imageSmoothingEnabled = false;
+const fieldCenter = fieldWidth / 2;
+const hospitalOffset = {x:235,y:45};
+const fullScreen = get('fullscreen');
+fullScreen.hidden = !document.fullscreenEnabled;
+fullScreen.onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    fullScreen.textContent = 'Fullscreen unavailable';
+  }
+};
+document.addEventListener('fullscreenchange',() => {
+  const active = Boolean(document.fullscreenElement);
+  fullScreen.setAttribute('aria-pressed',String(active));
+  fullScreen.textContent = active ? 'Exit fullscreen' : 'Fullscreen';
+});
 const wallFoot = 272;
 const wallTop = 310;
 const ladderOffset = 23;
 const ladderFoot = wallFoot - 15;
 const ladderPickupReach = 135;
-const ladderSupply = 3;
+const ladderSupplyStep = 120;
+const ladderLanes = Array.from({length:6},(_,index) => fieldWidth * (.10 + index * .16));
 const groupedAttacksAt = 90;
+const largerGroupsAt = 300;
+const splitGroupsAt = 480;
+const attackerHealth = 26;
+const explosiveCarrierHealth = 78;
+const spawnRateMultiplier = 4.2;
+const goldPerAttacker = 3;
 const pushTime = 4;
 const pairedPushTime = 3;
 const fallTime = .42;
@@ -185,8 +234,8 @@ const reserveArcherLine = 339;
 const archerAssemblyLine = 323;
 const archerMusterInterval = .24;
 const deckInset = 36;
-const archerSpacing = 26;
-const firingCapacity = 1 + Math.floor((canvas.width - 2 * deckInset) / archerSpacing);
+const archerSpacing = 38;
+const firingCapacity = 1 + Math.floor((fieldWidth - 2 * deckInset) / archerSpacing);
 const archerReach = 228;
 const courtyardGuardReach = 135;
 const breachWallPatrol = 79;
@@ -195,22 +244,27 @@ const frontLimit = 332;
 const stairTop = 350;
 const courtyardFiringLine = stairTop - 1;
 const stairBottom = 403;
-const stairs = [{x:194},{x:400},{x:606}];
+const stairs = [{x:205},{x:435},{x:665},{x:895}];
 const stairDamageReach = 46;
 const breachExit = 384;
-const keepGate = {x:400,y:480};
+const keepGate = {x:fieldCenter,y:532};
 const keepMaxHealth = 180;
-const keepHitInterval = .6;
+const keepHitInterval = 1.1;
+const keepMaxHitDamage = 8;
 const breachWidth = 60;
-const breachBounds = {left:54,right:746};
+const breachEntryInterval = 1.1;
+const breacherCooldownAfterBlast = 18;
+const breachBounds = {left:54,right:fieldWidth-54};
 const tunnelAccessReach = 150;
-const stoneStockpile = {x:133,y:493};
+const stoneStockpile = {x:178,y:542};
+const builderStaging = {x:stoneStockpile.x+43,y:stoneStockpile.y+21};
 const dwarfCosts = {builder:45,carrier:35};
 const stoneBuildTime = .9;
-const loadsToSeal = 12;
+const rubbleLoadTime = .55;
+const loadsToSeal = 8;
 const loadsToRebuildStair = 3;
-const hospitalIntake = {x:565,y:490};
-const stretcherStaging = {x:549,y:519};
+const hospitalIntake = {x:565 + hospitalOffset.x,y:490 + hospitalOffset.y};
+const stretcherStaging = {x:549 + hospitalOffset.x,y:519 + hospitalOffset.y};
 const visibleHospitalBeds = 10;
 const startingHospitalBeds = 3;
 const pickupLimit = 26;
@@ -223,9 +277,10 @@ const troops = {
   archer: {name:'Archers', singular:'archer', plural:'archers', cost:45, health:42, power:13, melee:4, delay:1.1, colour:'#b4e294'},
   sword: {name:'Swordsmen', singular:'swordsman', plural:'swordsmen', cost:35, health:90, melee:26, delay:.87, colour:'#a9cce9'}
 };
-const saveKey = 'last-watch-siege-v1';
-const saveVersion = 13;
+const saveKey = 'flintmere-pixel-widescreen-siege-v1';
+const saveVersion = 17;
 function siegePressure() { return Math.min(22,1 + game.siegeTime / 52); }
+function ladderSupply() { return Math.min(ladderLanes.length,3 + Math.floor(game.siegeTime / ladderSupplyStep)); }
 function passiveGoldRate(siegeTime) {
   return 2 - Math.min(.6,Math.max(0,(siegeTime-groupedAttacksAt)/200));
 }
@@ -233,37 +288,58 @@ function awayGold(siegeTime,savedAt) {
   const seconds = Math.max(0,Math.floor((Date.now()-savedAt)/1000));
   return Math.min(240,seconds*passiveGoldRate(siegeTime));
 }
-function nextAttacker() {
+function baseSpawnInterval(time) {
+  if (time < groupedAttacksAt) return 2.48 - time/175;
+  const shortestInterval = .64 - Math.min(.10,Math.max(0,(time-360)/1800));
+  return Math.max(shortestInterval,2.48 - groupedAttacksAt/175 - (time-groupedAttacksAt)/139);
+}
+function nextAttacker(interval) {
   const index = game.spawned++;
-  const role = game.siegeTime >= 32 && index % 9 === 6 ? 'breacher'
-    : index % 6 === 3 ? 'archer' : 'infantry';
-  const ladderCrew = role === 'infantry' && index % 4 === 0 && reusableLadders(game.ladders) < ladderSupply;
-  const roll = 56 + Math.random()*688;
+  const breacherDue = game.siegeTime >= game.nextBreacherAt
+    && !game.enemies.some(enemy => enemy.hp > 0 && enemy.role === 'breacher');
+  if (breacherDue) game.nextBreacherAt = game.siegeTime + Math.max(5,9 * interval);
+  const role = breacherDue ? 'breacher'
+    : index % 10 === 3 ? 'archer' : 'infantry';
+  const ladderCrew = role === 'infantry' && index % 4 === 0;
+  const roll = 56 + Math.random()*(fieldWidth - 112);
   let x = roll;
   let spacing = 1;
   if (game.siegeTime >= groupedAttacksAt) {
-    game.attackGroup ??= {center:roll,remaining:3};
+    if (!game.attackGroup) {
+      const time = game.siegeTime;
+      let size = 5;
+      if (time >= splitGroupsAt) {
+        const chanceOfNine = Math.min(.85,.35 + (time-splitGroupsAt)/600);
+        size = Math.random() < chanceOfNine ? 9 : 8;
+      } else if (time >= largerGroupsAt && Math.random() < .65) {
+        size = 7;
+      }
+      const flank = size >= 8 && Math.random() < .55
+        ? roll + (roll < fieldCenter ? 1 : -1) * fieldWidth * .32 : null;
+      game.attackGroup = {center:roll,remaining:size,flank,flankCount:Math.floor(size/2)};
+    }
     const group = game.attackGroup;
-    x = Math.max(56,Math.min(744,group.center+(roll-400)*.15));
+    const center = group.remaining <= (group.flankCount ?? 2) ? group.flank ?? group.center : group.center;
+    x = Math.max(56,Math.min(fieldWidth-56,center+(roll-fieldCenter)*.15));
     group.remaining--;
     spacing = group.remaining ? .45 : 2.1;
     if (!group.remaining) game.attackGroup = null;
   }
   const startSpread = game.siegeTime >= groupedAttacksAt ? 82 : 130;
-  const start = Math.max(42,Math.min(758,x + (Math.random() - .5) * startSpread));
+  const start = Math.max(42,Math.min(fieldWidth-42,x + (Math.random() - .5) * startSpread));
   return {role,ladderCrew,x,start,spacing};
 }
 function maxHealth(unit) {
   return troops[unit.kind].health + (unit.level - 1) * 9;
 }
 function makeUnit(kind, level = 1) {
-  const unit = {kind, level, cooldown:0, x:400, home:400, y:kind === 'archer' ? archerLine : reserveLine, floor:'wall', stairX:null, stairTo:null};
+  const unit = {kind, level, cooldown:0, x:keepGate.x, home:keepGate.x, y:kind === 'archer' ? archerLine : reserveLine, floor:'wall', stairX:null, stairTo:null};
   unit.hp = maxHealth(unit);
   return unit;
 }
 function formationX(index,count) {
   if (count === 1) return keepGate.x;
-  const reach = Math.min(352,195 + (count - 2) * 25);
+  const reach = Math.min(fieldCenter - 48,195 + (count - 2) * 25);
   return keepGate.x - reach + 2 * reach * index / (count - 1);
 }
 function leftToRight(a,b) { return a.home - b.home; }
@@ -302,8 +378,8 @@ function stretcherTeam(position = keepGate) {
 function fresh() {
   return {
     version:saveVersion, gold:65, wall:keepMaxHealth, keepNextHit:0, siegeTime:0, spawned:0, units:starterGarrison(), enemies:[], arrows:[], nextEnemyId:1,
-    ladders:[], breaches:[], stairRepairs:[], masons:[dwarfMason('builder',{x:304,y:485}),dwarfMason('carrier',stoneStockpile)], medics:1, bearers:[stretcherTeam(stretcherStaging)], patches:[], nextLadderId:1,
-    spawn:4, paused:false, wallFront:null, hospitalBeds:startingHospitalBeds, losses:{field:0,hospital:0}, savedAt:Date.now()
+    ladders:[], breaches:[], stairRepairs:[], masons:[dwarfMason('builder',builderStaging),dwarfMason('carrier',stoneStockpile)], medics:1, bearers:[stretcherTeam(stretcherStaging)], patches:[], nextLadderId:1,
+    spawn:4, nextBreacherAt:40, paused:false, wallFront:null, hospitalBeds:startingHospitalBeds, losses:{field:0,hospital:0}, savedAt:Date.now()
   };
 }
 function load() {
@@ -324,7 +400,7 @@ function load() {
         delete mason.stairX;
       }
       if (!saved.masons.length) saved.masons.push(dwarfMason('carrier',stoneStockpile));
-      saved.masons.push(dwarfMason('builder',{x:304,y:485}));
+      saved.masons.push(dwarfMason('builder',builderStaging));
     }
     saved.medics ??= 0;
     saved.bearers ??= [stretcherTeam(stretcherStaging)];
@@ -337,6 +413,18 @@ function load() {
     saved.ladders ??= [];
     saved.nextLadderId ??= 1;
     saved.siegeTime ??= Math.max(0,(saved.wave ?? 1) - 1) * 45;
+    saved.nextBreacherAt ??= saved.siegeTime < 40 ? 40
+      : saved.siegeTime + Math.max(5,9 * baseSpawnInterval(saved.siegeTime));
+    if (!(saved.version >= 17)) {
+      for (const enemy of saved.enemies) {
+        const max = enemy.role === 'breacher' ? explosiveCarrierHealth : attackerHealth;
+        if (enemy.hp > 0 && enemy.max !== max) {
+          const healthFraction = enemy.max > 0 ? Math.min(1,enemy.hp / enemy.max) : 1;
+          enemy.hp = Math.ceil(max * healthFraction);
+        }
+        enemy.max = max;
+      }
+    }
     saved.spawned ??= Math.floor(saved.siegeTime / 2);
     saved.spawn = saved.version >= 9 ? (saved.spawn ?? 0) : Math.min(4,saved.between || saved.spawn || 0);
     delete saved.wave;
@@ -411,6 +499,7 @@ function load() {
 let game = load();
 let effects = [];
 const wallSteps = new WeakMap();
+const wallWalkMultiplier = 1.25;
 const archerAim = new WeakMap();
 const courtyardAim = new WeakMap();
 const tunnelGuardPosts = new WeakMap();
@@ -423,17 +512,69 @@ function save() {
 function setText(element, value) {
   if (element.textContent !== value) element.textContent = value;
 }
-const battleSoundKey = 'last-watch-sound';
+const battleSoundKey = 'flintmere-pixel-widescreen-sound';
+function soundLayer(duration,volume,from,to,options = {}) {
+  return {duration,volume,from,to,delay:0,noise:.5,cutoff:2200,lowCut:0,ring:1.67,decay:2,attack:.004,...options};
+}
 const soundEffects = {
-  bow:     {duration:.15, gap:.10, volume:.24, from:520, to:170, noise:.70, cutoff:2500},
-  impact:  {duration:.11, gap:.12, volume:.23, from:215, to:95,  noise:.57, cutoff:1700},
-  clash:   {duration:.22, gap:.16, volume:.30, from:770, to:380, noise:.45, cutoff:3300},
-  ladder:  {duration:.38, gap:.18, volume:.50, from:180, to:69,  noise:.68, cutoff:1150},
-  breach:  {duration:.72, gap:.25, volume:.78, from:95,  to:40,  noise:.79, cutoff:580},
-  repair:  {duration:.27, gap:.22, volume:.40, from:300, to:165, noise:.42, cutoff:1100},
-  recruit: {duration:.19, gap:.12, volume:.31, from:330, to:510, noise:.04, cutoff:1200},
-  defeat:  {duration:.85, gap:1,   volume:.56, from:190, to:69,  noise:.10, cutoff:440}
+  bow: {gap:.078, vary:true, layers:[
+    soundLayer(.075,.39,405,158,{noise:.36,cutoff:3150,ring:2.04,decay:3.6}),
+    soundLayer(.145,.49,290,130,{delay:.018,noise:.98,cutoff:4400,lowCut:820,attack:.023})
+  ]},
+  impact: {gap:.095, vary:true, layers:[
+    soundLayer(.078,.39,218,93,{noise:.65,cutoff:3100,decay:3.1}),
+    soundLayer(.036,.21,870,625,{delay:.009,noise:.83,cutoff:5200,lowCut:980})
+  ]},
+  clash: {gap:.115, vary:true, layers:[
+    soundLayer(.035,.60,540,360,{noise:.92,cutoff:9200,lowCut:1650,decay:3.8,attack:.001}),
+    soundLayer(.24,.28,1142,1136,{delay:.002,noise:.05,ring:2.27,decay:2.3,attack:.002}),
+    soundLayer(.17,.19,1895,1882,{delay:.004,noise:.07,ring:1.81,decay:2.6,attack:.002}),
+    soundLayer(.11,.14,2870,2840,{delay:.008,noise:.10,ring:1.43,decay:2.9,attack:.002}),
+    soundLayer(.088,.18,1308,1120,{delay:.018,noise:.83,cutoff:6500,lowCut:1400,attack:.008})
+  ]},
+  ladderUp: {gap:.13, vary:true, cue:true, layers:[
+    soundLayer(.31,.38,261,174,{noise:.74,cutoff:1550,lowCut:160,attack:.018}),
+    soundLayer(.24,.61,157,95,{delay:.29,noise:.54,cutoff:2200,decay:3}),
+    soundLayer(.11,.35,283,142,{delay:.41,noise:.68,cutoff:2200})
+  ]},
+  ladderPush: {gap:.14, cue:true, layers:[
+    soundLayer(.37,.38,171,249,{noise:.56,cutoff:1800,decay:1.2,attack:.03})
+  ]},
+  ladderLand: {gap:.12, vary:true, cue:true, layers:[
+    soundLayer(.25,.66,155,67,{noise:.52,cutoff:1650,decay:3.3}),
+    soundLayer(.13,.44,318,170,{delay:.046,noise:.75,cutoff:3300}),
+    soundLayer(.12,.28,232,104,{delay:.145,noise:.75,cutoff:1700})
+  ]},
+  breach: {gap:.22, cue:true, duck:.52, layers:[
+    soundLayer(.61,.69,108,41,{noise:.47,cutoff:440,decay:1.8}),
+    soundLayer(.31,.81,188,81,{delay:.007,noise:.93,cutoff:1710,lowCut:100,decay:2.7}),
+    soundLayer(.43,.45,157,87,{delay:.14,noise:.87,cutoff:2550,attack:.029}),
+    soundLayer(.26,.36,202,95,{delay:.33,noise:.71,cutoff:1650}),
+    soundLayer(.22,.24,247,100,{delay:.52,noise:.79,cutoff:1880}),
+    soundLayer(.18,.16,172,82,{delay:.69,noise:.77,cutoff:970})
+  ]},
+  keepHit: {gap:.18, vary:true, cue:true, layers:[
+    soundLayer(.32,.66,136,58,{noise:.41,cutoff:1000,decay:2.9}),
+    soundLayer(.19,.49,245,112,{delay:.013,noise:.6,cutoff:2160,decay:3.2}),
+    soundLayer(.18,.15,413,276,{delay:.056,noise:.73,cutoff:2950})
+  ]},
+  keepAlarm: {gap:1, cue:true, duck:.8, layers:[
+    soundLayer(.98,.32,474,472,{noise:.03,ring:2.39,decay:1.55}),
+    soundLayer(.73,.23,711,704,{noise:.03,ring:1.63,decay:2}),
+    soundLayer(.21,.14,1261,1207,{noise:.19,cutoff:2990,ring:2.03,decay:2.9})
+  ]},
+  repair: {gap:.22, cue:true, layers:[
+    soundLayer(.24,.38,300,165,{noise:.42,cutoff:1100})
+  ]},
+  recruit: {gap:.12, cue:true, layers:[
+    soundLayer(.19,.31,330,510,{noise:.04,cutoff:1200})
+  ]},
+  defeat: {gap:1, cue:true, duck:.8, layers:[
+    soundLayer(.85,.56,190,69,{noise:.10,cutoff:440})
+  ]}
 };
+const battleMasterVolume = .58;
+const maxCombatVoices = 6;
 const soundControl = get('sound');
 const AudioEngine = globalThis.AudioContext ?? globalThis.webkitAudioContext;
 let soundEnabled = true;
@@ -450,51 +591,91 @@ async function unlockBattleAudio() {
     if (!battleAudio) {
       const context = new AudioEngine();
       const master = context.createGain();
-      master.gain.value = .34;
+      const combat = context.createGain();
+      const limiter = context.createDynamicsCompressor();
+      master.gain.value = battleMasterVolume;
+      limiter.threshold.value = -13;
+      limiter.ratio.value = 8;
+      limiter.attack.value = .003;
+      limiter.release.value = .14;
+      combat.connect(limiter);
+      limiter.connect(master);
       master.connect(context.destination);
-      battleAudio = {context,master,buffers:new Map(),lastPlayed:new Map()};
+      battleAudio = {context,master,combat,limiter,buffers:new Map(),lastPlayed:new Map(),activeCombat:0,played:0,duckUntil:0};
     }
     if (battleAudio.context.state !== 'running') await battleAudio.context.resume();
   } catch {
     // Audio can be blocked by browser settings. The siege remains playable.
   }
 }
-function soundBuffer(context,{duration,volume,from,to,noise,cutoff}) {
-  const buffer = context.createBuffer(1,Math.ceil(context.sampleRate*duration),context.sampleRate);
+function soundBuffer(context,layers) {
+  const rate = context.sampleRate;
+  const length = Math.ceil(Math.max(...layers.map(layer => layer.delay + layer.duration)) * rate);
+  const buffer = context.createBuffer(1,length,rate);
   const samples = buffer.getChannelData(0);
-  const filter = 1 - Math.exp(-2*Math.PI*cutoff/context.sampleRate);
-  let phase = 0;
-  let smoothNoise = 0;
-  let seed = 731;
-  for (let i=0;i<samples.length;i++) {
-    const progress = i/samples.length;
-    phase += 2*Math.PI*(from+(to-from)*progress)/context.sampleRate;
-    seed = (Math.imul(seed,1664525)+1013904223) >>> 0;
-    smoothNoise += (seed/2147483648-1-smoothNoise)*filter;
-    const tone = .7*Math.sin(phase)+.3*Math.sin(1.67*phase);
-    const envelope = Math.min(1,progress*45)*(1-progress)**2;
-    samples[i] = volume*envelope*((1-noise)*tone+noise*smoothNoise);
-  }
+  layers.forEach(({delay,duration,volume,from,to,noise,cutoff,lowCut,ring,decay,attack},index) => {
+    const start = Math.round(rate*delay);
+    const count = Math.min(length-start,Math.ceil(rate*duration));
+    const highFilter = 1 - Math.exp(-2*Math.PI*cutoff/rate);
+    const lowFilter = 1 - Math.exp(-2*Math.PI*lowCut/rate);
+    let phase = 0;
+    let smoothNoise = 0;
+    let lowNoise = 0;
+    let seed = 731 + index*839;
+    for (let i=0;i<count;i++) {
+      const progress = i/count;
+      phase += 2*Math.PI*(from+(to-from)*progress)/rate;
+      seed = (Math.imul(seed,1664525)+1013904223) >>> 0;
+      const random = seed/2147483648-1;
+      smoothNoise += (random-smoothNoise)*highFilter;
+      lowNoise += (random-lowNoise)*lowFilter;
+      const tone = .74*Math.sin(phase)+.26*Math.sin(ring*phase);
+      const envelope = Math.min(1,i/(rate*attack))*(1-progress)**decay;
+      samples[start+i] += volume*envelope*((1-noise)*tone+noise*(smoothNoise-lowNoise));
+    }
+  });
+  for (let i=0;i<length;i++) samples[i] = Math.tanh(samples[i]);
   return buffer;
 }
-function playBattleSound(name) {
+function playBattleSound(name,x) {
   if (!soundEnabled || battleAudio?.context.state !== 'running') return;
-  const {context,master,buffers,lastPlayed} = battleAudio;
+  const audio = battleAudio;
+  const {context,combat,limiter,buffers,lastPlayed} = audio;
   const effect = soundEffects[name];
   const now = context.currentTime;
-  if (now-(lastPlayed.get(name) ?? -Infinity) < effect.gap) return;
+  if (now-(lastPlayed.get(name) ?? -Infinity) < effect.gap
+    || (!effect.cue && audio.activeCombat >= maxCombatVoices)) return;
   lastPlayed.set(name,now);
-  if (!buffers.has(name)) buffers.set(name,soundBuffer(context,effect));
+  if (!buffers.has(name)) buffers.set(name,soundBuffer(context,effect.layers));
   const source = context.createBufferSource();
   source.buffer = buffers.get(name);
-  source.connect(master);
+  if (effect.vary) source.playbackRate.value = [1,.91,1.067,.953,1.101][audio.played++ % 5];
+  const output = effect.cue ? limiter : combat;
+  const panner = Number.isFinite(x) && context.createStereoPanner ? context.createStereoPanner() : null;
+  if (panner) {
+    panner.pan.value = Math.max(-.7,Math.min(.7,(x/fieldWidth*2-1)*.7));
+    source.connect(panner);
+    panner.connect(output);
+  } else source.connect(output);
+  if (effect.duck) {
+    audio.duckUntil = Math.max(audio.duckUntil,now + effect.duck);
+    combat.gain.cancelScheduledValues(now);
+    combat.gain.setTargetAtTime(.30,now,.012);
+    combat.gain.setTargetAtTime(1,audio.duckUntil,.18);
+  }
+  if (!effect.cue) audio.activeCombat++;
+  source.onended = () => {
+    if (!effect.cue) audio.activeCombat--;
+    source.disconnect();
+    panner?.disconnect();
+  };
   source.start();
 }
 soundControl.onclick = async () => {
   soundEnabled = !soundEnabled;
   try { localStorage.setItem(battleSoundKey,soundEnabled ? 'on' : 'off'); } catch {}
   updateSoundControl();
-  if (battleAudio) battleAudio.master.gain.value = soundEnabled ? .34 : 0;
+  if (battleAudio) battleAudio.master.gain.value = soundEnabled ? battleMasterVolume : 0;
   if (soundEnabled) {
     await unlockBattleAudio();
     playBattleSound('recruit');
@@ -688,7 +869,7 @@ function update() {
     const courtyard = kind === 'sword' ? courtyardCount(ready) : 0;
     const archersInYard = kind === 'archer' && closedStairs === stairs.length
       ? group.filter(unit => fitToFight(unit) && unit.floor === 'yard').length : 0;
-    const duty = archersInYard ? archersInYard + ' waiting in courtyard'
+    const duty = archersInYard ? archersInYard + ' holding courtyard'
       : courtyard ? (ready - courtyard) + ' wall · ' + courtyard + ' courtyard' : '';
     const recovering = wounded ? wounded + ' recovering' : '';
     const reserve = kind === 'archer' ? Math.max(0,ready - firingCapacity) : 0;
@@ -728,9 +909,28 @@ function attachCarrier(enemy,ladder,state) {
   enemy.haulingLadder = ladder.id;
   ladder.crew.push(enemy.id);
 }
-function reusableLadders(ladders) {
-  return ladders.filter(ladder => raisedLadder(ladder)
-    || ((ladder.state === 'ground' || ladder.state === 'falling') && ladder.y >= ladderFoot - 90)).length;
+function ladderReservesSlot(ladder) {
+  return raisedLadder(ladder) || ladder.state === 'carried' || ladder.crew?.length >= 2
+    || ladder.y >= ladderFoot - 90;
+}
+function nextLadderDestination(approachX) {
+  const deployed = game.ladders.filter(ladderReservesSlot);
+  if (deployed.length >= ladderSupply()) return null;
+  if (!deployed.length) {
+    return Math.abs(ladderLanes[2]-approachX) < Math.abs(ladderLanes[3]-approachX)
+      ? ladderLanes[2] : ladderLanes[3];
+  }
+  const positions = deployed.map(ladder => raisedLadder(ladder) ? ladder.x : ladder.destination ?? ladder.x);
+  let bestX = ladderLanes[0];
+  let bestGap = -1;
+  for (const lane of ladderLanes) {
+    const gap = Math.min(...positions.map(x => Math.abs(x-lane)));
+    if (gap > bestGap || (gap === bestGap && Math.abs(lane-approachX) < Math.abs(bestX-approachX))) {
+      bestX = lane;
+      bestGap = gap;
+    }
+  }
+  return bestX;
 }
 function dropLadder(state,x,y,destination) {
   const ladder = {id:state.nextLadderId++,x,y,destination,state:'ground',crew:[],wait:0};
@@ -757,31 +957,27 @@ function infantryRecord(role,x,spawnX,destination,y,max) {
   return {role,x,spawnX,destination,y,hp:max,max,stage:'approach',time:0,ladderId:null};
 }
 function spawnAttacker() {
-  const {role, ladderCrew, x, start, spacing} = nextAttacker();
-  const pressure = siegePressure();
-  const crewEntry = role === 'infantry' && ladderCrew;
-  if (crewEntry && reusableLadders(game.ladders) < ladderSupply) {
-    const ladder = dropLadder(game,start,64,x);
+  const interval = baseSpawnInterval(game.siegeTime);
+  const {role, ladderCrew, x, start, spacing} = nextAttacker(interval);
+  const ladderDestination = ladderCrew ? nextLadderDestination(x) : null;
+  const crewEntry = ladderDestination !== null;
+  if (crewEntry) {
+    const crewStart = Math.max(42,Math.min(fieldWidth-42,ladderDestination + start-x));
+    const ladder = dropLadder(game,crewStart,64,ladderDestination);
     ladder.state = 'carried';
     for (let index=0;index<2;index++) {
       const position = crewPosition(ladder,index);
-      const crewman = infantryRecord(role,position.x,start,x,position.y,Math.round(55 + pressure * 9));
+      const crewman = infantryRecord(role,position.x,crewStart,ladderDestination,position.y,attackerHealth);
       attachCarrier(crewman,ladder,game);
       game.enemies.push(crewman);
     }
   } else {
-    const max = Math.round(role === 'archer' ? 24 + pressure * 9
-      : role === 'breacher' ? 68 + pressure * 15 : 30 + pressure * 11);
-    for (const offset of crewEntry ? [-18,18] : [0]) {
-      const enemy = infantryRecord(role,start + offset,start + offset,x + offset,64,max);
-      if (role === 'archer') enemy.shootingLine = 151 + Math.random() * 31;
-      game.enemies.push(enemy);
-    }
+    const health = role === 'breacher' ? explosiveCarrierHealth : attackerHealth;
+    const enemy = infantryRecord(role,start,start,x,64,health);
+    if (role === 'archer') enemy.shootingLine = 151 + Math.random() * 31;
+    game.enemies.push(enemy);
   }
-  const shortestInterval = .64 - Math.min(.10,Math.max(0,(game.siegeTime-360)/1800));
-  const interval = game.siegeTime < groupedAttacksAt ? 2.48 - game.siegeTime/175
-    : Math.max(shortestInterval,2.48 - groupedAttacksAt/175 - (game.siegeTime-groupedAttacksAt)/139);
-  game.spawn += spacing * interval * (crewEntry ? 1.45 : 1) * (.88 + Math.random() * .24);
+  game.spawn += spacing * interval * (crewEntry ? 1.45 : 1) * (.88 + Math.random() * .24) / spawnRateMultiplier;
 }
 function fitToFight(unit) { return unit.hp > 0 && !unit.recovering && !unit.dead; }
 function wound(unit,damage) {
@@ -799,8 +995,8 @@ function arrowAccuracy(distance) {
   return Math.max(.38,1 - Math.max(0,distance - 75) / 575);
 }
 function flyArrow(shooter,target,damage,hostile = false) {
-  showAttack(shooter,target,!hostile && inCourtyard(target) ? 'shoot-inward' : 'shoot');
-  playBattleSound('bow');
+  showAttack(shooter,target,!hostile && shooter.floor === 'wall' && inCourtyard(target) ? 'shoot-inward' : 'shoot');
+  playBattleSound('bow',shooter.x);
   const distance = distanceBetween(shooter,target);
   const duration = Math.min(.58,Math.max(.18,distance / 620));
   const willHit = Math.random() < arrowAccuracy(distance);
@@ -835,7 +1031,7 @@ function advanceArrows(dt) {
     if (arrow.life > 0) return true;
     const hit = !arrow.lostTarget && arrow.damage > 0;
     if (hit) {
-      playBattleSound('impact');
+      playBattleSound('impact',arrow.toX);
       if (arrow.hostile) {
         wound(target,arrow.damage);
         if (target.kind === 'archer' && fitToFight(target) && arrow.shooterId != null) {
@@ -852,7 +1048,7 @@ function advanceArrows(dt) {
 }
 function hurtDefender(unit, damage, enemy) {
   showAttack(enemy,unit,'swing');
-  playBattleSound('clash');
+  playBattleSound('clash',unit.x);
   wound(unit,damage);
   effects.push({x:enemy.x, y:enemy.y, toX:unit.x, toY:unit.y, colour:'#ff9e9b', life:.2});
 }
@@ -931,7 +1127,7 @@ function openBreach(x) {
     evacuateBlockedStairs(game);
   }
   effects.push({x,y:wallFoot + 32,burst:true,life:.55});
-  playBattleSound('breach');
+  playBattleSound('breach',x);
 }
 function detonateAtWall(enemy) {
   if (nearBreach(enemy.x)) {
@@ -944,6 +1140,7 @@ function detonateAtWall(enemy) {
     }
   }
   openBreach(enemy.x);
+  game.nextBreacherAt = Math.max(game.nextBreacherAt,game.siegeTime + breacherCooldownAfterBlast);
   enemy.detonated = true;
   enemy.hp = 0;
 }
@@ -1013,7 +1210,9 @@ function advanceInside(enemy,dt) {
     enemy.time = Math.max(0,enemy.time - dt);
     // Ready attackers take turns striking the gate instead of all hitting in the same frame.
     if (enemy.time === 0 && game.wall > 0 && game.siegeTime >= game.keepNextHit - 1e-8) {
-      game.wall = Math.max(0, game.wall - Math.min(11,3 + Math.floor(siegePressure())));
+      if (!game.keepNextHit || game.siegeTime - game.keepNextHit >= 4) playBattleSound('keepAlarm');
+      playBattleSound('keepHit',enemy.x);
+      game.wall = Math.max(0, game.wall - Math.min(keepMaxHitDamage,3 + Math.floor(siegePressure())));
       game.keepNextHit = game.siegeTime + keepHitInterval;
       enemy.time = 2.3;
       effects.push({x:enemy.x-9,y:keepGate.y,toX:enemy.x+9,toY:keepGate.y+12,colour:'#ff9576',life:.25});
@@ -1036,7 +1235,10 @@ function advanceLadders(dt) {
     if (ladder.state === 'falling') {
       ladder.fall = Math.max(0,ladder.fall - dt);
       ladder.y = ladderFoot - ladderDropDistance * (1 - ladder.fall / fallTime);
-      if (ladder.fall === 0) ladder.state = 'ground';
+      if (ladder.fall === 0) {
+        ladder.state = 'ground';
+        playBattleSound('ladderLand',ladder.x);
+      }
       continue;
     }
     const crew = ladder.crew
@@ -1046,7 +1248,7 @@ function advanceLadders(dt) {
     if (crew.length < 2) ladder.state = 'ground';
     if (ladder.state === 'ground') {
       if (crew.length < 2) {
-        const wellSupplied = reusableLadders(game.ladders) >= ladderSupply;
+        const wellSupplied = game.ladders.filter(ladderReservesSlot).length >= ladderSupply();
         const distant = ladder.y < ladderFoot - 90;
         const nearby = game.enemies.filter(enemy => {
           if (enemy.role !== 'infantry' || enemy.hp <= 0 || enemy.stage !== 'approach'
@@ -1081,6 +1283,8 @@ function advanceLadders(dt) {
     crew.forEach((member,index) => Object.assign(member,crewPosition(ladder,index)));
     if (!arrived) continue;
     ladder.state = 'raised';
+    ladder.raisedAt = game.siegeTime;
+    playBattleSound('ladderUp',ladder.x);
     raised.push(ladder);
     ladder.crew = [];
     for (const member of crew) {
@@ -1110,7 +1314,8 @@ function moveAttackers(dt) {
       if (breach) {
         enemy.ladderId = null;
         const entry = breach.x + enemy.destination % 42 - 21;
-        if (walkTo(enemy,{x:entry,y:wallFoot},travel)) {
+        if (walkTo(enemy,{x:entry,y:wallFoot},travel) && game.siegeTime >= (breach.nextEntry ?? 0)) {
+          breach.nextEntry = game.siegeTime + breachEntryInterval;
           enemy.stage = 'breach';
           enemy.tunnelX = breach.x;
         }
@@ -1172,6 +1377,7 @@ function moveDefender(unit,destination,floor,dt,pace = 1) {
     }
     return;
   }
+  const walkingPace = unit.floor === 'wall' ? pace * wallWalkMultiplier : pace;
   if (unit.floor !== floor) {
     const open = usableStairs();
     if (!open.length) return;
@@ -1180,20 +1386,20 @@ function moveDefender(unit,destination,floor,dt,pace = 1) {
       return score(current) < score(best) ? current : best;
     });
     const landing = {x:stair.x,y:unit.floor === 'wall' ? stairTop : stairBottom};
-    if (walkTo(unit,landing,dt * 145 * pace)) {
+    if (walkTo(unit,landing,dt * 145 * walkingPace)) {
       unit.stairX = stair.x;
       unit.stairTo = floor;
     }
     return;
   }
-  walkTo(unit,destination,dt * (unit.kind === 'archer' ? 96 : 138) * pace);
+  walkTo(unit,destination,dt * (unit.kind === 'archer' ? 96 : 138) * walkingPace);
 }
 function moveToWallPost(unit,destination,index,dt) {
   if (unit.floor !== 'wall' || unit.stairX !== null) {
     moveDefender(unit,destination,'wall',dt);
     return;
   }
-  unit.y = stepToward(unit.y,destination.y,96 * dt);
+  unit.y = stepToward(unit.y,destination.y,96 * wallWalkMultiplier * dt);
   const difference = destination.x - unit.x;
   if (Math.abs(difference) <= .025) {
     unit.x = destination.x;
@@ -1212,7 +1418,7 @@ function moveToWallPost(unit,destination,index,dt) {
   }
   const travelTime = Math.max(0,dt - step.delay);
   step.delay = Math.max(0,step.delay - dt);
-  const distance = Math.min(Math.abs(difference),step.speed * travelTime);
+  const distance = Math.min(Math.abs(difference),step.speed * wallWalkMultiplier * travelTime);
   unit.x += direction * distance;
   step.phase = (step.phase + distance * .32) % (Math.PI * 2);
   step.walking = distance > 0;
@@ -1248,7 +1454,7 @@ function fillAvailableBeds(queue,beds) {
   return beds - admitted.length;
 }
 function hospitalQueueSpot(index) {
-  return {x:604 + (index % 5) * 32,y:525 + (Math.floor(index / 5) % 2) * 13};
+  return {x:604 + hospitalOffset.x + (index % 5) * 32,y:525 + hospitalOffset.y + (Math.floor(index / 5) % 2) * 13};
 }
 function patientsInTreatment() {
   return game.units.filter(unit => unit.recovering && unit.atHospital)
@@ -1413,7 +1619,7 @@ function tunnelStand(tunnel,place) {
   const offsets = [0,-18,18,-36,36];
   const lane = offsets[place%offsets.length];
   const depth = Math.floor(place/offsets.length);
-  return {x:Math.max(20,Math.min(canvas.width-20,tunnel.x+lane)),y:420+depth*14,lane,depth};
+  return {x:Math.max(20,Math.min(fieldWidth-20,tunnel.x+lane)),y:420+depth*14,lane,depth};
 }
 function assignTunnelGuards(swords,interior,crossing) {
   const count = courtyardCount(swords.length);
@@ -1537,7 +1743,7 @@ function updateWallFront(ranged,melee,dt) {
   const atWall = melee.filter(enemy => enemy.hp > 0);
   const threats = [...outside,...atWall];
   if (!threats.length) return;
-  let left = canvas.width;
+  let left = fieldWidth;
   let right = 0;
   let total = 0;
   let weight = 0;
@@ -1549,7 +1755,7 @@ function updateWallFront(ranged,melee,dt) {
     total += enemy.x * urgency;
     weight += urgency;
   }
-  game.wallFront ??= {center:keepGate.x,width:canvas.width - 72};
+  game.wallFront ??= {center:keepGate.x,width:fieldWidth - 72};
   game.wallFront.center = stepToward(game.wallFront.center,total / weight,108 * dt);
   game.wallFront.width = stepToward(game.wallFront.width,right - left,146 * dt);
 }
@@ -1557,13 +1763,13 @@ function battlePostX(index,count,front,minSpacing = 0) {
   const normalReach = formationX(count - 1,count) - keepGate.x;
   const minimumReach = Math.max((count - 1) * minSpacing / 2,Math.min(normalReach * .75,Math.max(48,(count - 1) * 6)));
   const reach = Math.min(Math.max(normalReach,minimumReach),Math.max(minimumReach,front.width / 2 + 60));
-  const center = Math.max(deckInset + reach,Math.min(canvas.width - deckInset - reach,front.center));
+  const center = Math.max(deckInset + reach,Math.min(fieldWidth - deckInset - reach,front.center));
   if (count === 1) return center;
   return center - reach + (2 * reach * index) / (count - 1);
 }
 function planFiringRank(archers,dt) {
   const units = archers.slice(0,firingCapacity).sort(leftToRight);
-  const frontage = game.wallFront ?? {center:keepGate.x,width:canvas.width};
+  const frontage = game.wallFront ?? {center:keepGate.x,width:fieldWidth};
   const desired = units.map((_,index) => battlePostX(index,units.length,frontage,archerSpacing));
   const differentRank = units.length !== firingPlan.units.length || units.some((unit,index) => unit !== firingPlan.units[index]);
   firingPlan.delay = Math.max(0,firingPlan.delay - dt);
@@ -1579,12 +1785,12 @@ function planArcherReserves(archers,firingPosts) {
   const wallCount = Math.min(reserve.length,firingCapacity);
   return new Map(reserve.map((unit,index) => {
     if (index < wallCount) {
-      const x = battlePostX(index,wallCount,{center:keepGate.x,width:canvas.width},archerSpacing);
+      const x = battlePostX(index,wallCount,{center:keepGate.x,width:fieldWidth},archerSpacing);
       return [unit,{x,y:reserveArcherLine,floor:'wall'}];
     }
     const spill = index - wallCount;
-    if (spill >= 54) return [unit,{...keepGate,floor:'yard',indoors:true}];
-    return [unit,{x:66 + (spill % 18) * 27,y:417 + Math.floor(spill / 18) * 18,floor:'yard'}];
+    if (spill >= 60) return [unit,{...keepGate,floor:'yard',indoors:true}];
+    return [unit,{x:66 + (spill % 20) * 37,y:417 + Math.floor(spill / 20) * 23,floor:'yard'}];
   }));
 }
 function clearFiringPosition(unit,archers,line = archerLine) {
@@ -1593,7 +1799,7 @@ function clearFiringPosition(unit,archers,line = archerLine) {
 }
 function firingLateralBounds(unit,firingPosts) {
   let left = deckInset;
-  let right = canvas.width - deckInset;
+  let right = fieldWidth - deckInset;
   for (const [other,post] of firingPosts) {
     if (other === unit) continue;
     const points = [post];
@@ -1672,7 +1878,7 @@ function dispatchLadderPushes(swords,hasCourtyardThreat) {
   return assignments;
 }
 function pushLadderOff(ladder) {
-  playBattleSound('ladder');
+  playBattleSound('ladderPush',ladder.x);
   delete ladder.push;
   ladder.state = 'falling';
   ladder.y = ladderFoot;
@@ -1689,6 +1895,53 @@ function pushLadderOff(ladder) {
     enemy.stage = 'approach';
     enemy.time = 0;
   }
+}
+function defendCourtyardWhileWaiting(unit,place,count,interior,dt) {
+  const rowSize = Math.floor((fieldWidth - 2 * deckInset) / archerSpacing);
+  const row = Math.floor(place / rowSize);
+  const rowCount = Math.min(rowSize,count - row * rowSize);
+  const offset = place % rowSize;
+  const station = {
+    x:fieldCenter + (offset - (rowCount - 1) / 2) * archerSpacing,
+    y:stairBottom + 34 + Math.min(row,2) * 27 + (offset % 2) * 8
+  };
+  unit.inKeepReserve = false;
+  if (unit.stairX !== null) {
+    moveDefender(unit,station,'yard',dt);
+    return;
+  }
+
+  let closestThreat = null;
+  let closestDistance = Infinity;
+  let shot = null;
+  let shotDistance = Infinity;
+  for (const enemy of interior) {
+    const distance = distanceBetween(unit,enemy);
+    if (distance < closestDistance) {
+      closestThreat = enemy;
+      closestDistance = distance;
+    }
+    if (distance <= archerReach && (!shot || (enemy.stage === 'keep' && shot.stage !== 'keep')
+      || (enemy.stage === shot.stage && distance < shotDistance))) {
+      shot = enemy;
+      shotDistance = distance;
+    }
+  }
+  if (shot) {
+    archerAim.delete(unit);
+    if (unit.cooldown <= 0) {
+      const troop = troops.archer;
+      unit.cooldown = troop.delay;
+      flyArrow(unit,shot,troop.power * (1 + (unit.level - 1) * .49));
+    }
+    return;
+  }
+  if (closestThreat) {
+    const lane = ((offset % 5) - 2) * 24;
+    station.x = Math.max(deckInset,Math.min(fieldWidth-deckInset,closestThreat.x + lane));
+    station.y = Math.min(fieldHeight - 32,Math.max(stairBottom + 20,closestThreat.y + 56 + Math.min(row,2)*20));
+  }
+  moveDefender(unit,station,'yard',dt);
 }
 function attackWithDefenders(dt) {
   const ranged = game.enemies.filter(enemy => inField(enemy) || enemy.stage === 'climb');
@@ -1748,9 +2001,9 @@ function attackWithDefenders(dt) {
   const courtyardArchers = assignCourtyardArchers(interior,freeSwords,yardGuards,ranged,melee,countershots,firingPosts,keepTargets);
   const wallPosts = new Map();
   const swordsOnWall = freeSwords.filter(unit => !yardGuards.has(unit) && !wallGuards.has(unit)).sort(leftToRight);
-  const wallSpan = canvas.width - 2*deckInset;
+  const wallSpan = fieldWidth - 2*deckInset;
   swordsOnWall.forEach((unit,index) => {
-    const station = swordFront ? battlePostX(index,swordsOnWall.length,swordFront)
+    const station = swordFront ? battlePostX(index,swordsOnWall.length,swordFront,36)
       : deckInset+wallSpan*(index+.5)/swordsOnWall.length;
     wallPosts.set(unit,station);
   });
@@ -1774,11 +2027,7 @@ function attackWithDefenders(dt) {
           unit.musterDelay = Math.max(0,unit.musterDelay-dt);
           return;
         }
-        const station = courtyardPlace < 32
-          ? {x:44+courtyardPlace%16*30,y:428+Math.floor(courtyardPlace/16)*23}
-          : courtyardPlace < 40 ? {x:44+(courtyardPlace-32)*30,y:474} : keepGate;
-        unit.inKeepReserve = station === keepGate && distanceBetween(unit,station) < 1;
-        moveDefender(unit,station,'yard',dt);
+        defendCourtyardWhileWaiting(unit,courtyardPlace,courtyardOrder.size,interior,dt);
         return;
       }
       if (unit.waitingForStairs) {
@@ -1875,7 +2124,7 @@ function attackWithDefenders(dt) {
       const wallPost = wallGuards.get(unit);
       const rushCourtyard = Boolean(unit.deploying && interior.some(enemy => enemy.hp > 0));
       const rungX = push ? push.x + ladderOffset : 0;
-      const helperOffset = push?.push.helperIndex === index ? (rungX > 400 ? -15 : 15) : 0;
+      const helperOffset = push?.push.helperIndex === index ? (rungX > fieldCenter ? -15 : 15) : 0;
       const pushSite = push ? {x:rungX + helperOffset,y:wallTop + 12} : null;
       const wallTargets = pushSite ? foesOnWall.filter(enemy => Math.abs(enemy.x - rungX) <= 44)
         : wallPost === undefined ? foesOnWall : foesOnWall.filter(enemy => isNearBreach(enemy,wallPost));
@@ -1919,7 +2168,7 @@ function attackWithDefenders(dt) {
       flyArrow(unit,target,damage);
     } else {
       showAttack(unit,target,'swing');
-      playBattleSound('clash');
+      playBattleSound('clash',target.x);
       target.hp -= damage;
       effects.push({x:unit.x, y:unit.y, toX:target.x, toY:target.y, colour:troop.colour, life:.15});
     }
@@ -1946,8 +2195,14 @@ function repairJobs() {
 function repairStockpile(x,y) {
   return {x:x + (x>735 ? -37 : 37),y:y+5};
 }
+function rubbleLoadingSpot(index) {
+  return {
+    x:stoneStockpile.x - 32 - (index % 3) * 13,
+    y:stoneStockpile.y + 5 + (index % 3) * 8 + (Math.floor(index / 3) % 3) * 9
+  };
+}
 function finishRepair({target,tunnel}) {
-  playBattleSound('repair');
+  playBattleSound('repair',target.x);
   if (!tunnel) {
     game.stairRepairs = game.stairRepairs.filter(open => open !== target);
     return;
@@ -1990,7 +2245,7 @@ function workMasons(dt) {
     builder.building = false;
     if (!assignment) {
       builder.job = null;
-      walkTo(builder,{x:keepGate.x-96-index%4*14,y:keepGate.y+5+Math.floor(index/4)*12},dt*111);
+      walkTo(builder,{x:builderStaging.x+index%4*14,y:builderStaging.y+Math.floor(index/4)*12},dt*111);
       continue;
     }
     const {job,position} = assignment;
@@ -2011,7 +2266,11 @@ function workMasons(dt) {
     let job = carrier.carrying && byKey.get(carrier.job);
     if (!job) {
       carrier.job = null;
-      if (!carrier.carrying && !walkTo(carrier,{x:stoneStockpile.x-index%4*9,y:stoneStockpile.y},dt*111)) continue;
+      const loadingSpot = rubbleLoadingSpot(index);
+      if (!carrier.carrying && !walkTo(carrier,loadingSpot,dt*111)) {
+        delete carrier.loadProgress;
+        continue;
+      }
       const candidates = jobs.filter(({target,needed,inTransit}) =>
         (target.stock ?? 0) + inTransit < Math.min(4,needed-(target.stone ?? 0)));
       candidates.sort((a,b) => Number(b.builders>0)-Number(a.builders>0) || Number(b.tunnel)-Number(a.tunnel)
@@ -2019,8 +2278,14 @@ function workMasons(dt) {
         || Math.abs(a.target.x-carrier.x)-Math.abs(b.target.x-carrier.x));
       job = candidates[0];
       if (!job) {
-        if (!jobs.length && carrier.carrying && walkTo(carrier,stoneStockpile,dt*111)) carrier.carrying = false;
+        delete carrier.loadProgress;
+        if (!jobs.length && carrier.carrying && walkTo(carrier,loadingSpot,dt*111)) carrier.carrying = false;
         continue;
+      }
+      if (!carrier.carrying) {
+        carrier.loadProgress = (carrier.loadProgress ?? 0) + dt;
+        if (carrier.loadProgress < rubbleLoadTime) continue;
+        delete carrier.loadProgress;
       }
       carrier.job = job.key;
       carrier.carrying = true;
@@ -2035,16 +2300,20 @@ function workMasons(dt) {
   }
   for (const job of jobs) {
     const {target} = job;
-    if (!job.working || !target.stock) continue;
-    target.work = (target.work ?? 0) + dt*job.working;
-    while (target.stock && target.work >= stoneBuildTime) {
-      target.stock--;
-      target.work -= stoneBuildTime;
-      target.stone = (target.stone ?? 0) + 1;
+    if (job.working && target.stock) {
+      target.work = (target.work ?? 0) + dt*job.working;
+      while (target.stock && target.work >= stoneBuildTime && (target.stone ?? 0) < job.needed) {
+        target.stock--;
+        target.work -= stoneBuildTime;
+        target.stone = (target.stone ?? 0) + 1;
+        changed = true;
+      }
+      if (!target.stock) target.work = 0;
+    }
+    if (target.stone >= job.needed) {
+      finishRepair(job);
       changed = true;
     }
-    if (!target.stock) target.work = 0;
-    if (target.stone >= job.needed) finishRepair(job);
   }
   return changed;
 }
@@ -2053,7 +2322,7 @@ function fight(dt) {
   game.gold += dt * passiveGoldRate(game.siegeTime);
   game.siegeTime += dt;
   game.spawn -= dt;
-  if (game.spawn <= 0) spawnAttacker();
+  while (game.spawn <= 0) spawnAttacker();
   advanceArrows(dt);
   moveAttackers(dt);
   const casualtiesChanged = workHospital(dt);
@@ -2061,7 +2330,7 @@ function fight(dt) {
   const masonryChanged = workMasons(dt);
   game.enemies = game.enemies.filter(enemy => {
     if (enemy.detonated) return false;
-    if (enemy.hp <= 0) { game.gold += Math.min(9,6 + Math.floor(siegePressure())); return false; }
+    if (enemy.hp <= 0) { game.gold += goldPerAttacker; return false; }
     return enemy.y > 39;
   });
   if (game.wall <= 0) {
@@ -2090,10 +2359,10 @@ scenery.height = canvas.height;
 const stairScenery = document.createElement('canvas');
 stairScenery.width = canvas.width;
 stairScenery.height = canvas.height;
-const keepArea = {x:keepGate.x-140,y:keepGate.y-26,width:280,height:96};
+const keepArea = {x:keepGate.x-140,y:keepGate.y-45,width:280,height:115};
 const keepScenery = document.createElement('canvas');
-keepScenery.width = keepArea.width;
-keepScenery.height = keepArea.height;
+keepScenery.width = keepArea.width * renderScale;
+keepScenery.height = keepArea.height * renderScale;
 let cachedKeepDamage = -1;
 function artNoise(index, salt = 0) {
   let hash = index ^ Math.imul(salt,0x9e3779b9);
@@ -2119,9 +2388,9 @@ function mountain(ridge,colour,light) {
     polygon([[x,y],[x-8,y+20],[x-5,y+37],[x-29,y+31],[left,base],[left+9,base-15]],light);
   }
 }
-function textureGround(top,bottom,palette,count,salt) {
+function textureGround(top,bottom,palette,count,salt,widthLimit = 800) {
   for (let i=0;i<count;i++) {
-    const x = Math.floor(artNoise(i,salt)*400)*2;
+    const x = Math.floor(artNoise(i,salt)*widthLimit/2)*2;
     const y = Math.floor(top + artNoise(i,salt+2)*(bottom-top));
     const width = 2 + Math.floor(artNoise(i,salt+4)*5)*2;
     const colour = palette[Math.floor(artNoise(i,salt+5)*palette.length)];
@@ -2132,9 +2401,9 @@ function textureGround(top,bottom,palette,count,salt) {
     }
   }
 }
-const stoneFace = ['#555866','#60606c','#696875','#555460','#716c72','#5b5963'];
-const stoneDeck = ['#87817a','#918780','#a09388','#7c7774','#847e7b','#93887f'];
-const stoneRim = ['#a59183','#b7a491','#a8998c','#b1a090'];
+const stoneFace = ['#444d69','#536078','#667083','#4a5069','#726e7d','#5b6179'];
+const stoneDeck = ['#777982','#82828a','#918891','#72727f','#777986','#89848d'];
+const stoneRim = ['#9496a3','#b4adac','#a09eab','#aba7ac'];
 function masonry(left,top,width,height,brickWidth,brickHeight,palette) {
   ctx.save();
   ctx.beginPath();
@@ -2156,24 +2425,60 @@ function masonry(left,top,width,height,brickWidth,brickHeight,palette) {
       rect(x+w-2,y+3,2,brickHeight-4,'#171a24');
       rect(x+3,y+4,2+Math.floor(artNoise(seed,35)*w*.45),1,'#d0b7a8');
       rect(x+Math.floor(w*.52),y+brickHeight-4,w*.35,1,'#252630');
+      if (w > 11 && brickHeight > 8) {
+        const fault = x + 3 + Math.floor(artNoise(seed,37)*(w-7));
+        rect(fault,y+4,4,.5,'#d5c2b2');
+        rect(fault+3,y+4.5,3,.5,'#d5c2b2');
+        rect(fault+5,y+5.5,2,.5,'#2b2739');
+        if (artNoise(seed,38) > .66) {
+          rect(x+2,y+6,3,.75,'#aeb491');
+          rect(x+4,y+6.75,4,.75,'#7e886e');
+        }
+      }
       ctx.globalAlpha = 1;
     }
   }
   ctx.restore();
 }
 function drawScenery() {
-  const sky = ctx.createLinearGradient(0,0,0,154);
-  sky.addColorStop(0,'#66586d');
-  sky.addColorStop(.42,'#a7797e');
-  sky.addColorStop(.85,'#d59c81');
-  sky.addColorStop(1,'#e4ad85');
-  rect(0,0,800,162,sky);
   ctx.save();
-  ctx.globalAlpha = .17;
-  circle(608,44,36,'#ffd08b');
-  circle(608,44,29,'#ffd08b');
+  ctx.scale(fieldWidth / 800,1);
+  const sky = ctx.createLinearGradient(0,0,0,154);
+  sky.addColorStop(0,'#191d39');
+  sky.addColorStop(.36,'#564568');
+  sky.addColorStop(.70,'#ab6173');
+  sky.addColorStop(1,'#e29a71');
+  rect(0,0,800,162,sky);
+  for (let i=0;i<96;i++) {
+    const x = artNoise(i,38)*800;
+    const y = artNoise(i,39)*69;
+    if (Math.abs(x-608) < 65 && Math.abs(y-44) < 36) continue;
+    ctx.globalAlpha = (1-y/76) * (.18 + artNoise(i,40)*.5);
+    rect(x,y,i%12 ? .8 : 1.4,i%12 ? .7 : 1.3,'#ffe4c0');
+  }
+  ctx.globalAlpha = 1;
+  for (const [x,y,width] of [[10,31,171],[169,52,128],[329,42,163],[557,66,205],[245,87,206]]) {
+    const haze = ctx.createLinearGradient(x,y,x,y+11);
+    haze.addColorStop(0,'#eb867200');
+    haze.addColorStop(.55,'#f39e8244');
+    haze.addColorStop(1,'#df726900');
+    polygon([[x,y+7],[x+width*.3,y],[x+width*.7,y+4],[x+width,y+4],[x+width*.7,y+10],[x+width*.15,y+11]],haze);
+  }
+  ctx.save();
+  ctx.translate(608,0);
+  ctx.scale(800 / fieldWidth,1);
+  const halo = ctx.createRadialGradient(0,44,12,0,44,58);
+  halo.addColorStop(0,'#ffd29a98');
+  halo.addColorStop(.50,'#ef987044');
+  halo.addColorStop(1,'#ed886700');
+  circle(0,44,58,halo);
+  const sun = ctx.createLinearGradient(0,20,0,69);
+  sun.addColorStop(0,'#fff0c3');
+  sun.addColorStop(1,'#e18b65');
+  circle(0,44,22,sun);
+  rect(-20,55,40,1.4,'#a8616566');
+  rect(-15,59,31,.9,'#a8616578');
   ctx.restore();
-  circle(608,44,23,'#f4c484');
   for (const [x,y,w] of [[18,23,122],[178,29,150],[375,51,112],[492,26,67],[654,31,134],[34,59,88]]) {
     for (let i=0;i<19;i++) {
       const bx=x+Math.floor(artNoise(i+x,2)*w);
@@ -2191,8 +2496,8 @@ function drawScenery() {
   }
 
   const field = ctx.createLinearGradient(0,130,0,300);
-  field.addColorStop(0,'#54534c');
-  field.addColorStop(1,'#666451');
+  field.addColorStop(0,'#44434b');
+  field.addColorStop(1,'#5f604d');
   polygon([[0,143],[153,139],[231,145],[390,139],[589,147],[739,139],[800,144],[800,308],[0,308]],field);
   polygon([[0,206],[116,180],[249,186],[361,163],[488,174],[575,164],[713,173],[800,158],[800,194],[677,207],[490,200],[301,224],[152,211],[0,242]],'#5e584c');
   polygon([[0,261],[139,228],[255,242],[452,217],[606,220],[800,197],[800,222],[640,242],[445,243],[265,261],[92,258],[0,283]],'#706351');
@@ -2211,40 +2516,59 @@ function drawScenery() {
     pine(x,y,h,'#313d40','#45534c');
   }
 
-  rect(0,355,800,195,'#4c5145');
-  polygon([[194,386],[208,401],[342,452],[381,445],[389,386],[412,386],[423,445],[475,448],[596,389],[620,399],[502,477],[455,508],[325,518],[305,483],[116,493],[116,484],[286,467]],'#686256');
-  polygon([[0,382],[800,382],[800,397],[502,401],[129,399],[0,415]],'#3f4440');
-  textureGround(390,550,['#555849','#4a4d43','#6d6a54','#5e6050','#77705d'],970,22);
-  for (let i=0;i<215;i++) {
-    const x = 304 + Math.floor(artNoise(i,17)*195);
-    const y = 424 + Math.floor(artNoise(i,18)*126);
-    if (Math.abs(x-400) > 36+(y-425)*.11) continue;
-    rect(x,y,3 + i%6,1,i%2 ? '#807463' : '#766d5c');
+  const groundFog = ctx.createLinearGradient(0,134,0,280);
+  groundFog.addColorStop(0,'#b68d9300');
+  groundFog.addColorStop(.18,'#b98f9544');
+  groundFog.addColorStop(.66,'#85738914');
+  groundFog.addColorStop(1,'#83718800');
+  rect(0,134,800,146,groundFog);
+  ctx.restore();
+  const courtyard = ctx.createLinearGradient(0,355,0,fieldHeight);
+  courtyard.addColorStop(0,'#353e49');
+  courtyard.addColorStop(.38,'#555548');
+  courtyard.addColorStop(1,'#363d44');
+  rect(0,355,fieldWidth,fieldHeight-355,courtyard);
+  for (const {x} of stairs) {
+    polygon([[x-21,386],[x+20,386],[keepGate.x+39,keepGate.y+8],[keepGate.x-38,keepGate.y+8]],'#686256');
   }
-  masonry(0,349,800,35,30,11,stoneFace);
-  masonry(0,301,800,49,26,11,stoneDeck);
-  masonry(0,347,800,7,32,8,stoneRim);
-  masonry(0,295,800,7,27,8,stoneFace);
-  for (let x=0;x<800;x+=35) {
+  polygon([[keepGate.x-35,keepGate.y+14],[keepGate.x+20,keepGate.y-18],
+    [hospitalIntake.x-12,hospitalIntake.y-10],[hospitalIntake.x+6,hospitalIntake.y+9]],'#625d51');
+  polygon([[0,382],[fieldWidth,382],[fieldWidth,405],[502,401],[129,399],[0,415]],'#3f4440');
+  textureGround(390,fieldHeight,['#555849','#4a4d43','#6d6a54','#5e6050','#77705d'],1450,22,fieldWidth);
+  masonry(0,349,fieldWidth,35,30,11,stoneFace);
+  masonry(0,301,fieldWidth,49,26,11,stoneDeck);
+  rect(0,311,fieldWidth,2,'#a79f9a');
+  rect(0,312,fieldWidth,1,'#686471');
+  rect(0,336,fieldWidth,2,'#4d4b58');
+  masonry(0,347,fieldWidth,7,32,8,stoneRim);
+  masonry(0,295,fieldWidth,7,27,8,stoneFace);
+  for (let x=0;x<fieldWidth;x+=35) {
     masonry(x,287,23,11,27,10,stoneRim);
     rect(x+1,287,20,2,'#d1b8a0');
     rect(x+2,295,20,2,'#6c6263');
   }
-  for (const x of [0,800]) {
+  for (const x of [0,fieldWidth]) {
     masonry(x-24,279,48,100,24,12,stoneFace);
     masonry(x-28,278,56,12,28,12,stoneRim);
     for (let tooth=-25;tooth<28;tooth+=20) {
       masonry(x+tooth,271,12,10,17,10,stoneRim);
     }
   }
-  for (const x of [31,74,140,265,312,523,667,738,778]) {
+  for (let x=99;x<fieldWidth-60;x+=135) {
+    polygon([[x-10,353],[x+10,353],[x+17,383],[x+5,385],[x+2,371],[x-5,371],[x-10,385],[x-17,383]],'#303341');
+    masonry(x-10,352,20,32,14,9,stoneFace);
+    rect(x-9,353,18,1,'#b7a6a2');
+    rect(x-1.5,359,3,12,'#2a2a39');
+    rect(x+1.5,359,.7,12,'#a3a5ad');
+  }
+  for (const x of [31,74,140,265,312,523,667,738,778,883,1022]) {
     for (let i=0;i<14;i++) {
       const bx=x+Math.floor(artNoise(i+x,41)*22)-11;
       const by=382-Math.floor(artNoise(i+x,42)*17);
       rect(bx,by,2+i%4,1+i%3,i%2 ? '#616849' : '#70714c');
     }
   }
-  for (const [x,y] of [[41,435],[526,454]]) {
+  for (const [x,y] of [[41,435],[hospitalIntake.x-42,504]]) {
     rect(x+2,y+7,27,2,'#383c39');
     rect(x,y-17,2,28,'#917251');
     rect(x,y-19,2,3,'#dbb47d');
@@ -2255,7 +2579,7 @@ function drawScenery() {
   drawStockpile();
   drawHospital();
   scenery.getContext('2d').drawImage(canvas,0,0);
-  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.clearRect(0,0,fieldWidth,fieldHeight);
   for (const stair of stairs) drawStairs(stair.x);
   stairScenery.getContext('2d').drawImage(canvas,0,0);
 }
@@ -2264,7 +2588,8 @@ function drawStairs(x) {
   for (let y=stairTop;y<=stairBottom;y+=6) {
     const width = 17 + (y-stairTop)*.13;
     masonry(x-width,y,width*2,5,19,5,stoneDeck);
-    rect(x-width,y,width*2,1,'#b9a394');
+    rect(x-width,y,width*2,2,'#dac4af');
+    rect(x-width,y+4,width*2,1,'#4c4146');
   }
   for (const side of [-1,1]) {
     for (let i=0;i<7;i++) {
@@ -2295,11 +2620,11 @@ function banner(x,y) {
   rect(x-4,y+10,8,2,'#e2c28a');
 }
 function torch(x,y) {
-  ctx.save();
-  ctx.globalAlpha = .10;
-  circle(x,y,19,'#ff9e55');
-  circle(x,y,13,'#ffb966');
-  ctx.restore();
+  const glow = ctx.createRadialGradient(x,y,1,x,y,24);
+  glow.addColorStop(0,'#ffc1788a');
+  glow.addColorStop(.37,'#f7a25948');
+  glow.addColorStop(1,'#ef774400');
+  circle(x,y,24,glow);
   rect(x-2,y+2,4,12,'#35282d');
   rect(x-4,y+4,8,3,'#704d3e');
   polygon([[x-4,y+4],[x-6,y-3],[x-2,y-1],[x+1,y-9],[x+4,y-4],[x+5,y+2],[x+3,y+4]],'#dd7a43');
@@ -2315,7 +2640,7 @@ function drawKeepCrack(points) {
 }
 function drawKeep(damage) {
   const {x,y} = keepGate;
-  polygon([[x-112,y+5],[x+111,y+5],[x+131,542],[x-100,542]],'#383b3c');
+  polygon([[x-112,y+5],[x+111,y+5],[x+131,y+62],[x-100,y+62]],'#383b3c');
   if (damage === 10) {
     ctx.save();
     ctx.beginPath();
@@ -2331,6 +2656,16 @@ function drawKeep(damage) {
     polygon([[x-22,y+30],[x-16,y+29],[x+17,y+53],[x+10,y+54]],'#745149');
     polygon([[x+9,y+32],[x+14,y+35],[x-23,y+54],[x-29,y+52]],'#6b4c47');
   } else {
+    const roofHeight = damage >= 8 ? 15 : 29;
+    polygon([[x-53,y+9],[x-43,y-roofHeight+6],[x-31,y-roofHeight],[x+32,y-roofHeight],
+      [x+44,y-roofHeight+7],[x+53,y+9]],'#252633');
+    polygon([[x-50,y+5],[x-40,y-roofHeight+7],[x-30,y-roofHeight+2],[x+30,y-roofHeight+2],
+      [x+40,y-roofHeight+7],[x+50,y+5]],'#58546d');
+    for (let tile=-29;tile<=28;tile+=7) {
+      rect(x+tile,y-roofHeight+4,1,19,'#39394c');
+      rect(x+tile+1,y-roofHeight+4,.7,14,'#918496');
+    }
+    rect(x-29,y-roofHeight+1,58,1.5,'#b9a39d');
     masonry(x-96,y-5,192,63,28,11,stoneFace);
     polygon([[x-65,y+38],[x-48,y+23],[x+48,y+23],[x+65,y+38],[x+58,y+53],[x-57,y+53]],'#333e54');
     polygon([[x-65,y+38],[x-48,y+23],[x+48,y+23],[x+65,y+38]],'#53617a');
@@ -2365,7 +2700,11 @@ function drawKeep(damage) {
           masonry(tower+tooth,y-19,9,9,12,9,stoneRim);
         }
       }
-      if (!broken) banner(tower,y+10);
+      if (!broken) {
+        rect(tower-1.8,y-2,3.6,10,'#252332');
+        rect(tower+.8,y-.5,.9,8.2,'#e2a16c');
+        banner(tower,y+10);
+      }
       else if (damage < 9) polygon([[tower-7,y+11],[tower+6,y+12],[tower+3,y+24],[tower-1,y+20],[tower-6,y+27]],'#324762');
       if (damage < (side<0 ? 7 : 8)) torch(x+side*45,y+12);
     }
@@ -2377,6 +2716,13 @@ function drawKeep(damage) {
       rect(x+bar,y+5,1,13,'#d5a76a');
     }
     rect(x-33,y+21,66,3,'#716459');
+    if (damage >= 3) {
+      for (const side of [-1,1]) {
+        const scuff = side * (42 + damage * 4);
+        polygon([[x+scuff-7,y+17],[x+scuff+4,y+13],[x+scuff+8,y+27],
+          [x+scuff+3,y+36],[x+scuff-4,y+33]],damage >= 6 ? '#383037' : '#625258');
+      }
+    }
     if (damage >= 1) drawKeepCrack([[x-26,y-5],[x-30,y+2],[x-27,y+6],[x-33,y+15]]);
     if (damage >= 2) drawKeepCrack([[x+96,y+20],[x+89,y+24],[x+92,y+30],[x+83,y+35],[x+85,y+43]]);
     if (damage >= 6) drawKeepCrack([[x+81,y-8],[x+75,y+2],[x+79,y+7],[x+70,y+13]]);
@@ -2405,27 +2751,42 @@ function updateKeepScenery() {
   ctx.clearRect(x,y,width,height);
   drawKeep(damage);
   const layer = keepScenery.getContext('2d');
-  layer.clearRect(0,0,width,height);
-  layer.drawImage(canvas,x,y,width,height,0,0,width,height);
+  layer.clearRect(0,0,keepScenery.width,keepScenery.height);
+  layer.drawImage(canvas,x*renderScale,y*renderScale,keepScenery.width,keepScenery.height,0,0,keepScenery.width,keepScenery.height);
   cachedKeepDamage = damage;
+}
+function drawRubbleStone(x,y,width,height,seed) {
+  const shade = stoneFace[seed % stoneFace.length];
+  polygon([[x,y],[x+width*.22,y-height],[x+width*.72,y-height-1],[x+width,y-2],[x+width-2,y+1]],'#3f383b');
+  polygon([[x+1,y-1],[x+width*.28,y-height+1],[x+width*.7,y-height],[x+width-1,y-2]],shade);
+  rect(x+width*.3,y-height,Math.max(1,width*.37),1,stoneRim[seed % stoneRim.length]);
+}
+function drawRubbleLoad(x,y,seed) {
+  drawRubbleStone(x-4,y+1,8,4,seed);
+  drawRubbleStone(x,y+1,7,5,seed+1);
+  drawRubbleStone(x-1,y-2,5,4,seed+2);
 }
 function drawStockpile() {
   const {x,y} = stoneStockpile;
-  polygon([[x-38,y-6],[x+34,y-6],[x+45,y+22],[x-43,y+22]],'#383c3a');
-  rect(x-35,y-5,70,23,'#4c3b36');
-  for (let i=0;i<6;i++) {
-    const bx=x-33+i*11;
-    masonry(bx,y+1,11,11,13,11,stoneRim);
-    if (i>0 && i<5) masonry(bx+3,y-7,11,9,13,10,stoneFace);
+  polygon([[x-40,y+6],[x-25,y-8],[x+24,y-12],[x+49,y+4],[x+41,y+16],[x-34,y+18]],'#544b45');
+  polygon([[x-36,y+7],[x-17,y-7],[x-5,y-17],[x+9,y-19],[x+28,y-13],[x+42,y+6],[x+29,y+12],[x-26,y+14]],'#454149');
+  for (let i=0;i<37;i++) {
+    const dy = 3-Math.floor(i/9)*4;
+    const width = 5+Math.floor(artNoise(i,124)*13);
+    const span = 70-Math.floor(i/9)*12;
+    const sx = x-span/2+Math.floor(artNoise(i,125)*span);
+    drawRubbleStone(sx,y+dy+Math.floor(artNoise(i,126)*5),width,3+i%6,i);
   }
-  rect(x-38,y+12,76,4,'#8b694c');
-  rect(x-38,y+15,76,3,'#634c42');
-  rect(x+23,y-24,3,21,'#5c4236');
-  rect(x+15,y-26,19,10,'#b18b63');
-  rect(x+19,y-23,10,4,'#635748');
-  torch(x-54,y-3);
+  for (let i=0;i<15;i++) {
+    rect(x-35+Math.floor(artNoise(i,127)*76),y+8+Math.floor(artNoise(i,128)*7),2+i%2,1,'#a28e76');
+  }
+  rect(x+37,y-22,3,24,'#5c4236');
+  rect(x+31,y-23,18,8,'#98724e');
+  rect(x+33,y-21,12,2,'#c19a6e');
 }
 function drawHospital() {
+  ctx.save();
+  ctx.translate(hospitalOffset.x,hospitalOffset.y);
   polygon([[553,440],[783,440],[793,519],[557,519]],'#363b3b');
   polygon([[566,446],[781,446],[777,479],[574,479]],'#655044');
   polygon([[571,469],[778,469],[787,511],[565,511]],'#8b6f55');
@@ -2437,6 +2798,11 @@ function drawHospital() {
   polygon([[566,445],[583,421],[758,421],[781,445]],'#cbbb9c');
   polygon([[583,421],[758,421],[769,431],[576,431]],'#e2ceb0');
   rect(574,444,200,4,'#a78d71');
+  for (let x=584;x<767;x+=25) {
+    rect(x,428,12,.5,'#fff0d0');
+    rect(x+2,434,9,.5,'#bca188');
+    rect(x+4,440,7,.5,'#f9e0b6');
+  }
   for (let x=585;x<770;x+=24) {
     polygon([[x,422],[x+2,422],[x+4,444],[x+1,446]],'#a99379');
     rect(x+2,433,2,2,'#f0d9b7');
@@ -2447,6 +2813,10 @@ function drawHospital() {
   polygon([[779,444],[767,439],[777,475],[787,504]],'#bda487');
   rect(575,448,3,60,'#473834');
   rect(776,451,3,51,'#5e4638');
+  const lamp = ctx.createRadialGradient(669,470,13,669,470,94);
+  lamp.addColorStop(0,'#efb56f44');
+  lamp.addColorStop(1,'#efb56f00');
+  polygon([[574,451],[770,451],[785,511],[569,511]],lamp);
   rect(568,510,216,3,'#bc9771');
   rect(785,508,2,4,'#483733');
   rect(552,470,19,16,'#504237');
@@ -2455,6 +2825,7 @@ function drawHospital() {
   rect(557,477,9,3,'#526f51');
   torch(590,453);
   torch(757,453);
+  ctx.restore();
 }
 function hospitalBedLayout(count) {
   const visible = Math.min(count,visibleHospitalBeds);
@@ -2475,6 +2846,12 @@ function drawPatientHead(x,y,bandaged) {
   rect(x-3,y-3,5,2,bandaged ? '#eee0ba' : '#644c3d');
   rect(x+1,y-2,2,2,'#e5b78e');
   rect(x,y+1,2,1,'#795342');
+  rect(x+1.5,y-1,.5,.5,'#514449');
+  rect(x-1.5,y-.5,1,.5,'#e4ad88');
+  if (bandaged) {
+    rect(x-2.5,y-2.5,4,.5,'#fff1cf');
+    rect(x-2,y-1.5,2,.5,'#bca17a');
+  }
 }
 function drawProneDefender(unit,x,y,bandaged) {
   const [dark,base,light] = woundColours(unit);
@@ -2490,6 +2867,9 @@ function drawProneDefender(unit,x,y,bandaged) {
   rect(x-3,y-3,2,6,'#574439');
   rect(x+1,y+3,6,2,'#d1a581');
   rect(x+1,y+2,3,3,'#e9d9b7');
+  rect(x-9,y-2,5,.5,'#a38b72');
+  rect(x-1,y-2.5,6,.5,light);
+  rect(x+2,y+.5,3,.5,'#f0e5c8');
   drawPatientHead(x+10,y,bandaged);
 }
 function drawCot({x,y},patient) {
@@ -2499,8 +2879,8 @@ function drawCot({x,y},patient) {
   rect(x-8,y,16,22,'#c3aa8d');
   rect(x-7,y+1,14,19,'#eee1c6');
   rect(x-6,y+3,12,4,'#faf1da');
-  rect(x-8,y+8,16,14,patient ? base : '#cfb99b');
-  rect(x-8,y+8,16,2,patient ? light : '#e9d6b8');
+  rect(x-8,y+8,16,14,patient ? base : '#9b8a76');
+  rect(x-8,y+8,16,3,patient ? light : '#b7a387');
   rect(x-7,y+19,14,2,patient ? dark : '#b59a7e');
   rect(x-11,y-1,22,2,'#ad825e');
   rect(x-11,y+22,22,2,'#ab805c');
@@ -2510,8 +2890,8 @@ function drawCot({x,y},patient) {
     drawPatientHead(x,y+5,true);
     rect(x-6,y+9,2,5,'#d6b697');
     rect(x+4,y+9,2,3,'#f0ddba');
-    rect(x-9,y+27,18,2,'#554f43');
-    rect(x-9,y+27,18 * patient.hp / maxHealth(patient),2,'#a3c08b');
+    rect(x-10,y+27,20,3,'#453e37');
+    rect(x-10,y+27,20 * patient.hp / maxHealth(patient),3,'#c3dc9c');
   }
 }
 function drawWardMedic(x,y,pose,left = false) {
@@ -2521,10 +2901,12 @@ function drawWardMedic(x,y,pose,left = false) {
   ctx.save();
   ctx.translate(x,y);
   if (left) ctx.scale(-1,1);
-  ctx.drawImage(troopSprite('medic',pose),-14,-17);
+  drawFigureSprite('medic',pose,1.35);
   ctx.restore();
 }
 function drawHospitalWard() {
+  ctx.save();
+  ctx.translate(hospitalOffset.x,hospitalOffset.y);
   const beds = hospitalBedLayout(game.hospitalBeds);
   const occupied = new Map(game.units.filter(unit => unit.atHospital).map(unit => [unit.bedIndex,unit]));
   const treating = patientsInTreatment();
@@ -2548,8 +2930,8 @@ function drawHospitalWard() {
     ctx.fillText('+' + (game.hospitalBeds - beds.length) + ' beds',767,438);
     ctx.restore();
   }
+  ctx.restore();
 }
-drawScenery();
 function fieldScreenY(y) {
   // Compress the far end of the approach into the foothills, without changing combat distances.
   const depth = Math.max(0,240-Math.max(39,y));
@@ -2559,44 +2941,85 @@ function fieldVisibility(y) {
   const t = Math.max(0,Math.min(1,(y-76)/30));
   return t*t*(3-2*t);
 }
-function drawLadder(ladder) {
+function ladderOnField(ladder,carried) {
+  const first = crewPosition(ladder,0);
+  const second = crewPosition(ladder,1);
+  const dx = second.x-first.x;
+  const dy = fieldScreenY(second.y)-fieldScreenY(first.y);
+  const magnitude = Math.hypot(dx,dy);
+  const cx = ladder.x;
+  const cy = fieldScreenY(ladder.y) - (carried ? 3 : 0);
+  return {
+    foot:{x:cx-dx/magnitude*39,y:cy-dy/magnitude*39},
+    crown:{x:cx+dx/magnitude*39,y:cy+dy/magnitude*39}
+  };
+}
+function ladderBlend(from,to,t) {
+  return {
+    foot:{x:from.foot.x+(to.foot.x-from.foot.x)*t,y:from.foot.y+(to.foot.y-from.foot.y)*t},
+    crown:{x:from.crown.x+(to.crown.x-from.crown.x)*t,y:from.crown.y+(to.crown.y-from.crown.y)*t}
+  };
+}
+function ladderGeometry(ladder) {
+  const wall = {
+    foot:{x:ladder.x,y:ladderFoot},
+    crown:{x:ladder.x+ladderOffset+4,y:wallTop+9}
+  };
+  if (raisedLadder(ladder)) {
+    const progress = ladder.raisedAt == null ? 1 : Math.max(0,Math.min(1,(game.siegeTime-ladder.raisedAt)/.36));
+    if (progress < 1) return ladderBlend(ladderOnField(ladder,true),wall,1-(1-progress)**3);
+    const climbers = game.enemies.filter(enemy => enemy.stage === 'climb' && enemy.ladderId === ladder.id).length;
+    const pressure = ladder.push?.progress ?? 0;
+    wall.crown.x += (climbers ? Math.sin(game.siegeTime*14+ladder.id)*.9 : 0) + pressure/pushTime*1.6;
+    return wall;
+  }
+  const ground = ladderOnField(ladder,ladder.state === 'carried');
+  if (ladder.state === 'falling') {
+    const t = Math.max(0,Math.min(1,1-ladder.fall/fallTime));
+    const line = ladderBlend(wall,ground,t*t);
+    line.crown.y -= Math.sin(t*Math.PI)*15;
+    return line;
+  }
+  if (ladder.state === 'carried') {
+    const step = Math.sin(game.siegeTime*12 + ladder.id);
+    ground.foot.y += step;
+    ground.crown.y -= step;
+  }
+  return ground;
+}
+function drawLadder(ladder,line) {
   const raised = raisedLadder(ladder);
   const opacity = raised ? 1 : fieldVisibility(ladder.y);
   if (opacity === 0) return;
-  let length;
+  const {foot,crown} = line;
+  const dx = crown.x-foot.x;
+  const dy = crown.y-foot.y;
+  const length = Math.hypot(dx,dy);
   ctx.save();
-  if (raised) {
-    ctx.translate(ladder.x,ladderFoot);
-    ctx.transform(1,0,ladderOffset / (wallTop - ladderFoot),1,0,0);
-    length = wallTop - ladderFoot + 13;
-  } else {
-    ctx.globalAlpha = opacity;
-    const tilt = ladder.state === 'falling' ? ladder.fall / fallTime : 0;
-    ctx.translate(ladder.x + 12 * tilt,fieldScreenY(ladder.y) + 25 * tilt - (ladder.state === 'carried' ? 2 : 0));
-    const angle = ladderCarryAngle(ladder);
-    // Project the carrying angle between the two hands through the distant terrain.
-    const first = crewPosition(ladder,0);
-    const second = crewPosition(ladder,1);
-    const screenAngle = Math.atan2(first.x-second.x,fieldScreenY(second.y)-fieldScreenY(first.y));
-    ctx.rotate(ladder.state === 'falling' ? angle + .81 * tilt : screenAngle);
-    ctx.translate(0,-39);
-    length = 78;
+  ctx.globalAlpha = opacity;
+  ctx.translate(foot.x,foot.y);
+  ctx.rotate(Math.atan2(-dx,dy));
+  rect(-7,1,15,length,'#27263055');
+  for (let rung = 5; rung < length-3; rung += 7) {
+    rect(-6,rung,12,3,'#42302b');
+    rect(-5,rung,10,2,'#b58757');
+    rect(-4,rung,8,1,'#e2b983');
   }
-  ctx.strokeStyle = '#543720';
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  for (const rail of [-5,5]) { ctx.moveTo(rail,0); ctx.lineTo(rail,length); }
-  ctx.stroke();
-  ctx.strokeStyle = ladder.state === 'ground' ? '#c39463' : '#edba79';
-  ctx.lineWidth = 2.7;
-  ctx.beginPath();
-  for (const rail of [-5,5]) { ctx.moveTo(rail,0); ctx.lineTo(rail,length); }
-  for (let rung = 4; rung < length; rung += 8) { ctx.moveTo(-5,rung); ctx.lineTo(5,rung); }
-  ctx.stroke();
+  for (const rail of [-6,4]) {
+    rect(rail-1,0,4,length,'#3e2b28');
+    rect(rail,0,2,length,'#ae7c4e');
+    rect(rail,1,1,length-2,'#e3b781');
+    rect(rail-1,0,4,3,'#74727a');
+    rect(rail-1,length-3,4,3,'#8d8790');
+    rect(rail,length-3,2,1,'#c9bab0');
+    for (let rung = 5; rung < length-3; rung += 7) {
+      rect(rail,rung+1,2,1,'#706267');
+    }
+  }
   ctx.restore();
   if (ladder.push) {
-    const x = ladder.x + ladderOffset;
-    const y = wallTop - 11;
+    const x = crown.x;
+    const y = crown.y - 19;
     rect(x-20,y,40,5,'#292823');
     rect(x-20,y,40 * ladder.push.progress / pushTime,5,ladder.push.blocked ? '#e1957c' : '#efd08b');
     rect(x-20,y-1,40,1,'#efd08b');
@@ -2627,8 +3050,9 @@ function drawTunnelFill(x,bottom,courseHeight,opening,loads) {
   ctx.clip();
   const courses = [[0,2,1],[2,0,1],[0,1,2],[2,0,1]];
   const stonesPerCourse = 3;
+  const visibleStones = Math.floor(Math.min(1,loads/loadsToSeal) * courses.length * stonesPerCourse);
   const width = 16;
-  for (let index=0;index<Math.min(loads,loadsToSeal);index++) {
+  for (let index=0;index<visibleStones;index++) {
     const row = Math.floor(index/stonesPerCourse);
     const col = courses[row][index%stonesPerCourse];
     const bx = x-24 + col*width + (row%2 ? 2 : 0);
@@ -2660,7 +3084,9 @@ function drawTunnel({x,stone = 0}) {
     [x+1,y-4],[x+11,y],[x+20,y-1],[x+21,y+6],[x+30,y+8],[x+28,y+15],
     [x+34,y+17],[x+33,y+24],[x+38,y+28],[x-33,y+30]],'#4b454c');
   polygon([[x-26,y+25],[x+22,y+25],[x+34,y+36],[x+27,y+39],[x-14,y+36],[x-30,y+39]],'#564c47');
-  polygon(rearMouth,'#252229');
+  polygon(rearMouth,'#211b23');
+  rect(x-13,y+24,26,2,'#7e5746');
+  rect(x-9,y+26,18,2,'#a57052');
   for (const [i,edge] of [1,4,5,8,11,13,15,16].entries()) {
     const [px,py] = rearMouth[edge];
     const direction = px<x ? -1 : 1;
@@ -2681,7 +3107,7 @@ function drawTunnel({x,stone = 0}) {
   }
   if (stone) {
     drawTunnelFill(x,y+28,7,rearMouth,stone);
-    if (stone < 7) {
+    if (stone / loadsToSeal < .58) {
       // Timber braces mark the early masonry work at the mouth.
       for (const side of [-1,1]) {
         polygon([[x+side*23,y+30],[x+side*19,y+30],[x+side*15,y+14],[x+side*18,y+14]],'#967550');
@@ -2692,22 +3118,238 @@ function drawTunnel({x,stone = 0}) {
   if (game.masons.length || stone) {
     const barY = tunnelExitY(x)+13;
     rect(x-24,barY,48,5,'#49473c');
-    rect(x-24,barY,48 * stone / loadsToSeal,5,'#e6c382');
+    rect(x-24,barY,48 * Math.min(1,stone / loadsToSeal),5,'#e6c382');
   }
 }
 const spriteKinds = {
-  elf: ['#344732','#4c6940','#81a061'],
+  elf: ['#293e32','#587444','#89a361'],
   guard: ['#34485e','#4b6f97','#83acd0'],
   raider: ['#573731','#874a3e','#c17e60'],
   bowman: ['#624039','#9c523c','#d9905b'],
   breacher: ['#634331','#a5703e','#ddab64'],
   mason: ['#614637','#976546','#c58a5d'],
   stoneCarrier: ['#49524c','#738171','#a9af8d'],
-  bearer: ['#344943','#58746a','#b5c4a7'],
-  medic: ['#696554','#c6bc9d','#eee2c5']
+  bearer: ['#543039','#a64749','#e18675'],
+  bearerLead: ['#5f3039','#b45048','#e29077'],
+  medic: ['#58614e','#bdbc9c','#f6ead0']
 };
 const troopFrames = new Map();
 const motionFrames = new WeakMap();
+function drawPixelArcher(pixel,pose) {
+  const [dark,green,light] = spriteKinds.elf;
+  const outline = '#22242b';
+  const inward = pose === 'aim-inward' || pose === 'shoot-inward';
+  const firing = pose === 'shoot' || pose === 'shoot-inward';
+  const stride = pose === 'step-left' ? -2 : pose === 'step-right' ? 2 : 0;
+  const arm = firing ? -8 : -4;
+
+  // The wrapped boots alternate while the helmet stays at a steady height.
+  for (const side of [-1,1]) {
+    const x = side * 3 + side * stride;
+    const lift = side * stride > 0 ? 1 : 0;
+    pixel(x-2,2,4,7-lift,outline);
+    pixel(x-1,3,3,3,'#424c58');
+    pixel(x-1,6,3,3-lift,'#684934');
+    pixel(x-2,8-lift,6,2,'#4e352b');
+    pixel(x-1,7-lift,3,1,'#a77b52');
+    pixel(x+1,8-lift,2,1,'#8c6448');
+  }
+
+  // Quiver behind the shoulder, with individually visible fletchings.
+  pixel(-9,-10,5,11,outline);
+  pixel(-8,-9,3,9,'#876143');
+  pixel(-8,-2,3,2,'#aa7951');
+  for (const [x,y] of [[-10,-14],[-8,-15],[-6,-14]]) {
+    pixel(x,y,1,6,'#5c483f');
+    pixel(x,y,1,2,'#eee1c3');
+  }
+
+  // Pale sleeves and leather bracers frame the green tabard.
+  pixel(-7,-8,11,12,outline);
+  pixel(-6,-7,10,10,green);
+  pixel(-6,-6,2,9,dark);
+  pixel(-4,-7,7,1,light);
+  pixel(-7,-7,3,7,'#aca99d');
+  pixel(-7,-6,2,4,'#eee9d6');
+  pixel(-6,-3,2,2,'#c7beb0');
+  pixel(-7,-1,3,3,'#755035');
+  pixel(-6,1,2,2,'#bc8b65');
+  pixel(2,arm,4,5,'#c3bcac');
+  pixel(3,arm+1,3,3,'#f4ecda');
+  pixel(6,arm+2,3,2,'#805536');
+  pixel(8,arm+2,2,2,'#d6a67a');
+
+  pixel(-5,-1,9,2,'#4c362d');
+  pixel(-1,-1,2,1,'#d8b676');
+  pixel(2,1,2,2,'#ac7950');
+  pixel(-5,2,4,3,green);
+  pixel(0,2,5,3,green);
+  pixel(-4,4,3,1,'#cab36b');
+  pixel(0,4,4,1,'#cab36b');
+  pixel(-2,-6,1,1,'#e1c36c');
+  pixel(0,-6,1,1,'#e1c36c');
+  pixel(-2,-5,3,1,'#e1c36c');
+  pixel(-1,-4,1,2,'#e1c36c');
+
+  // Domed steel helmet with a bright brow band and a dark mail collar.
+  pixel(-4,-15,8,7,outline);
+  pixel(-3,-16,6,1,'#414d58');
+  pixel(-3,-15,6,4,'#7e9396');
+  pixel(-2,-15,4,1,'#b9c9c5');
+  pixel(-2,-14,2,2,'#9fb3b0');
+  pixel(2,-14,2,3,'#576b74');
+  pixel(-4,-12,9,2,'#afb9b4');
+  pixel(-4,-11,9,1,'#5e707a');
+  pixel(0,-10,inward ? 4 : 5,3,'#d8a478');
+  pixel(inward ? 1 : 3,-10,1,1,'#322831');
+  pixel(1,-8,3,1,'#ae755b');
+  pixel(-4,-10,3,4,'#3e4d54');
+  pixel(-3,-7,5,1,'#79878a');
+
+  if (inward) {
+    pixel(-8,3,3,2,'#d4a17c');
+    pixel(6,3,3,2,'#d4a17c');
+    pixel(-9,5,18,1,'#dcb27b');
+    pixel(-6,6,12,1,'#8e6549');
+    if (firing) pixel(0,4,1,8,'#f5e7c4');
+    return;
+  }
+  if (pose === 'swing') {
+    pixel(7,-8,2,9,'#e1e5dc');
+    pixel(5,-2,6,1,'#c8a067');
+    return;
+  }
+  // A tall, narrow wooden bow, with the string drawn back in the shot pose.
+  pixel(10,arm-8,2,2,'#573c30');
+  pixel(12,arm-6,2,3,'#765037');
+  pixel(13,arm-4,2,13,'#53382d');
+  pixel(12,arm+7,2,4,'#765037');
+  pixel(10,arm+10,2,3,'#573c30');
+  pixel(13,arm-5,1,13,'#d7a26b');
+  pixel(12,arm+7,1,4,'#d7a26b');
+  pixel(11,arm-7,1,18,'#bfa985');
+  pixel(9,arm+2,5,2,'#a77751');
+  pixel(12,arm+2,2,1,'#e9b68a');
+  if (firing) {
+    pixel(5,arm+2,11,1,'#f3e8c5');
+    pixel(9,arm-3,1,5,'#c9b28c');
+    pixel(9,arm+3,1,5,'#c9b28c');
+  }
+}
+function drawPixelInvader(pixel,kind,pose) {
+  const climber = kind === 'climber';
+  const [dark,base,light] = spriteKinds[climber ? 'raider' : kind];
+  const ink = '#26232c';
+  const skin = '#c99070';
+  const stride = pose === 'step-left' ? -2 : pose === 'step-right' ? 2 : 0;
+  const climbFrame = climber ? Number(pose.slice(6)) || 0 : 0;
+
+  for (const side of [-1,1]) {
+    const phase = (climbFrame + (side < 0 ? 3 : 0)) % 6;
+    const foot = climber ? 7 - [0,1,3,4,2,1][phase] : 9 - (stride*side > 0 ? 1 : 0);
+    const x = side*3 + (climber ? 0 : stride*side);
+    pixel(x-2,1,5,foot,ink);
+    pixel(x-1,3,3,Math.max(1,foot-4),'#4e454c');
+    pixel(x-2,foot-2,4,2,'#775745');
+    pixel(x-2,foot,6,2,'#3d302e');
+    pixel(x-1,foot-1,3,1,'#b18b67');
+  }
+  pixel(-6,-8,13,13,ink);
+  pixel(-5,-7,11,10,base);
+  pixel(-5,-7,3,9,dark);
+  pixel(-4,-7,8,2,light);
+  pixel(-5,-4,9,1,'#7b5145');
+  pixel(-5,-1,11,2,'#4d392f');
+  pixel(-1,-1,2,1,'#e0aa6e');
+  pixel(-4,2,4,2,base);
+  pixel(1,2,4,2,dark);
+
+  if (kind === 'bowman') {
+    pixel(-6,-14,11,7,ink);
+    pixel(-5,-15,8,3,'#b17155');
+    pixel(-5,-13,9,4,'#915144');
+    pixel(-5,-10,3,4,'#613b36');
+    pixel(0,-10,5,3,skin);
+    pixel(3,-9,1,1,'#322a2d');
+    pixel(-9,-9,3,9,'#9b6950');
+    for (const [x,y] of [[-10,-12],[-8,-14],[-7,-12]]) {
+      pixel(x,y,1,4,'#6e5140');
+      pixel(x,y,1,2,'#d8c8a8');
+    }
+    const aim = pose === 'shoot';
+    const arm = aim ? -8 : -4;
+    pixel(3,arm,6,3,light);
+    pixel(8,arm+1,4,2,skin);
+    pixel(10,arm-7,2,2,'#81543b');
+    pixel(12,arm-5,2,3,'#ae7b51');
+    pixel(13,arm-3,2,11,'#65412f');
+    pixel(13,arm-3,1,10,'#c38c58');
+    pixel(12,arm+7,2,3,'#ae7b51');
+    pixel(10,arm+10,2,2,'#81543b');
+    pixel(11,arm-5,1,15,'#c7ad86');
+    if (aim) pixel(5,arm+1,12,1,'#eee1ca');
+    return;
+  }
+
+  pixel(-5,-14,11,7,ink);
+  pixel(-4,-15,8,4,'#69727a');
+  pixel(-3,-16,6,2,'#929995');
+  pixel(-4,-13,10,2,'#afb0a7');
+  pixel(-4,-11,7,3,'#4e515f');
+  pixel(0,-10,6,3,skin);
+  pixel(3,-10,1,1,'#413136');
+  pixel(1,-8,3,1,'#945d50');
+  pixel(-4,-8,5,2,'#646069');
+
+  if (climber) {
+    for (const side of [-1,1]) {
+      const phase = (climbFrame + (side < 0 ? 3 : 0)) % 6;
+      const gripY = -9 - [0,2,5,6,4,1][phase];
+      const gripX = side*6-1;
+      pixel(gripX,gripY+1,4,Math.abs(gripY+3),ink);
+      pixel(gripX+1,gripY+2,2,Math.abs(gripY+4),light);
+      pixel(gripX,gripY,4,2,skin);
+      pixel(gripX+1,gripY,2,1,'#edb794');
+    }
+    return;
+  }
+  if (kind === 'breacher') {
+    pixel(-4,-13,9,2,'#8e5238');
+    pixel(-3,-13,7,1,'#dc9961');
+    pixel(2,-4,12,9,ink);
+    pixel(4,-5,12,9,'#925d3c');
+    pixel(6,-6,8,2,'#d1955d');
+    pixel(6,-3,8,4,'#b77c4a');
+    pixel(5,-4,2,7,'#4f4244');
+    pixel(12,-4,2,7,'#4f4244');
+    pixel(6,-4,1,1,'#a79584');
+    pixel(12,0,1,1,'#a79584');
+    pixel(10,-7,4,1,'#593d32');
+    pixel(13,-9,2,2,'#dca266');
+    pixel(14,-10,2,2,'#ffcf7c');
+    if (pose === 'step-left' || pose === 'idle') pixel(16,-12,1,1,'#ffe2a0');
+    return;
+  }
+
+  pixel(-8,-7,6,3,'#9ba09e');
+  pixel(-8,-5,5,1,'#665e61');
+  pixel(-9,-4,7,9,ink);
+  pixel(-8,-3,5,7,'#774339');
+  pixel(-7,-2,3,1,'#cc967a');
+  pixel(-7,-1,1,4,'#a67158');
+  pixel(-7,3,3,1,'#d2a689');
+  pixel(4,-5,5,3,light);
+  pixel(8,-4,2,3,skin);
+  if (pose === 'swing') {
+    pixel(9,-5,7,2,'#d0c5b8');
+    pixel(10,-5,6,1,'#ece5d5');
+    pixel(8,-6,1,5,'#a8835f');
+  } else {
+    pixel(9,-12,3,12,'#666470');
+    pixel(10,-12,1,11,'#dbd5c4');
+    pixel(8,-2,5,2,'#9a774f');
+  }
+}
 function troopSprite(kind,pose) {
   const key = kind + ':' + pose;
   if (troopFrames.has(key)) return troopFrames.get(key);
@@ -2719,42 +3361,31 @@ function troopSprite(kind,pose) {
     graphic.fillStyle = colour;
     graphic.fillRect(x+14,y+17,w,h);
   };
-  if (kind === 'climber') {
-    const reach = pose === 'climb-left' ? 1 : -1;
-    const [dark,base,light] = spriteKinds.raider;
-    for (const side of [-1,1]) {
-      const high = side === reach;
-      const gripY = high ? -13 : -7;
-      const bootY = high ? 4 : 8;
-      pixel(side*6-2,gripY,5,10,'#2e2b34');
-      pixel(side*6-1,gripY+2,3,7,light);
-      pixel(side*6-1,gripY,3,3,'#d7a887');
-      pixel(side*4-2,2,4,bootY-1,dark);
-      pixel(side*4-2,bootY,5,3,'#383039');
-      pixel(side*4-1,bootY,3,1,'#9a7660');
-    }
-    pixel(-5,-8,10,13,'#302832');
-    pixel(-4,-7,8,11,base);
-    pixel(-4,-6,7,2,light);
-    pixel(-3,0,6,2,'#563e3c');
-    pixel(-4,-13,8,7,'#33313a');
-    pixel(-3,-14,6,2,'#c5bcb4');
-    pixel(-4,-12,8,3,'#97949a');
-    pixel(-2,-9,5,2,'#6b6267');
+  if (kind === 'elf') {
+    drawPixelArcher(pixel,pose);
+    troopFrames.set(key,sprite);
+    return sprite;
+  }
+  if (kind === 'climber' || kind === 'raider' || kind === 'bowman' || kind === 'breacher') {
+    drawPixelInvader(pixel,kind,pose);
     troopFrames.set(key,sprite);
     return sprite;
   }
   const [dark,base,light] = spriteKinds[kind];
-  const bow = kind === 'elf' || kind === 'bowman';
   const swing = pose === 'swing';
-  const stride = pose.endsWith('step-left') ? -2 : pose.endsWith('step-right') ? 2 : 0;
+  const litterStep = pose.startsWith('litter-') ? Number(pose.slice(7)) : null;
+  const stride = litterStep != null ? [0,1,2,1,0,-1,-2,-1][litterStep]
+    : pose.endsWith('step-left') ? -2 : pose.endsWith('step-right') ? 2 : 0;
+  const lift = litterStep == null ? 0 : [0,1,2,1,0,1,2,1][litterStep];
   const outline = '#2a2730';
-  pixel(-6+stride,3,5,7,outline);
-  pixel(1-stride,3,5,7,outline);
+  pixel(-6+stride,3,5,7-(litterStep != null && litterStep >= 4 ? lift : 0),outline);
+  pixel(1-stride,3,5,7-(litterStep != null && litterStep < 4 ? lift : 0),outline);
   pixel(-5+stride,3,3,4,'#6b625b');
   pixel(2-stride,3,3,4,'#504950');
-  pixel(-7+stride,8,6,2,'#43383a');
-  pixel(1-stride,8,6,2,'#43383a');
+  const rearLift = litterStep != null && litterStep >= 4 ? lift : 0;
+  const nearLift = litterStep != null && litterStep < 4 ? lift : 0;
+  pixel(-7+stride,8-rearLift,6,2,'#43383a');
+  pixel(1-stride,8-nearLift,6,2,'#43383a');
   pixel(-7,-7,14,12,outline);
   pixel(-6,-6,12,10,base);
   pixel(-7,-6,5,10,dark);
@@ -2764,95 +3395,91 @@ function troopSprite(kind,pose) {
   pixel(0,0,3,2,'#caaa79');
   pixel(-5,-14,11,8,outline);
   pixel(-4,-15,8,2,outline);
-  pixel(-4,-13,8,6,bow ? base : '#9698a0');
-  pixel(-3,-14,6,2,bow ? light : '#c9c7be');
-  pixel(-4,-9,8,2,bow ? dark : '#616676');
+  pixel(-4,-13,8,6,'#9698a0');
+  pixel(-3,-14,6,2,'#c9c7be');
+  pixel(-4,-9,8,2,'#616676');
   pixel(0,-10,5,4,'#d1a786');
   pixel(3,-10,2,1,'#f2c7a2');
   pixel(3,-9,1,1,'#45353a');
-  if (kind === 'elf' && (pose === 'aim-inward' || pose === 'shoot-inward')) {
-    pixel(-3,-11,6,4,'#d1a786');
-    pixel(-3,-10,1,1,'#43343a');
-    pixel(2,-10,1,1,'#43343a');
-    pixel(-10,-1,4,5,light);
-    pixel(6,-1,4,5,light);
-    pixel(-8,3,3,3,'#d1a786');
-    pixel(5,3,3,3,'#d1a786');
-    pixel(-10,5,3,2,'#c49157');
-    pixel(7,5,3,2,'#c49157');
-    pixel(-8,5,16,1,'#e9c68d');
-    pixel(-6,7,12,2,'#e9c68d');
-    if (pose === 'shoot-inward') pixel(0,4,1,8,'#f5e8c9');
-  } else if (bow) {
-    pixel(-8,-5,3,9,dark);
-    pixel(-9,-7,2,10,'#a88763');
-    pixel(-10,-9,3,2,'#dbc19a');
-    const raised = pose === 'shoot';
-    const y = raised ? -8 : -4;
-    pixel(3,y,7,4,light);
-    pixel(8,y,3,3,'#d1a786');
-    pixel(11,y-5,2,2,'#ebc481');
-    pixel(13,y-3,2,3,'#b78853');
-    pixel(14,y,2,5,'#d9ac70');
-    pixel(13,y+5,2,3,'#ba8750');
-    pixel(11,y+8,2,2,'#dfa96b');
-    pixel(11,y-3,1,11,'#ccb892');
-    if (raised) pixel(6,y+1,10,1,'#eadfc6');
-    if (swing) {
-      pixel(9,-10,2,9,'#d8d2c6');
-      pixel(7,-3,6,2,'#665448');
-    }
-  } else if (kind === 'breacher' || (kind === 'stoneCarrier' && pose.startsWith('carry'))) {
-    const barrel = kind === 'breacher';
-    pixel(3,-4,12,10,outline);
-    pixel(4,-5,10,10,barrel ? '#9c6342' : '#938a80');
-    pixel(5,-6,8,3,barrel ? '#c28a59' : '#c7b8a1');
-    pixel(5,1,8,2,barrel ? '#342c36' : '#6d6865');
-    if (barrel) {
-      pixel(11,-10,4,3,'#e28543');
-      pixel(13,-11,2,2,'#ffda8b');
-    }
-  } else if (kind === 'bearer') {
-    pixel(-4,-14,9,4,'#eee0bf');
-    pixel(-5,-13,3,5,'#c4b798');
-    pixel(-5,-7,9,3,'#ded8bc');
-    pixel(-1,-6,2,7,'#e2d8b8');
-    pixel(-4,-4,8,2,'#e2d8b8');
-    pixel(5,-5,5,4,light);
-    pixel(8,-3,4,3,'#d1a786');
-    pixel(-5,2,10,2,'#8c7863');
+  if (kind === 'guard') {
+    pixel(-8,-7,6,3,'#9dc9ed');
+    pixel(-7,-5,5,1,'#7493b0');
+    pixel(-6,-4,4,1,'#adc2cd');
+    pixel(-2,-15,7,3,'#333641');
+    pixel(1,-17,5,4,'#4d5363');
+    pixel(2,-17,3,1,'#e1dac7');
+    pixel(2,-16,4,2,'#aaaab1');
+    pixel(4,-16,1,1,'#575866');
+    pixel(0,-14,2,2,'#b9a274');
+  }
+  if (kind === 'bearer' || kind === 'bearerLead') {
+    const lead = kind === 'bearerLead';
+    const grip = litterStep == null ? -4 : [-5,-6,-6,-4,-4,-5,-6,-4][litterStep];
+    pixel(-5,-14,10,4,base);
+    pixel(-4,-15,7,1,light);
+    pixel(-6,-12,4,5,dark);
+    if (lead) pixel(1,-11,6,1,'#b4a890');
+    pixel(-6,-6,9,9,base);
+    pixel(-4,-6,2,8,'#e3d4ad');
+    pixel(-6,-4,8,2,'#e3d4ad');
+    pixel(-6,1,9,2,dark);
+    pixel(4,grip,6,4,light);
+    pixel(8,grip+2,4,3,'#d8ab83');
+    pixel(-7,-1,3,4,'#463a38');
   } else if (kind === 'medic') {
-    pixel(-5,-14,10,4,'#e9ddbd');
-    pixel(-4,-15,7,2,'#f5e8ca');
-    pixel(-5,-11,3,5,'#ad9f80');
-    pixel(-3,-7,7,3,'#f0e4c5');
-    pixel(-4,-4,9,8,'#ece0c4');
-    pixel(-1,-4,2,6,'#52745c');
-    pixel(-3,-2,6,2,'#52745c');
-    pixel(-8,0,4,5,'#795b49');
-    pixel(-8,0,4,1,'#ba9773');
+    pixel(-5,-14,10,5,'#eee5c9');
+    pixel(-5,-10,3,5,'#c1ad90');
+    pixel(-3,-15,6,1,'#fff5dc');
+    pixel(-2,-13,4,1,'#778969');
+    pixel(-6,-6,11,11,'#f1e7ca');
+    pixel(-6,-4,3,8,'#b7b194');
+    pixel(0,-5,2,7,'#547751');
+    pixel(-2,-3,6,2,'#547751');
+    pixel(-8,0,4,5,'#74533e');
+    pixel(-8,0,4,1,'#c19566');
     if (pose === 'tend' || pose === 'wrap') {
-      const reach = pose === 'wrap' ? 11 : 9;
-      pixel(5,-3,reach-2,3,'#cabb9a');
-      pixel(reach,-3,3,3,'#d1a786');
-      pixel(reach+1,-4,3,2,'#fff0c9');
+      const reach = pose === 'wrap' ? 12 : 9;
+      pixel(4,-3,reach-2,3,'#e2d1ae');
+      pixel(reach,-2,3,3,'#dfad82');
+      pixel(reach+1,-4,3,2,'#fff0cb');
     }
-  } else if (kind === 'mason' || kind === 'stoneCarrier') {
-    pixel(-4,-9,5,3,'#bcb19d');
-    pixel(-3,-6,7,6,'#ccab7e');
-    pixel(-2,0,5,2,'#ae825f');
-    if (kind === 'mason') {
-      const raised = pose === 'hammer' ? -12 : -6;
-      pixel(9,raised,2,9,'#735344');
-      pixel(7,raised-2,7,3,'#b6aba0');
-      pixel(6,0,4,2,'#d1a786');
-    }
+  } else if (kind === 'mason') {
+    pixel(-5,-14,10,4,'#786755');
+    pixel(-4,-15,8,2,'#c69c62');
+    pixel(-5,-11,4,3,'#9d814e');
+    pixel(-4,-8,7,6,'#d1a176');
+    pixel(-2,-5,4,4,'#9c633b');
+    pixel(-5,-3,8,8,'#6b5041');
+    pixel(-3,-2,5,5,'#8e6a4f');
+    pixel(-2,0,4,1,'#d5a46d');
+    const raised = pose === 'hammer' ? -13 : -6;
+    pixel(8,raised,2,10,'#896244');
+    pixel(6,raised,7,3,'#818691');
+    pixel(6,raised,6,1,'#c1bcad');
+    pixel(5,0,4,2,'#d1a786');
+  } else if (kind === 'stoneCarrier') {
+    pixel(-6,-13,11,4,'#657b72');
+    pixel(-5,-14,8,2,'#a9bba1');
+    pixel(1,-10,6,1,'#d6c5a0');
+    pixel(-5,-10,4,3,'#5d463a');
+    pixel(-4,-7,8,6,'#6a584c');
+    pixel(-3,-6,2,7,'#bc9873');
+    pixel(-4,-1,8,5,'#78604e');
+    pixel(-3,0,7,1,'#aa8865');
+    const reaching = pose.startsWith('shovel');
+    pixel(4,reaching ? -6 : -4,6,3,light);
+    pixel(8,reaching ? -6 : -4,3,2,'#d8a57b');
   } else {
     pixel(-9,-3,8,9,outline);
     pixel(-8,-2,6,7,base);
     pixel(-7,-1,4,1,light);
     pixel(-6,-1,1,5,'#c9bb9c');
     pixel(-8,6,6,2,dark);
+    if (kind === 'guard') {
+      pixel(-8,-3,7,1,'#a9cbe1');
+      pixel(-6,0,2,4,'#e3d6bb');
+      pixel(-7,1,4,1,'#e3d6bb');
+    }
     pixel(4,-4,7,4,light);
     pixel(8,-3,3,3,'#d1a786');
     if (swing) {
@@ -2887,7 +3514,14 @@ function updateSpriteMotion(actor,y) {
   }
   return step;
 }
-function drawTroop(actor,y,kind,carry = false) {
+const figureScale = 1.5;
+function drawFigureSprite(kind,pose,scale = figureScale) {
+  // Keep the boots at the original ground contact point.
+  const size = Math.round(32 * scale);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(troopSprite(kind,pose),-Math.round(14 * scale),10 - Math.round(27 * scale),size,size);
+}
+function drawTroop(actor,y,kind,carry = false,scale = figureScale) {
   const x = actor.x;
   const step = updateSpriteMotion(actor,y);
   const attack = combatPoses.get(actor);
@@ -2897,36 +3531,91 @@ function drawTroop(actor,y,kind,carry = false) {
   let pose = 'idle';
   if (attacking) pose = attack.pose;
   else if (carry) pose = walking ? 'carry-' + walkPose : 'carry';
+  else if (kind === 'stoneCarrier' && actor.loadProgress) pose = 'shovel';
   else if (actor.building) pose = Math.floor(game.siegeTime*5)%2 ? 'hammer' : 'idle';
   else if (walking) pose = walkPose;
   else if (courtyardAim.has(actor)) pose = 'aim-inward';
-  const left = attacking ? attack.left : step.left;
+  const left = pose === 'shovel' ? false : attacking ? attack.left : step.left;
   ctx.save();
-  rect(Math.round(x)-8,Math.round(y)+8,17,3,'#28293370');
+  const shadow = Math.round(8 * scale);
+  rect(Math.round(x)-shadow,Math.round(y)+8,2*shadow+1,4,'#28293380');
   ctx.translate(Math.round(x),Math.round(y));
   if (left) ctx.scale(-1,1);
-  ctx.drawImage(troopSprite(kind,pose),-14,-17);
+  drawFigureSprite(kind,pose,scale);
+  ctx.restore();
+  return left;
+}
+function drawWheelbarrow(loaded,roll) {
+  rect(7,9,26,3,'#29272c88');
+  rect(6,0,26,2,'#a37a54');
+  rect(16,3,2,7,'#685047');
+  polygon([[14,-4],[34,-5],[30,3],[20,3]],'#352f36');
+  polygon([[16,-3],[33,-4],[30,1],[20,1]],'#8f6e53');
+  rect(16,-4,17,1,'#c69c71');
+  if (loaded) {
+    drawRubbleLoad(22,-3,1);
+    drawRubbleLoad(28,-3,3);
+  }
+  circle(30,7,5,'#282932');
+  circle(30,7,3.5,'#927354');
+  ctx.save();
+  ctx.translate(30,7);
+  ctx.rotate(roll);
+  rect(-3,-.5,6,1,'#c7a27a');
+  rect(-.5,-3,1,6,'#c7a27a');
+  ctx.restore();
+  circle(30,7,1.2,'#ded0ad');
+}
+function drawShovel(progress) {
+  ctx.save();
+  ctx.translate(10,-5);
+  ctx.rotate(.68 - Math.sin(progress * Math.PI) * 1.16);
+  rect(-5,0,21,1.5,'#b48a60');
+  polygon([[14,-1],[19,-1],[20,.5],[19,3],[15,3]],'#9ea6a7');
+  rect(17,-1,2,1,'#dce0d2');
+  if (progress > .35 && progress < .8) {
+    drawRubbleStone(16,-2,4,2,2);
+    drawRubbleStone(20,-1,3,1,5);
+  }
   ctx.restore();
 }
 function drawMason(mason) {
-  drawTroop(mason,mason.y,mason.role === 'carrier' ? 'stoneCarrier' : 'mason',mason.carrying);
+  const carrier = mason.role === 'carrier';
+  const left = drawTroop(mason,mason.y,carrier ? 'stoneCarrier' : 'mason');
+  if (!carrier) return;
+  const progress = (mason.loadProgress ?? 0) / rubbleLoadTime;
+  ctx.save();
+  ctx.translate(Math.round(mason.x),Math.round(mason.y));
+  if (left) ctx.scale(-1,1);
+  drawWheelbarrow(mason.carrying || progress > .8,motionFrames.get(mason).phase);
+  if (progress > 0) drawShovel(progress);
+  ctx.restore();
 }
-function drawAttacker(enemy) {
+function drawAttacker(enemy,ladderLines) {
   const opacity = fieldVisibility(enemy.y);
   if (opacity === 0) return;
   const x = enemy.x;
   const y = fieldScreenY(enemy.y);
   ctx.save();
   ctx.globalAlpha = opacity;
+  const scale = inField(enemy) ? 1.12 + .38 * Math.max(0,Math.min(1,(y - 147) / 135)) : figureScale;
+  const healthY = y + 5 - Math.round(25 * scale);
   if (enemy.stage === 'climb') {
-    const pose = Math.floor(enemy.time*5)%2 ? 'climb-left' : 'climb-right';
-    ctx.drawImage(troopSprite('climber',pose),Math.round(x)-14,Math.round(y)-17);
+    const line = ladderLines.get(enemy.ladderId);
+    const progress = Math.min(1,enemy.time / 3);
+    const climbX = line ? line.foot.x + (line.crown.x-line.foot.x)*progress : x;
+    const climbY = line ? line.foot.y + (line.crown.y-line.foot.y)*progress : y;
+    const pose = 'climb-' + Math.floor(enemy.time*12)%6;
+    ctx.save();
+    ctx.translate(Math.round(climbX),Math.round(climbY));
+    drawFigureSprite('climber',pose,1.35);
+    ctx.restore();
   } else {
-    drawTroop(enemy,y,enemy.role === 'archer' ? 'bowman' : enemy.role === 'breacher' ? 'breacher' : 'raider');
+    drawTroop(enemy,y,enemy.role === 'archer' ? 'bowman' : enemy.role === 'breacher' ? 'breacher' : 'raider',false,scale);
   }
   if (enemy.hp < enemy.max) {
-    rect(x-10,y-20,20,3,'#28262d');
-    rect(x-10,y-20,20*Math.max(0,enemy.hp)/enemy.max,3,'#e9a584');
+    rect(x-12,healthY,24,3,'#28262d');
+    rect(x-12,healthY,24*Math.max(0,enemy.hp)/enemy.max,3,'#f5ad8b');
   }
   ctx.restore();
 }
@@ -2935,16 +3624,16 @@ function drawDefender(unit,y) {
   drawTroop(unit,y,unit.kind === 'archer' ? 'elf' : 'guard');
   const max = maxHealth(unit);
   if (unit.hp < max) {
-    rect(x-10,y-20,20,3,'#28262d');
-    rect(x-10,y-20,20*unit.hp/max,3,'#a7c887');
+    rect(x-12,y-33,24,4,'#28262d');
+    rect(x-12,y-33,24*unit.hp/max,4,'#bce29e');
   }
 }
-function drawBearer(x,y,pose,left) {
+function drawBearer(x,y,pose,left,lead = false) {
   ctx.save();
   rect(x-7,y+9,15,2,'#28293370');
   ctx.translate(x,y);
   if (left) ctx.scale(-1,1);
-  ctx.drawImage(troopSprite('bearer',pose),-14,-17);
+  drawFigureSprite(lead ? 'bearerLead' : 'bearer',pose);
   ctx.restore();
 }
 function drawStretcherTeam(team) {
@@ -2952,36 +3641,46 @@ function drawStretcherTeam(team) {
   const y = Math.round(team.y);
   const step = updateSpriteMotion(team,team.y);
   const walking = game.siegeTime-step.lastMove < .085;
-  const stride = walking ? Math.sin(step.phase) : 0;
-  const backPose = walking ? (stride < 0 ? 'step-left' : 'step-right') : 'idle';
-  const frontPose = walking ? (stride < 0 ? 'step-right' : 'step-left') : 'idle';
+  const gait = step.phase % (Math.PI*2);
+  const frame = Math.floor(gait * 8 / (Math.PI*2));
+  const stride = walking ? Math.sin(gait) : 0;
+  const backPose = walking ? 'litter-' + frame : 'idle';
+  const frontPose = walking ? 'litter-' + (frame+4)%8 : 'idle';
   // Turn the litter along the stairs while the team is between the landings.
   const onStairs = team.stairX == null ? 0 : Math.max(0,Math.min(1,(Math.min(y-stairTop,stairBottom-y))/12));
-  const angle = .15 + onStairs*.94;
-  const dx = Math.round(Math.cos(angle)*21);
-  const dy = Math.round(Math.sin(angle)*21);
-  const lift = stride > .15 ? 1 : 0;
+  const angle = .15 + onStairs*.94 + stride * .045;
+  const dx = Math.round(Math.cos(angle)*25);
+  const dy = Math.round(Math.sin(angle)*25);
+  const lift = walking ? 1.8 * Math.sin(gait)**2 : 0;
   drawBearer(x-dx,y-dy,backPose,false);
 
   ctx.save();
   ctx.translate(x,y-2-lift);
   ctx.rotate(angle);
+  ctx.scale(1.25,1.25);
   rect(-20,-5,40,11,'#342d35');
   rect(-17,-4,34,8,'#b5a482');
   rect(-17,1,34,3,'#8d7c61');
   rect(-20,-5,40,2,'#d1ac7b');
   rect(-20,4,40,2,'#7e5943');
-  for (const strap of [-13,-5,4,12]) rect(strap,-3,2,7,'#81765e');
+  for (const strap of [-13,-5,4,12]) {
+    rect(strap,-3,2,7,'#81765e');
+    rect(strap+.5,-2.5,.5,6,'#c4b18b');
+  }
   if (team.carrying) drawProneDefender(game.units[team.patientIndex],0,-1,true);
   ctx.restore();
-  drawBearer(x+dx,y+dy,frontPose,true);
+  drawBearer(x+dx,y+dy,frontPose,true,true);
+}
+function drawStairLayer(x,y,width,height) {
+  ctx.drawImage(stairScenery,x*renderScale,y*renderScale,width*renderScale,height*renderScale,x,y,width,height);
 }
 function render() {
   updateKeepScenery();
-  ctx.drawImage(scenery,0,0);
-  ctx.drawImage(keepScenery,keepArea.x,keepArea.y);
+  ctx.drawImage(scenery,0,0,fieldWidth,fieldHeight);
+  ctx.drawImage(keepScenery,keepArea.x,keepArea.y,keepArea.width,keepArea.height);
+  const ladderLines = new Map(game.ladders.map(ladder => [ladder.id,ladderGeometry(ladder)]));
   for (const ladder of game.ladders) {
-    if (ladder.state !== "carried") drawLadder(ladder);
+    if (ladder.state !== "carried") drawLadder(ladder,ladderLines.get(ladder.id));
   }
   for (const {x} of stairs) {
     if (stairBlocked(x)) drawCollapsedStair(x);
@@ -2995,7 +3694,7 @@ function render() {
       const rows = Math.floor(9 * stone / loadsToRebuildStair);
       const top = stairBottom - rows*6 + 1;
       const height = stairBottom-top+8;
-      ctx.drawImage(stairScenery,x-35,top,70,height,x-35,top,70,height);
+      drawStairLayer(x-35,top,70,height);
     }
     rect(x-24,stairBottom+18,48,5,'#39343d');
     rect(x-24,stairBottom+18,48 * stone / loadsToRebuildStair,5,'#d2ac78');
@@ -3006,15 +3705,14 @@ function render() {
     for (let i=0;i<(job.target.stock ?? 0);i++) {
       const bx = x-9+i%3*7;
       const by = y+2-Math.floor(i/3)*5;
-      rect(bx,by,8,6,'#51484b');
-      rect(bx+1,by,7,3,stoneRim[i%stoneRim.length]);
+      drawRubbleLoad(bx,by,i);
     }
   }
   for (const {x} of usableStairs()) {
     const left = x-35;
     const top = stairTop-3;
     const height = stairBottom-top+8;
-    ctx.drawImage(stairScenery,left,top,70,height,left,top,70,height);
+    drawStairLayer(left,top,70,height);
   }
   drawHospitalWard();
   const figures = game.enemies
@@ -3031,13 +3729,17 @@ function render() {
   game.bearers.forEach(team => figures.push({y:team.y,team}));
   figures.sort((a,b) => a.y - b.y);
   for (const {y, enemy, unit, mason, team} of figures) {
-    if (enemy) drawAttacker(enemy);
+    if (enemy) drawAttacker(enemy,ladderLines);
     else if (mason) drawMason(mason);
     else if (team) drawStretcherTeam(team);
     else if (unit.recovering) {
       const x = Math.round(unit.x);
       const groundY = Math.round(y);
-      drawProneDefender(unit,x,groundY,unit.bedTime != null);
+      ctx.save();
+      ctx.translate(x,groundY);
+      ctx.scale(1.45,1.45);
+      drawProneDefender(unit,0,0,unit.bedTime != null);
+      ctx.restore();
       if (unit.fieldTime != null) {
         if (unit.kind === 'archer') {
           rect(x-13,groundY-8,14,1,'#b59462');
@@ -3051,15 +3753,15 @@ function render() {
       const time = unit.fieldTime ?? unit.bedTime;
       const limit = unit.fieldTime == null ? bedWaitLimit : pickupLimit;
       if (time != null) {
-        rect(x-11,groundY-14,22,3,'#423834');
-        rect(x-11,groundY-14,22 * time / limit,3,time <= 5 ? '#f48778' : '#d6af76');
+        rect(x-13,groundY-16,26,3,'#423834');
+        rect(x-13,groundY-16,26 * time / limit,3,time <= 5 ? '#f48778' : '#d6af76');
       }
     } else {
       drawDefender(unit,y);
     }
   }
   for (const ladder of game.ladders) {
-    if (ladder.state === "carried") drawLadder(ladder);
+    if (ladder.state === "carried") drawLadder(ladder,ladderLines.get(ladder.id));
   }
   for (const arrow of game.arrows) drawFlyingArrow(arrow);
   for (const effect of effects) {
@@ -3097,7 +3799,8 @@ function render() {
   }
 
 }
-let last = performance.now(), lastUi = last, lastSave = last;
+let last, lastUi, lastSave;
+let started = false;
 function frame(now) {
   const dt = Math.min(.1, (now-last)/1000);
   last = now;
@@ -3108,14 +3811,39 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 document.addEventListener('visibilitychange', () => {
+  if (!started) return;
   if (document.hidden) { save(); return; }
   if (game.wall > 0) game.gold += awayGold(game.siegeTime,game.savedAt);
   save();
   update();
 });
-update();
-render();
-requestAnimationFrame(frame);
+function loadingStage(percent,message) {
+  get('loading-progress').value = percent;
+  setText(get('loading-stage'),message);
+  return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+}
+async function startGame() {
+  await loadingStage(12,'Preparing the battlefield…');
+  drawScenery();
+  await loadingStage(65,'Preparing the pixel sprites…');
+  for (const kind of Object.keys(spriteKinds)) {
+    for (const pose of ['idle','step-left','step-right']) troopSprite(kind,pose);
+  }
+  for (let i=0;i<6;i++) troopSprite('climber','climb-' + i);
+  for (const kind of ['bearer','bearerLead']) {
+    for (let i=0;i<8;i++) troopSprite(kind,'litter-' + i);
+  }
+  await loadingStage(95,'Taking positions…');
+  update();
+  render();
+  await loadingStage(100,'Ready');
+  get('loading-screen').hidden = true;
+  get('game-root').inert = false;
+  last = lastUi = lastSave = performance.now();
+  started = true;
+  requestAnimationFrame(frame);
+}
+startGame();
 </script>
 </body>
 </html>
