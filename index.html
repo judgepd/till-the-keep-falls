@@ -131,7 +131,7 @@
 <main id="game-root" inert>
   <header>
     <div class="game-title">
-      <h1>Till the Keep Falls <small class="game-version">Widescreen · garrison tactics</small></h1>
+      <h1>Till the Keep Falls <small class="game-version">Widescreen · regrouping</small></h1>
       <p class="game-subtitle">The Siege of Flintmere</p>
     </div>
     <div class="header-controls">
@@ -216,6 +216,13 @@ const wallTop = 310;
 const ladderOffset = 23;
 const ladderFoot = wallFoot - 15;
 const ladderPickupReach = 135;
+const ladderApproachReach = 250;
+const ladderQueueSize = 8;
+const routeWaitLimit = 3;
+const regroupDepth = 64;
+const regroupDelay = 1.5;
+const regroupLimit = 8;
+const simulationStep = 1 / 30;
 const ladderSupplyStep = 120;
 const ladderLanes = Array.from({length:6},(_,index) => fieldWidth * (.10 + index * .16));
 const groupedAttacksAt = 90;
@@ -228,7 +235,7 @@ const goldPerAttacker = 3;
 const pushTime = 4;
 const pairedPushTime = 3;
 const fallTime = .42;
-const ladderDropDistance = 54;
+const ladderDropDistance = 10;
 const archerLine = 305;
 const reserveArcherLine = 339;
 const archerAssemblyLine = 323;
@@ -366,7 +373,8 @@ function musterAtKeep(unit) {
   unit.stairTo = null;
 }
 function starterGarrison() {
-  const units = [makeUnit('archer',1,1), makeUnit('archer',1,2), makeUnit('sword',1,3)];
+  const kinds = ['archer','archer','archer','archer','sword','sword'];
+  const units = kinds.map((kind,index) => makeUnit(kind,1,index+1));
   arrangeGarrison(units, true);
   return units;
 }
@@ -377,8 +385,9 @@ function stretcherTeam(position = keepGate) {
   return {...position,floor:'yard',stairX:null,stairTo:null,patientId:null,carrying:false};
 }
 function fresh() {
+  const units = starterGarrison();
   return {
-    version:saveVersion, gold:65, wall:keepMaxHealth, keepNextHit:0, siegeTime:0, spawned:0, units:starterGarrison(), enemies:[], arrows:[], nextEnemyId:1, nextUnitId:4,
+    version:saveVersion, gold:65, wall:keepMaxHealth, keepNextHit:0, siegeTime:0, spawned:0, units, enemies:[], arrows:[], nextEnemyId:1, nextUnitId:units.length+1,
     ladders:[], breaches:[], stairRepairs:[], masons:[dwarfMason('builder',builderStaging),dwarfMason('carrier',stoneStockpile)], medics:1, bearers:[stretcherTeam(stretcherStaging)], patches:[], nextLadderId:1,
     spawn:4, nextBreacherAt:40, paused:false, wallFront:null, hospitalBeds:startingHospitalBeds, losses:{field:0,hospital:0}, savedAt:Date.now()
   };
@@ -774,7 +783,7 @@ get('pause').onclick = () => {
   update();
   save();
 };
-function inField(enemy) { return enemy.stage === 'approach' || enemy.stage === 'volley'; }
+function inField(enemy) { return enemy.stage === 'approach' || enemy.stage === 'volley' || enemy.stage === 'fallback'; }
 for (const [role,cost] of Object.entries(dwarfCosts)) {
   get(role).onclick = () => {
     if (game.wall <= 0 || game.gold < cost) return;
@@ -823,6 +832,7 @@ function siegeClock() {
 get('restart').onclick = () => {
   game = fresh();
   effects = [];
+  simulationDebt = 0;
   update();
   cards[0].recruit.focus();
   save();
@@ -1059,8 +1069,13 @@ function flyArrow(shooter,target,damage,hostile = false) {
   });
 }
 function advanceArrows(dt) {
+  if (!game.arrows.length) return;
+  const targets = new Map();
+  for (const enemy of game.enemies) {
+    if (enemy.id != null) targets.set(enemy.id,enemy);
+  }
   game.arrows = game.arrows.filter(arrow => {
-    const target = arrow.hostile ? defenderById(arrow.targetId) : game.enemies.find(enemy => enemy.id === arrow.targetId);
+    const target = arrow.hostile ? defenderById(arrow.targetId) : targets.get(arrow.targetId);
     const exposed = target?.hp > 0 && (arrow.hostile ? fitToFight(target) && target.floor === 'wall' && target.stairX === null
       : target.stage !== 'breach');
     if (exposed && !arrow.lostTarget) {
@@ -1261,6 +1276,10 @@ function advanceInside(enemy,dt) {
   }
 }
 function infantryApproachSpeed() { return 23 + siegePressure() * 1.15; }
+function carrierApproachSpeed() {
+  const boost = Math.min(.45,Math.max(0,(game.siegeTime-120)*.45/150));
+  return infantryApproachSpeed() * (1+boost);
+}
 function localBreach(enemy) {
   if (enemy.role !== 'infantry') return null;
   // The original frontage determines which tunnels this infantryman can use.
@@ -1271,6 +1290,17 @@ function localBreach(enemy) {
 function advanceLadders(dt) {
   const travel = infantryApproachSpeed() * dt;
   const raised = game.ladders.filter(raisedLadder);
+  if (game.ladders.length === raised.length) return;
+  const enemiesById = new Map();
+  const potentialCrew = [];
+  for (const enemy of game.enemies) {
+    if (enemy.id != null) enemiesById.set(enemy.id,enemy);
+    if (enemy.hp > 0 && enemy.role === 'infantry' && enemy.stage === 'approach' && enemy.haulingLadder == null) {
+      potentialCrew.push(enemy);
+    }
+  }
+  let reserved = game.ladders.filter(ladderReservesSlot).length;
+  const supply = ladderSupply();
   for (const ladder of game.ladders) {
     if (raisedLadder(ladder)) continue;
     if (ladder.state === 'falling') {
@@ -1282,28 +1312,36 @@ function advanceLadders(dt) {
       }
       continue;
     }
+    const reservedBefore = ladderReservesSlot(ladder);
+    if (!reservedBefore && !ladder.crew.length && reserved >= supply) continue;
     const crew = ladder.crew
-      .map(id => game.enemies.find(enemy => enemy.id === id))
+      .map(id => enemiesById.get(id))
       .filter(enemy => enemy?.hp > 0 && enemy.stage === 'approach' && enemy.haulingLadder === ladder.id);
     ladder.crew = crew.map(enemy => enemy.id);
     if (crew.length < 2) ladder.state = 'ground';
+    if (reservedBefore && !ladderReservesSlot(ladder)) reserved--;
     if (ladder.state === 'ground') {
       if (crew.length < 2) {
-        const wellSupplied = game.ladders.filter(ladderReservesSlot).length >= ladderSupply();
         const distant = ladder.y < ladderFoot - 90;
-        const nearby = game.enemies.filter(enemy => {
-          if (enemy.role !== 'infantry' || enemy.hp <= 0 || enemy.stage !== 'approach'
-            || enemy.haulingLadder != null || localBreach(enemy) || (wellSupplied && distant)) return false;
-          const usable = closest(raised,enemy.x);
-          if (!usable) return true;
-          const distance = distanceBetween(enemy,ladder);
-          return distance <= ladderPickupReach && distance < distanceBetween(enemy,{x:usable.x,y:ladderFoot});
-        }).sort((a,b) => distanceBetween(a,ladder) - distanceBetween(b,ladder));
-        if (crew.length + nearby.length >= 2) {
-          for (const replacement of nearby.slice(0,2-crew.length)) {
-            attachCarrier(replacement,ladder,game);
-            crew.push(replacement);
+        const nearby = [];
+        if (!distant || reserved < supply) {
+          for (const enemy of potentialCrew) {
+            if (enemy.haulingLadder != null || Math.abs(enemy.x-ladder.x) > ladderPickupReach
+              || Math.abs(enemy.y-ladder.y) > ladderPickupReach) continue;
+            const distance = distanceBetween(enemy,ladder);
+            if (distance > ladderPickupReach || localBreach(enemy)) continue;
+            const usable = closest(raised,enemy.x);
+            if (!usable || enemy.ladderId === ladder.id || distance <= 52
+              || distance < distanceBetween(enemy,{x:usable.x,y:ladderFoot})) nearby.push({enemy,distance});
           }
+        }
+        if (crew.length + nearby.length >= 2) {
+          nearby.sort((a,b) => a.distance-b.distance);
+          for (const {enemy} of nearby.slice(0,2-crew.length)) {
+            attachCarrier(enemy,ladder,game);
+            crew.push(enemy);
+          }
+          if (distant) reserved++;
           ladder.wait = 0;
         } else {
           const survivor = crew[0];
@@ -1334,24 +1372,129 @@ function advanceLadders(dt) {
     }
   }
 }
+function regroupLane(enemy) {
+  const frontage = enemy.spawnX ?? enemy.destination ?? enemy.x;
+  return ladderLanes.reduce((best,x) => Math.abs(x-frontage) < Math.abs(best-frontage) ? x : best);
+}
+function fetchLadderCrews() {
+  let reserved = game.ladders.filter(ladderReservesSlot).length;
+  const supply = ladderSupply();
+  if (reserved >= supply) return;
+  const flanks = new Map();
+  for (const enemy of game.enemies) {
+    if (enemy.stage !== 'regroup' || enemy.hp <= 0 || enemy.time < regroupDelay || localBreach(enemy)) continue;
+    const lane = regroupLane(enemy);
+    if (!flanks.has(lane)) flanks.set(lane,[]);
+    flanks.get(lane).push(enemy);
+  }
+  for (const [lane,group] of flanks) {
+    if (reserved >= supply) break;
+    if (group.length < 2) continue;
+    // Give the pair a chance to collect nearby equipment or rejoin this flank.
+    if (game.ladders.some(ladder => {
+      const x = ladder.state === 'carried' ? ladder.destination : ladder.x;
+      return Math.abs(x-lane) < ladderPickupReach;
+    })) continue;
+    const ladder = dropLadder(game,lane,regroupDepth,lane);
+    ladder.state = 'carried';
+    group.slice(0,2).forEach((enemy,index) => {
+      attachCarrier(enemy,ladder,game);
+      Object.assign(enemy,crewPosition(ladder,index),{stage:'approach',time:0,ladderId:ladder.id});
+    });
+    reserved++;
+  }
+}
+function startFallback(enemy) {
+  enemy.stage = 'fallback';
+  enemy.ladderId = null;
+  enemy.time = 0;
+}
+function ladderAssaults(speed) {
+  const ladders = game.ladders.filter(ladderReservesSlot);
+  const spareSlots = Math.max(0,ladderSupply() - ladders.length);
+  if (spareSlots) {
+    const dropped = game.ladders.filter(ladder => ladder.state === 'ground' && !ladderReservesSlot(ladder));
+    ladders.push(...dropped.sort((a,b) => b.y-a.y).slice(0,spareSlots));
+  }
+  const sites = ladders.map(ladder => {
+    const raised = raisedLadder(ladder);
+    const moving = ladder.state === 'carried' || ladder.crew?.length === 2;
+    const dropped = ladder.state === 'ground' && !moving;
+    const x = moving ? ladder.destination : ladder.x;
+    const y = raised ? ladderFoot : moving ? Math.min(ladderFoot-42,ladder.y+35) : ladder.y;
+    const setup = raised ? 0 : moving ? Math.max(12,(ladderFoot-ladder.y)*.36) : -65;
+    return {ladder,raised,moving,dropped,x,y,setup,queue:[]};
+  });
+  const approaches = new Map();
+  const breachRoutes = new Map();
+  const busy = new Set();
+  for (const enemy of game.enemies) {
+    if (enemy.hp <= 0 || enemy.role !== 'infantry' || enemy.haulingLadder != null) continue;
+    if (enemy.stage === 'climb' && enemy.time < .9) busy.add(enemy.ladderId);
+    const regrouped = enemy.stage === 'regroup' && enemy.time >= regroupDelay;
+    if (enemy.stage !== 'approach' && enemy.stage !== 'retreat' && !regrouped) continue;
+    const breach = localBreach(enemy);
+    if (breach) {
+      breachRoutes.set(enemy,breach);
+      continue;
+    }
+    let selected;
+    let bestScore = Infinity;
+    for (const site of sites) {
+      const lateral = Math.abs(enemy.x-site.x);
+      if (lateral > ladderApproachReach || site.ladder.state === 'falling') continue;
+      const queueSize = site.dropped ? 2 : ladderQueueSize;
+      if (site.queue.length >= queueSize || (enemy.stage === 'retreat' && !site.raised)) continue;
+      if (site.dropped && (regrouped ? lateral > ladderPickupReach
+        : distanceBetween(enemy,site) > ladderPickupReach + 20)) continue;
+      const frontage = Math.abs(enemy.spawnX - site.x);
+      const commitment = enemy.ladderId === site.ladder.id ? 34 : 0;
+      const score = lateral + .35*frontage + site.setup + site.queue.length*speed*1.35 - commitment;
+      if (score < bestScore) {
+        selected = site;
+        bestScore = score;
+      }
+    }
+    if (!selected) continue;
+    enemy.ladderId = selected.ladder.id;
+    selected.queue.push(enemy);
+  }
+  for (const site of sites) {
+    // Whoever can reach the ladder first leads the queue.
+    const distanceToFoot = enemy => Math.hypot(enemy.x-site.x,enemy.y-site.y);
+    site.queue.sort((a,b) => distanceToFoot(a)-distanceToFoot(b));
+    site.queue.forEach((enemy,rank) => {
+      const row = rank === 0 ? 0 : 1 + Math.floor((rank-1)/3);
+      const lane = rank === 0 ? 0 : (rank-1)%3 - 1;
+      const x = Math.max(32,Math.min(fieldWidth-32,site.x + lane*19));
+      const y = Math.max(48,site.y - row*16);
+      approaches.set(enemy,{ladder:site.ladder,position:{x,y},recoveringLadder:site.dropped,
+        canClimb:site.raised && rank === 0});
+    });
+  }
+  return {approaches,breachRoutes,busy};
+}
 function moveAttackers(dt) {
   advanceLadders(dt);
-  const raised = game.ladders.filter(raisedLadder);
-  const unraised = game.ladders.filter(ladder => !raisedLadder(ladder));
-  const hasInfantry = game.enemies.some(enemy => enemy.role !== 'archer' && enemy.hp > 0 && enemy.stage !== 'retreat');
+  fetchLadderCrews();
+  const speed = infantryApproachSpeed();
+  const {approaches,breachRoutes,busy} = ladderAssaults(speed);
+  const laddersById = new Map(game.ladders.map(ladder => [ladder.id,ladder]));
+  const hasInfantry = game.enemies.some(enemy => enemy.role !== 'archer' && enemy.hp > 0 && enemy.stage !== 'retreat' && enemy.stage !== 'fallback' && enemy.stage !== 'regroup');
   for (const enemy of game.enemies) {
     if (enemy.hp <= 0 || enemy.haulingLadder != null) continue;
     if (enemy.role === 'archer') {
       enemyArcherTurn(enemy,dt,hasInfantry);
       continue;
     }
-    const breach = enemy.stage === 'approach' || enemy.stage === 'retreat' ? localBreach(enemy) : null;
-    if (enemy.role === 'infantry' && enemy.stage === 'retreat' && (breach || raised.length)) {
+    const breach = breachRoutes.get(enemy);
+    const approach = approaches.get(enemy);
+    if ((enemy.stage === 'retreat' || enemy.stage === 'regroup') && (breach || approach)) {
       enemy.stage = 'approach';
       enemy.time = 0;
     }
     if (enemy.stage === 'approach') {
-      const travel = infantryApproachSpeed() * dt;
+      const travel = speed * dt;
       if (breach) {
         enemy.ladderId = null;
         const entry = breach.x + enemy.destination % 42 - 21;
@@ -1363,27 +1506,34 @@ function moveAttackers(dt) {
         continue;
       }
       if (enemy.role === 'breacher') {
-        if (walkTo(enemy,{x:enemy.destination,y:wallFoot},travel)) detonateAtWall(enemy);
+        if (walkTo(enemy,{x:enemy.destination,y:wallFoot},carrierApproachSpeed()*dt)) detonateAtWall(enemy);
         continue;
       }
-      const ladder = raised.find(item => item.id === enemy.ladderId) ?? closest(raised,enemy.x);
-      if (ladder) {
-        enemy.ladderId = ladder.id;
-        const arrived = walkTo(enemy,{x:ladder.x,y:ladderFoot},travel);
-        const busy = game.enemies.some(other => other.hp > 0 && other.ladderId === ladder.id
-          && other.stage === 'climb' && other.time < .9);
-        if (arrived && !busy) sendUpLadder(enemy,ladder);
+      if (approach) {
+        const {ladder,position,canClimb,recoveringLadder} = approach;
+        const arrived = walkTo(enemy,position,travel);
+        if (arrived && canClimb && !busy.has(ladder.id)) {
+          sendUpLadder(enemy,ladder);
+          busy.add(ladder.id);
+        } else if (arrived && recoveringLadder) {
+          enemy.time += dt;
+          if (enemy.time >= routeWaitLimit) startFallback(enemy);
+        } else {
+          enemy.time = 0;
+        }
         continue;
       }
-      const pending = unraised.reduce((best,item) => !best || distanceBetween(item,enemy) < distanceBetween(best,enemy) ? item : best,null);
-      const gathering = pending?.crew.length === 2;
-      const rallyPoint = pending && !gathering ? pending : {x:pending?.destination ?? enemy.destination,y:ladderFoot};
-      if (walkTo(enemy,rallyPoint,travel) && !gathering) {
-        enemy.time += dt;
-        if (enemy.time >= 10) enemy.stage = 'retreat';
-      } else {
+      enemy.ladderId = null;
+      enemy.time += dt;
+      if (enemy.time >= routeWaitLimit) startFallback(enemy);
+    } else if (enemy.stage === 'fallback') {
+      if (walkTo(enemy,{x:regroupLane(enemy),y:regroupDepth},53*dt)) {
+        enemy.stage = 'regroup';
         enemy.time = 0;
       }
+    } else if (enemy.stage === 'regroup') {
+      enemy.time += dt;
+      if (enemy.time >= regroupLimit) enemy.stage = 'retreat';
     } else if (enemy.stage === 'retreat') {
       enemy.y -= 53 * dt;
     } else if (enemy.stage === 'breach') {
@@ -1394,7 +1544,7 @@ function moveAttackers(dt) {
       if (enemy.y === exit) enterCourtyard(enemy);
     } else if (enemy.stage === 'climb') {
       enemy.time = Math.min(3, enemy.time + dt);
-      const ladder = game.ladders.find(item => item.id === enemy.ladderId);
+      const ladder = laddersById.get(enemy.ladderId);
       enemy.y = ladderFoot + (wallTop - ladderFoot) * enemy.time / 3;
       enemy.x = ladder.x + ladderOffset * enemy.time / 3;
       if (enemy.time >= 3) {
@@ -1727,7 +1877,7 @@ function assignExplosiveShots(ranged,archers,firingPosts,keepTargets) {
     .sort((a,b) => b.y - a.y);
   const assignments = new Map();
   for (const carrier of carriers) {
-    const timeToWall = (wallFoot - carrier.y) / infantryApproachSpeed();
+    const timeToWall = (wallFoot - carrier.y) / carrierApproachSpeed();
     const inFlight = carrier.id == null ? 0 : game.arrows.reduce((total,arrow) =>
       !arrow.hostile && !arrow.lostTarget && arrow.targetId === carrier.id && arrow.life < timeToWall
         ? total + (arrow.expectedDamage ?? arrow.damage) : total,0);
@@ -3058,7 +3208,7 @@ function ladderBlend(from,to,t) {
     crown:{x:from.crown.x+(to.crown.x-from.crown.x)*t,y:from.crown.y+(to.crown.y-from.crown.y)*t}
   };
 }
-function ladderGeometry(ladder) {
+function ladderGeometry(ladder,hasClimber) {
   const wall = {
     foot:{x:ladder.x,y:ladderFoot},
     crown:{x:ladder.x+ladderOffset+4,y:wallTop+9}
@@ -3066,7 +3216,7 @@ function ladderGeometry(ladder) {
   if (raisedLadder(ladder)) {
     const progress = ladder.raisedAt == null ? 1 : Math.max(0,Math.min(1,(game.siegeTime-ladder.raisedAt)/.36));
     if (progress < 1) return ladderBlend(ladderOnField(ladder,true),wall,1-(1-progress)**3);
-    const climbers = game.enemies.filter(enemy => enemy.stage === 'climb' && enemy.ladderId === ladder.id).length;
+    const climbers = hasClimber ?? game.enemies.some(enemy => enemy.stage === 'climb' && enemy.ladderId === ladder.id);
     const pressure = ladder.push?.progress ?? 0;
     wall.crown.x += (climbers ? Math.sin(game.siegeTime*14+ladder.id)*.9 : 0) + pressure/pushTime*1.6;
     return wall;
@@ -3074,9 +3224,7 @@ function ladderGeometry(ladder) {
   const ground = ladderOnField(ladder,ladder.state === 'carried');
   if (ladder.state === 'falling') {
     const t = Math.max(0,Math.min(1,1-ladder.fall/fallTime));
-    const line = ladderBlend(wall,ground,t*t);
-    line.crown.y -= Math.sin(t*Math.PI)*15;
-    return line;
+    return ladderBlend(wall,ground,t*t);
   }
   if (ladder.state === 'carried') {
     const step = Math.sin(game.siegeTime*12 + ladder.id);
@@ -3613,11 +3761,10 @@ function updateSpriteMotion(actor,y) {
   return step;
 }
 const figureScale = 1.5;
-function drawFigureSprite(kind,pose,scale = figureScale) {
+function drawFigureSprite(kind,pose,scale = figureScale,x = 0,y = 0) {
   // Keep the boots at the original ground contact point.
   const size = Math.round(32 * scale);
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(troopSprite(kind,pose),-Math.round(14 * scale),10 - Math.round(27 * scale),size,size);
+  ctx.drawImage(troopSprite(kind,pose),x-Math.round(14 * scale),y+10-Math.round(27 * scale),size,size);
 }
 function drawTroop(actor,y,kind,carry = false,scale = figureScale) {
   const x = actor.x;
@@ -3634,13 +3781,17 @@ function drawTroop(actor,y,kind,carry = false,scale = figureScale) {
   else if (walking) pose = walkPose;
   else if (courtyardAim.has(actor)) pose = 'aim-inward';
   const left = pose === 'shovel' ? false : attacking ? attack.left : step.left;
-  ctx.save();
+  const px = Math.round(x);
+  const py = Math.round(y);
   const shadow = Math.round(8 * scale);
-  rect(Math.round(x)-shadow,Math.round(y)+8,2*shadow+1,4,'#28293380');
-  ctx.translate(Math.round(x),Math.round(y));
-  if (left) ctx.scale(-1,1);
-  drawFigureSprite(kind,pose,scale);
-  ctx.restore();
+  rect(px-shadow,py+8,2*shadow+1,4,'#28293380');
+  if (left) {
+    ctx.save();
+    ctx.translate(px,py);
+    ctx.scale(-1,1);
+    drawFigureSprite(kind,pose,scale);
+    ctx.restore();
+  } else drawFigureSprite(kind,pose,scale,px,py);
   return left;
 }
 function drawWheelbarrow(loaded,roll) {
@@ -3694,8 +3845,7 @@ function drawAttacker(enemy,ladderLines) {
   if (opacity === 0) return;
   const x = enemy.x;
   const y = fieldScreenY(enemy.y);
-  ctx.save();
-  ctx.globalAlpha = opacity;
+  if (opacity < 1) ctx.globalAlpha = opacity;
   const scale = inField(enemy) ? 1.12 + .38 * Math.max(0,Math.min(1,(y - 147) / 135)) : figureScale;
   const healthY = y + 5 - Math.round(25 * scale);
   if (enemy.stage === 'climb') {
@@ -3715,7 +3865,7 @@ function drawAttacker(enemy,ladderLines) {
     rect(x-12,healthY,24,3,'#28262d');
     rect(x-12,healthY,24*Math.max(0,enemy.hp)/enemy.max,3,'#f5ad8b');
   }
-  ctx.restore();
+  if (opacity < 1) ctx.globalAlpha = 1;
 }
 function drawDefender(unit,y) {
   const x = unit.x;
@@ -3776,8 +3926,13 @@ function render() {
   updateKeepScenery();
   ctx.drawImage(scenery,0,0,fieldWidth,fieldHeight);
   ctx.drawImage(keepScenery,keepArea.x,keepArea.y,keepArea.width,keepArea.height);
-  const ladderLines = new Map(game.ladders.map(ladder => [ladder.id,ladderGeometry(ladder)]));
-  for (const ladder of game.ladders) {
+  const activeClimbs = new Set();
+  for (const enemy of game.enemies) {
+    if (enemy.stage === 'climb') activeClimbs.add(enemy.ladderId);
+  }
+  const visibleLadders = game.ladders.filter(ladder => raisedLadder(ladder) || fieldVisibility(ladder.y) > 0);
+  const ladderLines = new Map(visibleLadders.map(ladder => [ladder.id,ladderGeometry(ladder,activeClimbs.has(ladder.id))]));
+  for (const ladder of visibleLadders) {
     if (ladder.state !== "carried") drawLadder(ladder,ladderLines.get(ladder.id));
   }
   for (const {x} of stairs) {
@@ -3814,7 +3969,7 @@ function render() {
   }
   drawHospitalWard();
   const figures = game.enemies
-    .filter(enemy => enemy.stage !== 'breach' || enemy.y < 284)
+    .filter(enemy => fieldVisibility(enemy.y) > 0 && (enemy.stage !== 'breach' || enemy.y < 284))
     .map(enemy => ({y:enemy.y, enemy}));
   const carried = new Set(game.bearers.filter(team => team.carrying).map(team => defenderById(team.patientId)));
   for (const unit of game.units) {
@@ -3858,7 +4013,7 @@ function render() {
       drawDefender(unit,y);
     }
   }
-  for (const ladder of game.ladders) {
+  for (const ladder of visibleLadders) {
     if (ladder.state === "carried") drawLadder(ladder,ladderLines.get(ladder.id));
   }
   for (const arrow of game.arrows) drawFlyingArrow(arrow);
@@ -3902,19 +4057,32 @@ function render() {
   }
 
 }
-let last, lastUi, lastSave;
+let last, lastUi, lastSave, nextPaint;
+let simulationDebt = 0;
 let started = false;
 function frame(now) {
   const dt = Math.min(.1, (now-last)/1000);
   last = now;
-  if (!document.hidden && game.wall > 0 && !game.paused) fight(dt);
+  if (!document.hidden && game.wall > 0 && !game.paused) {
+    simulationDebt += dt;
+    while (simulationDebt >= simulationStep - 1e-8 && game.wall > 0) {
+      simulationDebt = Math.max(0,simulationDebt-simulationStep);
+      fight(simulationStep);
+    }
+  } else {
+    simulationDebt = 0;
+  }
   if (now-lastUi > 150) { update(); lastUi = now; }
   if (!document.hidden && game.wall > 0 && now-lastSave > 2500) { save(); lastSave = now; }
-  render();
+  if (nextPaint == null || now >= nextPaint - .4) {
+    nextPaint = Math.max(now,nextPaint ?? now) + 1000/60;
+    render();
+  }
   requestAnimationFrame(frame);
 }
 document.addEventListener('visibilitychange', () => {
   if (!started || game.wall <= 0) return;
+  simulationDebt = 0;
   if (document.hidden) { save(); return; }
   game.gold += awayGold(game.siegeTime,game.savedAt);
   save();
