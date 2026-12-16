@@ -44,9 +44,6 @@
   .header-controls { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; }
   .header-controls button { padding:0 10px; white-space:nowrap; }
   #sound { min-width:calc(10ch + 22px); }
-  #scene { min-height:44px; max-width:100%; padding:0 9px; font:inherit; color:var(--gold);
-    background:#2d2b35; border:1px solid #a38159; border-radius:5px; cursor:pointer; }
-  #scene:focus-visible { outline:3px solid #f6e9ca; outline-offset:2px; }
   @media (max-width:1150px) {
     header { flex-wrap:wrap; }
     .header-controls { justify-content:flex-start; }
@@ -57,7 +54,6 @@
     h1 { grid-column:1/-1; font-size:clamp(19px,5.7vw,29px); line-height:1.1; }
     .game-subtitle, .header-controls { grid-column:1/-1; }
     .game-subtitle { margin:0; font-size:clamp(13px,3.8vw,17px); }
-    #scene { font-size:12px; }
     .header-controls button { padding-inline:7px; font-size:12px; }
   }
   .stats { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding:8px 10px; background:#252430; border:1px solid var(--rim); border-bottom:0; border-radius:4px 4px 0 0; font-variant-numeric:tabular-nums; }
@@ -136,22 +132,6 @@
   .order-status #crew-status { color:#ffd28c; font-weight:600; }
   .tower-order { display:grid; gap:4px; border-top:1px solid var(--rim); padding-top:7px; }
   .tower-order p { margin:0; min-height:2.4em; font-size:12px; color:var(--muted); }
-  .shot-report { padding:11px 12px 12px; color:var(--ink); font-size:13px; font-variant-numeric:tabular-nums; }
-  .shot-report h2 { margin:0 0 6px; font:700 19px Georgia,serif; color:var(--gold); }
-  .shot-report table { width:100%; border-collapse:collapse; line-height:1.85; }
-  .shot-report th, .shot-report td { padding:0 2px; text-align:right; }
-  .shot-report th { text-align:left; font-weight:500; }
-  .shot-report thead th { color:var(--muted); font-size:12px; border-bottom:1px solid var(--rim); }
-  .shot-report thead th:not(:first-child) { text-align:right; }
-  .shot-report tbody tr:last-child { color:var(--gold); }
-  .shot-report p { margin:9px 0 5px; border-top:1px solid var(--rim); padding-top:8px; color:var(--muted); font-size:12px; }
-  .shot-report .results { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; }
-  .shot-report .results span { display:grid; text-align:center; padding:5px 0; background:#191922; border:1px solid #49434a; border-radius:4px; font-size:11px; }
-  .shot-report b { font-size:16px; color:var(--gold); }
-  .drag-report { border-top:1px solid var(--rim); padding:10px 2px 3px; }
-  .drag-report h2 { color:var(--gold); font:700 18px Georgia,serif; margin:0 0 7px; }
-  .drag-report p { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0 4px; margin:0; color:var(--muted); font-size:12px; line-height:1.9; }
-  .drag-report span { color:#ffe1a0; font-weight:600; font-variant-numeric:tabular-nums; }
 </style>
 </head>
 <body>
@@ -165,34 +145,13 @@
 <main id="game-root" inert>
   <header>
     <div class="game-title">
-      <h1>Till the Keep Falls <small class="game-version">Siege playtest v17</small></h1>
+      <h1>Till the Keep Falls <small class="game-version">v18</small></h1>
       <p class="game-subtitle">The Siege of Flintmere</p>
     </div>
     <div class="header-controls">
       <button id="sound" type="button" aria-label="Sound effects" aria-pressed="false">Play sound</button>
       <button id="pause" type="button">Pause</button>
       <button id="fullscreen" type="button" aria-pressed="false">Fullscreen</button>
-      <select id="scene" aria-label="Playtest scene" autocomplete="off">
-        <option value="siege">Full siege</option>
-        <option value="passage">Archers fight through</option>
-        <option value="pressure">Breach under pressure</option>
-        <option value="drag">Solo ladder drag</option>
-        <option value="arrows">Arrow damage</option>
-        <option value="return">Back from hospital</option>
-        <option value="supplies">Waiting for stone</option>
-        <option value="routes">Breach or ladder</option>
-        <option value="pickup">Ladder pickup</option>
-        <option value="stairs">Stair traffic</option>
-        <option value="frontage">Crowded keep</option>
-        <option value="tower">Siege tower</option>
-        <option value="ladders">Ladders</option>
-        <option value="breakthrough">Fight to the ladder</option>
-        <option value="relief">Courtyard retreat</option>
-        <option value="breach">Breach and repairs</option>
-        <option value="keep">Keep damage</option>
-        <option value="hospital">Field hospital</option>
-      </select>
-      <button id="replay" type="button" hidden>Replay</button>
     </div>
   </header>
   <div class="siege-layout">
@@ -208,28 +167,6 @@
       <section class="panel" aria-label="Garrison orders">
         <div class="order">
           <div class="order-grid" id="hire-orders"></div>
-          <section id="passage-report" class="drag-report" hidden>
-            <h2>Archers fight through</h2>
-            <p>Left archer<span id="passage-wall"></span></p>
-            <p>Right archer<span id="passage-stairs"></span></p>
-            <p>Arrows fired<span id="passage-shots"></span></p>
-            <p>Blade strikes<span id="passage-strikes"></span></p>
-          </section>
-          <section id="pressure-report" class="drag-report" hidden>
-            <h2>Breach under pressure</h2>
-            <p>Tunnel queue<span id="pressure-queue"></span></p>
-            <p>Entered tunnel<span id="pressure-tunnel"></span></p>
-            <p>Started climbing<span id="pressure-ladders"></span></p>
-            <p>Entered tower<span id="pressure-tower"></span></p>
-            <p>First guard<span id="pressure-guard"></span></p>
-            <p>Repair<span id="pressure-repair"></span></p>
-          </section>
-          <section id="drag-report" class="drag-report" hidden>
-            <h2>Race to the wall</h2>
-            <p>Left · One attacker<span id="drag-left"></span></p>
-            <p>Centre · Help arrives<span id="drag-middle"></span></p>
-            <p>Right · Two attackers<span id="drag-right"></span></p>
-          </section>
           <div class="tower-order" aria-label="Siege tower defence">
             <p id="fire-status"></p>
           </div>
@@ -240,18 +177,6 @@
             <p id="hospital-status"></p>
             <p id="casualty-status" hidden></p>
           </div>
-        </div>
-      </section>
-      <section id="shot-report" class="panel shot-report" aria-labelledby="report-title" hidden>
-        <h2 id="report-title">Arrow damage</h2>
-        <table aria-label="Damage rolls for landed arrows">
-          <thead><tr><th>Hit</th><th>Damage</th><th>Odds</th><th>Landed</th></tr></thead>
-          <tbody id="shot-tally"></tbody>
-        </table>
-        <p>Standard attackers killed by arrows alone</p>
-        <div class="results">
-          <span>1 hit<b id="kill-1">0</b></span><span>2 hits<b id="kill-2">0</b></span>
-          <span>3 hits<b id="kill-3">0</b></span><span>4 hits<b id="kill-4">0</b></span>
         </div>
       </section>
       <details class="guide">
@@ -349,7 +274,6 @@ const shieldDurability = 2;
 const siegeTowerArrival = 255;
 const towerCrewMinimum = 2;
 const towerCrewHealth = 52;
-const towerTestEscortHealth = 90;
 const towerCrewReach = 94;
 const towerCrewPosts = [[-32,-18],[32,-18],[-24,-37],[24,-37]];
 const towerBridgeTime = 1.1;
@@ -453,8 +377,6 @@ const troops = {
   sword: {name:'Swordsmen', singular:'swordsman', plural:'swordsmen', cost:35, health:90, melee:26, delay:.87, colour:'#a9cce9'}
 };
 const saveKey = 'flintmere-high-camera-siege-v17';
-let currentScene='siege';
-let suspendedSiege;
 const saveVersion = 20;
 function siegePressure() { return Math.min(22,1 + game.siegeTime / 52); }
 function ladderSupply() { return Math.min(ladderLanes.length,3 + Math.floor(game.siegeTime / ladderSupplyStep)); }
@@ -569,245 +491,6 @@ function fresh() {
     spawn:4, nextBreacherAt:40, siegeTower:null, paused:false, wallFront:null,
     hospitalBeds:startingHospitalBeds, losses:{field:0,hospital:0}, savedAt:Date.now()
   };
-}
-function rehearsal(scene) {
-  const state=fresh();
-  state.gold=100;
-  state.spawn=90;
-  const addEnemy=(x,y,role='infantry',hp=attackerHealth)=>{
-    const enemy=infantryRecord(role,x,x,x,y,hp);
-    enemy.id=state.nextEnemyId++;
-    state.enemies.push(enemy);
-    return enemy;
-  };
-  if (scene==='passage') {
-    // Both recruits use ordinary deployment and the same combat as a full siege.
-    const right=stairs[1].x;
-    state.passageTest={shots:0,strikes:0};
-    state.units=[
-      {...makeUnit('archer',1,1),x:310,home:310,y:reserveArcherLine,deploying:true},
-      {...makeUnit('archer',1,2),x:right,home:right,y:stairBottom+21,floor:'yard',deploying:true}
-    ];
-    Object.assign(addEnemy(454,wallTop),{stage:'wall',stairX:stairs[0].x,time:1});
-    Object.assign(addEnemy(right,stairTop+20),{stage:'stair',stairX:right,time:1});
-  } else if (scene==='pressure') {
-    // One exposed guard, an unpatched opening and two alternate routes.
-    // The same routing, combat and supply rules as the main siege apply.
-    const x=479;
-    state.breaches=[{x,stone:0}];
-    state.units=[{...makeUnit('sword',1,1),x,y:410,home:x,floor:'yard'}];
-    state.masons=[dwarfMason('builder',{x:x-27,y:394}),
-      ...[0,1,2].map(i=>dwarfMason('carrier',rubbleLoadingSpot(i)))];
-    const ladder=dropLadder(state,x-134,ladderFoot,x-134);
-    Object.assign(ladder,{state:'raised',raisedAt:-2});
-    spawnSiegeTower(state,x+138,ladderFoot-20);
-    state.pressureTest={x,tunnel:0,ladders:0,tower:0,sent:0};
-    for (let i=0;i<24;i++) {
-      const dx=(i%6-2.5)*39+(i%2 ? 7 : -6);
-      addEnemy(x+dx,222-Math.floor(i/6)*36+(i%3-1)*9);
-    }
-  } else if (scene==='drag') {
-    // An equal run to the wall, with a helper starting further back in the centre.
-    state.units=[];
-    for (const x of [206,fieldCenter,fieldWidth-206]) {
-      const ladder=dropLadder(state,x,159,x);
-      const near=crewPosition(ladder,0);
-      const far=crewPosition(ladder,1);
-      addEnemy(near.x-12,near.y-15);
-      if (x===fieldCenter) addEnemy(far.x+36,75);
-      if (x>fieldCenter) addEnemy(far.x+12,far.y-15);
-    }
-  } else if (scene==='arrows') {
-    // Regular archers shoot at three files of unshielded infantry. Replacements
-    // use normal movement, hit checks and health. There are no scripted hits.
-    state.units=Array.from({length:7},(_,index)=>makeUnit('archer',1,index+1));
-    state.nextUnitId=state.units.length+1;
-    arrangeGarrison(state.units,true);
-    state.shotTest={hits:Object.fromEntries(arrowHits.map(h=>[h.quality,0])),kills:[0,0,0,0]};
-    state.spawn=Infinity;
-    for (const x of [225,550,875]) {
-      const ladder=dropLadder(state,x,ladderFoot,x);
-      ladder.state='raised';
-      ladder.raisedAt=-2;
-      for (const [dx,y] of [[-12,201],[30,159],[-34,122],[12,78]]) {
-        const enemy=addEnemy(x+dx,y);
-        enemy.drillLane=x;
-      }
-    }
-    state.units.forEach((unit,i)=>{unit.cooldown=.2+((i*3)%7)*.14;});
-  } else if (scene==='tower') {
-    const x=fireBrazierXs[0];
-    state.wallFront={center:x,width:78};
-    const archers=state.units.filter(unit=>unit.kind==='archer');
-    archers.forEach((unit,index)=>{
-      unit.x=unit.home=battlePostX(index,archers.length,state.wallFront,archerSpacing);
-      unit.cooldown=.9;
-    });
-    state.spawn=12;
-    spawnSiegeTower(state,x,ladderFoot-36);
-    for (const [dx,y] of [[0,174],[-17,166],[16,160],[-30,153],[30,146],[0,139]]) {
-      addEnemy(x+dx,y,'infantry',towerTestEscortHealth);
-    }
-  } else if (scene==='ladders') {
-    state.units=[714,754,807].map((x,i)=>({...makeUnit('sword',1,i+1),x,home:x}));
-    for(const x of [314,728]) {
-      const ladder=dropLadder(state,x,ladderFoot,x);
-      ladder.state='raised';
-      ladder.raisedAt=0;
-      sendUpLadder(addEnemy(x,ladderFoot),ladder);
-    }
-    const ladder=dropLadder(state,526,154,526);
-    ladder.state='carried';
-    for(let i=0;i<2;i++){
-      const {x,y}=crewPosition(ladder,i);
-      attachCarrier(addEnemy(x,y),ladder,state);
-    }
-    for(let i=0;i<7;i++) addEnemy(324+i*37,95+i*7);
-  } else if (scene==='relief') {
-    // The first attackers come out on both flanks while the crews are at work.
-    const left=192, right=916;
-    state.breaches=[{x:left,stone:2,stock:3},{x:right,stone:1,stock:2}];
-    for (const x of [left,right]) {
-      for (const depth of x===left ? [28,57,86] : [47,76,105]) {
-        const enemy=addEnemy(x,tunnelExitY(x)-depth);
-        Object.assign(enemy,{stage:'breach',tunnelX:x});
-      }
-    }
-    state.masons=[
-      dwarfMason('builder',{x:left-17,y:394}),
-      dwarfMason('builder',{x:right-17,y:394}),
-      dwarfMason('carrier',{x:103,y:508}),
-      dwarfMason('carrier',rubbleLoadingSpot(1))
-    ];
-    Object.assign(state.masons[2],{carrying:true,job:'tunnel:'+left});
-    state.medics=2;
-    state.hospitalBeds=4;
-    state.bearers=[stretcherTeam({x:802,y:459})];
-    state.units.forEach((unit,index)=>{
-      if (index<2) {
-        Object.assign(unit,hospitalIntake,{floor:'yard',recovering:true,atHospital:true,
-          hp:8,bedIndex:index,hospitalAdmissionOrder:index});
-      } else if (index===2) {
-        Object.assign(unit,{x:766,y:454,floor:'yard',recovering:true,hp:6,fieldTime:pickupLimit});
-      } else if (index===3) {
-        Object.assign(unit,{x:416,y:466,floor:'yard',recovering:true,hp:8,fieldTime:pickupLimit});
-      } else {
-        // Relief on the steps can still reach both gates at the new walking pace.
-        unit.x=unit.home=stairs[index-4].x;
-        unit.y=stairTop;
-      }
-    });
-    // Four guards allow two to cover the wall while two defend the tunnels.
-    for (const x of [490,610]) state.units.push({...makeUnit('sword',1,state.nextUnitId++),x,home:x});
-  } else if (scene==='return') {
-    // Both patients are nearly well. With the stairs open they must still
-    // defend the courtyard, then resume their posts after the last raider.
-    state.medics=2;
-    state.hospitalBeds++;
-    state.units=state.units.filter((unit,i)=>i===0 || i===4);
-    state.units.forEach((unit,i)=>{
-      Object.assign(unit,hospitalIntake,{floor:'yard',recovering:true,atHospital:true,
-        hp:maxHealth(unit)*(i===0 ? .88 : .82),bedIndex:i,hospitalAdmissionOrder:i});
-    });
-    for(const [x,y] of [[654,464],[543,482],[481,391],[589,404]]) enterCourtyard(addEnemy(x,y));
-  } else if (scene==='supplies') {
-    // Facing is easiest to see while the carrier is away at the rubble pile.
-    const x=437;
-    state.breaches=[{x,stone:4,stock:0}];
-    state.units=[];
-    state.masons=[dwarfMason('builder',{x:x-106,y:438}),dwarfMason('builder',{x:x-121,y:485}),
-      dwarfMason('carrier',stoneStockpile)];
-  } else if (scene==='routes') {
-    state.units=[];
-    state.masons=[];
-    const x=210;
-    state.breaches=[{x,stone:0}];
-    const ground=dropLadder(state,x-74,ladderFoot-16,x-74);
-    const standing=dropLadder(state,x+103,ladderFoot,x+103);
-    standing.state='raised';
-    standing.raisedAt=-2;
-    for (const [dx,y] of [[-71,207],[58,192],[-110,198],[101,200],[-33,158],[17,144],[98,114],[-78,96]]) {
-      const enemy=addEnemy(x+dx,y);
-      enemy.ladderId=dx<0 ? ground.id : standing.id;
-      // Two men have already walked across from the next flank.
-      if (dx>80) enemy.spawnX=x+268;
-    }
-    // On the other side, the ladder is still the best route.
-    const far=dropLadder(state,825,ladderFoot,825);
-    far.state='raised';
-    far.raisedAt=-2;
-    for (const [px,y] of [[830,227],[788,195],[863,170]]) addEnemy(px,y);
-  } else if (scene==='pickup') {
-    state.units=[];
-    for (const [x,y] of [[379,172],[737,ladderFoot-ladderDropDistance]]) {
-      dropLadder(state,x,y,x);
-      addEnemy(x-58,y-27);
-      addEnemy(x+55,y-21);
-    }
-  } else if (scene==='stairs') {
-    state.units=[];
-    const guard={...makeUnit('sword',1,1),x:stairs[0].x-46,y:445,floor:'yard',deploying:true};
-    state.units.push(guard);
-    const enemy=addEnemy(stairs[1].x+66,wallTop);
-    gainWall(enemy);
-    const patient={...makeUnit('archer',1,2),x:stairs[0].x+43,y:323,hp:8,recovering:true,fieldTime:pickupLimit};
-    state.units.push(patient);
-    state.bearers=[stretcherTeam({x:stairs[0].x+100,y:477})];
-  } else if (scene==='frontage') {
-    state.units=[];
-    for (let row=0;row<3;row++) {
-      for (let i=0;i<8;i++) {
-        const x=fieldCenter+(i-3.5)*52+(row-1)*9;
-        const enemy=addEnemy(x,477-row*40+(i%2)*8);
-        enterCourtyard(enemy);
-      }
-    }
-  } else if (scene==='breakthrough') {
-    // Two guards must first meet the column on the wall, then clear the lip.
-    state.units=[276,327].map((x,i)=>({...makeUnit('sword',1,i+1),x,home:x}));
-    const x=756, ladder=dropLadder(state,x,ladderFoot,x);
-    ladder.state='raised';
-    ladder.raisedAt=-1;
-    for (const [x,y] of [[442,312],[524,339],[623,321]]) {
-      const enemy=addEnemy(x,y);
-      gainWall(enemy);
-      enemy.stairX=stairs[0].x;
-      enemy.y=y;
-    }
-    addEnemy(x,ladderFoot-40);
-  } else if (scene==='breach') {
-    state.units=state.units.filter(unit=>unit.kind==='sword');
-    addEnemy(stairs[0].x,186,'breacher',explosiveCarrierHealth);
-    state.masons.push(dwarfMason('carrier',rubbleLoadingSpot(1)),dwarfMason('carrier',rubbleLoadingSpot(2)));
-    for(let i=0;i<4;i++) addEnemy(270+(i-2)*18,100-i*6);
-  } else if (scene==='keep') {
-    state.units=[];
-    state.spawn=180;
-    for(let i=0;i<4;i++){
-      const x=keepGate.x-32+i*22;
-      const enemy=addEnemy(x,462-i*17);
-      enemy.stage='courtyard';
-    }
-  } else if (scene==='hospital') {
-    state.medics=2;
-    state.hospitalBeds++;
-    state.bearers.push(stretcherTeam({x:730,y:518}));
-    for(const [index,unit] of state.units.entries()){
-      if (index===3) continue;
-      unit.hp=7;
-      unit.recovering=true;
-      unit.fieldTime=pickupLimit;
-      if (index===0 || index===4) {
-        unit.floor='yard';
-        unit.x=index===0 ? 671 : 765;
-        unit.y=478;
-      } else if (index===5) {
-        Object.assign(unit,hospitalIntake,{floor:'yard',atHospital:true,bedIndex:0,hospitalAdmissionOrder:0});
-        delete unit.fieldTime;
-      }
-    }
-  }
-  return state;
 }
 function migrateDefenderReferences(state) {
   state.units.forEach((unit,index) => {
@@ -981,7 +664,6 @@ const tunnelGuardPosts = new WeakMap();
 const tunnelGuardTargets = new WeakMap();
 let firingPlan = {units:[],posts:new Map(),delay:0};
 function save() {
-  if (currentScene!=='siege') return;
   game.savedAt = Date.now();
   try { localStorage.setItem(saveKey, JSON.stringify(game)); } catch {}
 }
@@ -1321,116 +1003,15 @@ function siegeClock() {
   const seconds = Math.floor(game.siegeTime);
   return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0');
 }
-function reinforceBreachTest() {
-  const trial=game.pressureTest;
-  if (trial.sent>=72 || game.siegeTime<.6+trial.sent/3) return;
-  const x=trial.x+(artNoise(++trial.sent,149)-.5)*264;
-  const enemy=infantryRecord('infantry',x,x,x,64,attackerHealth);
-  enemy.id=game.nextEnemyId++;
-  game.enemies.push(enemy);
-}
-function updatePassageReport() {
-  const show=currentScene==='passage';
-  get('passage-report').hidden=!show;
-  if (!show) return;
-  setText(get('passage-shots'),String(game.passageTest.shots));
-  setText(get('passage-strikes'),String(game.passageTest.strikes));
-  for (const [i,key] of ['wall','stairs'].entries()) {
-    const unit=game.units[i];
-    const duel=guardDuels.get(unit);
-    const fighting=duel && game.siegeTime-duel.time<.25;
-    const label=unit.dead ? 'Lost' : unit.recovering ? 'Wounded' : fighting ? (duel.ranged ? 'Bow' : 'Blade')
-      : unit.stairX!=null ? 'On stairs' : unit.floor==='wall' && !unit.deploying
-        && unit.y===archerLine && Math.abs(unit.x-firingPlan.posts.get(unit))<1 ? 'At post' : 'Moving';
-    setText(get('passage-'+key),fitToFight(unit) ? label+' · '+Math.ceil(unit.hp)+' HP' : label);
-  }
-}
-function updatePressureReport() {
-  const trial=game.pressureTest;
-  get('pressure-report').hidden=!trial;
-  if (!trial) return;
-  const tunnel=game.breaches.find(b=>b.x===trial.x);
-  const guard=game.units.find(unit=>unit.id===1);
-  const hp=!guard || guard.dead ? 'Lost' : guard.recovering ? 'Wounded'
-    : Math.ceil(guard.hp)+' / '+maxHealth(guard)+' HP';
-  setText(get('pressure-queue'),tunnel && !tunnel.closing ? (tunnel.queued ?? 0)+' / '+breachQueueSize : 'Closed');
-  setText(get('pressure-tunnel'),String(trial.tunnel));
-  setText(get('pressure-ladders'),String(trial.ladders));
-  setText(get('pressure-tower'),String(trial.tower));
-  setText(get('pressure-guard'),hp);
-  setText(get('pressure-repair'),!tunnel ? 'Sealed' : tunnel.closing ? 'Last raiders exiting'
-    : tunnel.stone+' / '+loadsToSeal+' loads');
-}
-function updateDragReport() {
-  const show=currentScene==='drag';
-  get('drag-report').hidden=!show;
-  if (!show) return;
-  game.ladders.slice(0,3).forEach((ladder,i)=>{
-    const value=raisedLadder(ladder) ? 'Up at '+ladder.raisedAt.toFixed(1)+'s'
-      : ladder.soloRaise ? 'Raising'
-      : ladder.state==='carried' ? ladder.loneEnd==null ? 'Carry · 100%'
-        : ladder.lifts[1-ladder.loneEnd]>0 ? 'Joining' : 'Drag · 40%'
-      : ladder.lifts?.some(t=>t>0) ? 'Lifting' : 'Approaching';
-    setText(get(['drag-left','drag-middle','drag-right'][i]),value);
-  });
-}
-function updateShotReport() {
-  const stats=game.shotTest;
-  const panel=get('shot-report');
-  panel.hidden=!stats;
-  if (!stats) return;
-  const rows=get('shot-tally');
-  if (!rows.firstChild) {
-    // Table values come from the same five entries used by the simulation.
-    rows.innerHTML=arrowHits.map(({quality,damage,weight})=>
-      '<tr><th scope="row">'+quality[0].toUpperCase()+quality.slice(1)+'</th><td>'+damage+
-      '</td><td>'+100*weight/hitWeight+'%</td><td id="hit-'+quality+'">0</td></tr>').join('');
-  }
-  for (const {quality} of arrowHits) setText(get('hit-'+quality),String(stats.hits[quality]));
-  stats.kills.forEach((n,i)=>setText(get('kill-'+(i+1)),String(n)));
-}
-function recordTestHit(target,arrow) {
-  const stats=game.shotTest;
-  stats.hits[arrow.quality]++;
-  target.shotsTaken=(target.shotsTaken||0)+1;
-  target.arrowDamage=(target.arrowDamage||0)+arrow.damage;
-  // Don't count a finishing arrow after a swordsman has already dealt damage.
-  if (target.hp<=0 && target.max===attackerHealth && target.arrowDamage>=target.max && !target.meleeWound) {
-    stats.kills[target.shotsTaken-1]++;
-  }
-}
-function refillDrill() {
-  for (const enemy of game.enemies) {
-    if (enemy.hp>0 || enemy.drillLane==null) continue;
-    const x=enemy.drillLane;
-    const start=x+(artNoise(enemy.id,27)-.5)*108;
-    const freshMan=infantryRecord('infantry',start,start,x,64,attackerHealth);
-    freshMan.drillLane=x;
-    freshMan.id=game.nextEnemyId++;
-    game.enemies.push(freshMan);
-  }
-}
-function changeScene(scene) {
-  if (currentScene==='siege' && scene!=='siege') {
-    save();
-    suspendedSiege=game;
-  }
-  currentScene=scene;
-  game=scene==='siege' ? (suspendedSiege ?? fresh()) : rehearsal(scene);
-  if (scene==='siege') suspendedSiege=null;
-  get('scene').value=scene;
-  get('replay').hidden=scene==='siege';
-  setText(get('restart'),scene==='siege' ? 'Start a new siege' : 'Replay scene');
+get('restart').onclick=()=>{
+  game=fresh();
   effects=[];
   simulationDebt=0;
   firingPlan={units:[],posts:new Map(),delay:0};
   update();
   render();
   save();
-}
-get('scene').value=currentScene;
-get('scene').onchange=event=>changeScene(event.target.value);
-get('restart').onclick=get('replay').onclick=()=>changeScene(currentScene);
+};
 function setUnitCount(element,total,singular,plural) {
   setText(element,String(total));
   element.setAttribute('aria-label',total + ' ' + (total === 1 ? singular : plural));
@@ -1524,10 +1105,6 @@ function update() {
   const danger = atKeep ? atKeep + ' at the keep' : inside ? inside + ' in the courtyard' : wallStatus;
   setText(status,[danger,towerStatus,breachStatus,stairStatus,fieldStatus].filter(Boolean).join(' · '));
   updateTowerStatus();
-  updateShotReport();
-  updateDragReport();
-  updatePressureReport();
-  updatePassageReport();
   for (const {kind, troop, count, condition, recruit} of cards) {
     const group = game.units.filter(unit => unit.kind === kind && !unit.dead);
     const total = group.length;
@@ -2075,7 +1652,6 @@ function advanceArrows(dt) {
       } else {
         target.hp = Math.max(0,target.hp - arrow.damage);
         showArrowReaction(target,arrow.quality,arrow.x);
-        if (game.shotTest) recordTestHit(target,arrow);
       }
       if (arrow.hostile && target.kind==='sword') {
         reactions.set(target,{type:'block',time:game.siegeTime,left:arrow.x<target.x});
@@ -2988,7 +2564,7 @@ function spawnSiegeTower(state,x,y) {
   });
 }
 function advanceSiegeTower(dt) {
-  if (!game.shotTest && !game.siegeTower && game.siegeTime >= siegeTowerArrival) {
+  if (!game.siegeTower && game.siegeTime >= siegeTowerArrival) {
     spawnSiegeTower(game,fieldWidth * (Math.random() < .5 ? .19 : .81),72);
   }
   const tower = game.siegeTower;
@@ -3037,7 +2613,6 @@ function moveAttackers(dt) {
         const {breach,position,canEnter} = breachRoute;
         if (walkTo(enemy,position,travel) && canEnter && !breach.closing && game.siegeTime >= (breach.nextEntry ?? 0)) {
           breach.nextEntry = game.siegeTime + breachEntryInterval;
-          if (game.pressureTest) game.pressureTest.tunnel++;
           enemy.stage = 'breach';
           delete enemy.shieldHits;
           breach.queued--;
@@ -3055,13 +2630,11 @@ function moveAttackers(dt) {
         const {ladder,tower,position,canClimb,recoveringLadder} = approach;
         const arrived = walkTo(enemy,position,travel);
         if (arrived && canClimb && tower && game.siegeTime >= tower.nextEntry - 1e-8) {
-          if (game.pressureTest) game.pressureTest.tower++;
           enemy.stage = 'towerInside';
           enemy.towerApproach = false;
           delete enemy.shieldHits;
           tower.nextEntry = game.siegeTime + towerEntryInterval;
         } else if (arrived && canClimb && ladder && !busy.has(ladder.id)) {
-          if (game.pressureTest) game.pressureTest.ladders++;
           sendUpLadder(enemy,ladder);
           busy.add(ladder.id);
         } else if (arrived && recoveringLadder) {
@@ -4020,7 +3593,6 @@ function resolveDefenderAttack(unit,target,rangedShot=false,towerShot=false) {
     : archerShotPose(unit,target) === 'shoot-inward' ? 'aim-inward' : 'shoot-draw';
   if (!attackReady(unit,target,pose,unit.cooldown,towerShot)) return;
   unit.cooldown = towerShot ? fireArrowReload : troop.delay;
-  if (game.passageTest && unit.kind==='archer') game.passageTest[rangedShot ? 'shots' : 'strikes']++;
   if (towerShot) {
     fireAtTower(unit,target);
     delete unit.fireRun;
@@ -4033,7 +3605,6 @@ function resolveDefenderAttack(unit,target,rangedShot=false,towerShot=false) {
     showAttack(unit,target,'swing');
     playBattleSound('clash',target.x);
     clashAt(unit,target);
-    if (game.shotTest) target.meleeWound=true;
     target.hp -= damage;
   }
 }
@@ -4577,14 +4148,12 @@ function fight(dt) {
   game.siegeTime += dt;
   game.spawn -= dt;
   while (game.spawn <= 0) spawnAttacker();
-  if (game.pressureTest) reinforceBreachTest();
   advanceArrows(dt);
   moveAttackers(dt);
   const raiders = courtyardAlarm();
   const casualtiesChanged = workHospital(dt,raiders);
   attackWithDefenders(dt);
   const masonryChanged = workMasons(dt,raiders);
-  if (game.shotTest) refillDrill();
   game.enemies = game.enemies.filter(enemy => {
     if (enemy.detonated) return false;
     if (enemy.hp <= 0) {
@@ -8682,7 +8251,7 @@ document.addEventListener('visibilitychange', () => {
   if (!started || game.wall <= 0) return;
   simulationDebt = 0;
   if (document.hidden) { save(); return; }
-  if (game.wall > 0 && currentScene==='siege') game.gold += awayGold(game.siegeTime,game.savedAt);
+  if (game.wall > 0) game.gold += awayGold(game.siegeTime,game.savedAt);
   save();
   update();
 });
