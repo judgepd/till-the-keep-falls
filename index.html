@@ -132,6 +132,38 @@
   .order-status #crew-status { color:#ffd28c; font-weight:600; }
   .tower-order { display:grid; gap:4px; border-top:1px solid var(--rim); padding-top:7px; }
   .tower-order p { margin:0; min-height:2.4em; font-size:12px; color:var(--muted); }
+  .end-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .end-actions button { flex:1 0 auto; padding-inline:12px; }
+  #feedback-end { color:var(--gold); border-color:#93775a; }
+  #feedback { margin-top:14px; border:1px solid var(--rim); border-radius:8px; background:var(--panel); }
+  #feedback-toggle { display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:13px 16px;
+    color:var(--gold); background:linear-gradient(135deg,#39323a,#292632); border:none; border-radius:8px; }
+  #feedback-toggle:hover { background:#3b343e; }
+  #feedback-title { font:700 21px/1.2 Georgia,serif; }
+  .feedback-hint { font-size:14px; color:var(--muted); }
+  .chevron { margin-left:auto; }
+  #feedback-toggle[aria-expanded="true"] { border-radius:8px 8px 0 0; }
+  #feedback-toggle[aria-expanded="true"] .chevron { transform:rotate(180deg); }
+  #feedback-panel { border-top:1px solid var(--rim); }
+  .feedback-inner { max-width:740px; margin:auto; padding:18px 22px; }
+  .feedback-meta { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    gap:6px 14px; color:var(--muted); font-size:14px; margin-bottom:8px; font-variant-numeric:tabular-nums; }
+  #feedback-link { color:var(--gold); text-underline-offset:3px; }
+  #feedback-host iframe { display:block; width:100%; border:0; }
+  #feedback-back { margin-top:12px; padding-inline:18px; }
+  @media (max-width:680px) {
+    #feedback-toggle { padding:12px; display:grid; grid-template-columns:24px 1fr 16px; gap:4px 10px; }
+    .feedback-hint { grid-row:2; grid-column:2 / -1; font-size:13px; }
+    .feedback-inner { padding:14px; }
+    .feedback-meta { font-size:13px; }
+  }
+  @media (max-width:430px) {
+    #end { padding:8px; }
+    #end h2 { font-size:21px; }
+    #end p { margin:5px 0 9px; font-size:13px; }
+    .end-actions { gap:6px; }
+    .end-actions button { font-size:13px; padding-inline:6px; }
+  }
 </style>
 </head>
 <body>
@@ -145,7 +177,7 @@
 <main id="game-root" inert>
   <header>
     <div class="game-title">
-      <h1>Till the Keep Falls <small class="game-version">v18</small></h1>
+      <h1>Till the Keep Falls <small class="game-version" id="game-version">v19</small></h1>
       <p class="game-subtitle">The Siege of Flintmere</p>
     </div>
     <div class="header-controls">
@@ -160,7 +192,14 @@
       <div class="field">
         <canvas id="battle" width="2200" height="1240" aria-label="Attackers cross the field toward a battlement above the courtyard, where carriers deliver stone and builders repair breaches"></canvas>
         <div id="wall-status" class="wall-status"></div>
-        <div id="end" hidden><h2>The keep has fallen</h2><p id="result"></p><button id="restart">Start a new siege</button></div>
+        <div id="end" hidden>
+          <h2>The keep has fallen</h2>
+          <p id="result"></p>
+          <div class="end-actions">
+            <button id="restart" type="button">Start a new siege</button>
+            <button id="feedback-end" type="button">Leave feedback</button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="control-column">
@@ -219,6 +258,29 @@
       </details>
     </div>
   </div>
+  <section id="feedback" aria-labelledby="feedback-title">
+    <button id="feedback-toggle" type="button" aria-expanded="false" aria-controls="feedback-panel">
+      <svg class="speech" aria-hidden="true" viewBox="0 0 24 22" width="24" height="22">
+        <path d="M3 2h18v2h2v11h-2v2H11l-6 4v-4H3v-2H1V4h2z" fill="#473a35" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M6 8h2v2H6zm5 0h2v2h-2zm5 0h2v2h-2z" fill="currentColor"/>
+      </svg>
+      <span id="feedback-title">Player feedback</span>
+      <span class="feedback-hint">Rate the siege, suggest a change or report a bug</span>
+      <svg class="chevron" aria-hidden="true" viewBox="0 0 16 10" width="16" height="10">
+        <path d="m2 2 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <div id="feedback-panel" hidden>
+      <div class="feedback-inner">
+        <div class="feedback-meta">
+          <span id="feedback-context"></span>
+          <a id="feedback-link" href="https://tally.so/r/Eq1QK2" target="_blank" rel="noopener noreferrer">Open in a new tab <span aria-hidden="true">↗</span></a>
+        </div>
+        <div id="feedback-host"></div>
+        <button id="feedback-back" type="button">Back to game</button>
+      </div>
+    </div>
+  </section>
 </main>
 <script>
 'use strict';
@@ -949,8 +1011,89 @@ makeOrderButton(hireOrders,'builder','builder',dwarfCosts.builder,'⚒︎','maso
 makeOrderButton(hireOrders,'carrier','stone carrier',dwarfCosts.carrier,'▦','mason-order');
 makeOrderButton(hireOrders,'medic','medic + bed',medicCost,'✚','hospital-order');
 makeOrderButton(hireOrders,'bearer','stretcher team',bearerCost,'↔','hospital-order');
+// Initialise the form only on request. Keep feedback outside the saved game.
+let feedbackSession = null;
+let tallyLoader;
+function showFeedbackForm() {
+  const clock = siegeClock();
+  const version = get('game-version').textContent;
+  const params = new URLSearchParams({game_version:version, survival_time:clock});
+  const link = get('feedback-link');
+  link.href = 'https://tally.so/r/Eq1QK2?' + params;
+  const state = game.wall > 0 ? 'Siege paused' : 'Siege ended';
+  setText(get('feedback-context'),state + ' · Feedback includes ' + version + ' and siege time ' + clock);
+  const frame = document.createElement('iframe');
+  frame.title = 'Till the Keep Falls – Player Feedback';
+  frame.height = '820';
+  frame.referrerPolicy = 'no-referrer';
+  const url = 'https://tally.so/embed/Eq1QK2?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1&' + params;
+  frame.dataset.tallySrc = url;
+  get('feedback-host').append(frame);
+
+  // Tally resizes the embed as the questions and thank-you page change.
+  // If the widget is blocked, keep the regular iframe and standalone link usable.
+  const fallback = () => {
+    if (frame.isConnected && !frame.getAttribute('src')) frame.src = url;
+  };
+  if (!tallyLoader) {
+    tallyLoader = new Promise(resolve => {
+      const script = document.createElement('script');
+      script.src = 'https://tally.so/widgets/embed.js';
+      script.async = true;
+      script.onload = script.onerror = resolve;
+      document.head.append(script);
+    });
+  }
+  tallyLoader.then(() => {
+    if (!frame.isConnected) return;
+    if (globalThis.Tally?.loadEmbeds) globalThis.Tally.loadEmbeds();
+    else fallback();
+  });
+  setTimeout(fallback,4000);
+}
+function openFeedback(source) {
+  if (!feedbackSession) {
+    const resume = game.wall > 0 && !game.paused;
+    feedbackSession = {source,resume};
+    if (resume) {
+      game.paused = true;
+      update();
+      save();
+    }
+    get('feedback-panel').hidden = false;
+    get('feedback-toggle').setAttribute('aria-expanded','true');
+    setText(get('feedback-back'),resume ? 'Resume siege' : 'Back to game');
+    showFeedbackForm();
+  }
+  get('feedback-toggle').focus({preventScroll:true});
+  get('feedback').scrollIntoView({block:'start'});
+}
+function closeFeedback(returnToGame=true) {
+  if (!feedbackSession) return;
+  const {source,resume} = feedbackSession;
+  feedbackSession = null;
+  get('feedback-panel').hidden = true;
+  get('feedback-toggle').setAttribute('aria-expanded','false');
+  get('feedback-host').textContent = '';
+  if (!returnToGame) return;
+  if (resume && game.wall > 0) {
+    game.paused = false;
+    update();
+    save();
+  }
+  const target = source===get('feedback-end') ? source : game.wall>0 ? get('pause') : get('restart');
+  target.focus({preventScroll:true});
+  get('game-root').scrollIntoView({block:'start'});
+}
+get('feedback-toggle').onclick = event => {
+  if (feedbackSession) closeFeedback();
+  else openFeedback(event.currentTarget);
+};
+get('feedback-end').onclick = event => openFeedback(event.currentTarget);
+get('feedback-back').onclick = () => closeFeedback();
 get('pause').onclick = () => {
   if (game.wall <= 0) return;
+  closeFeedback(false);
   game.paused = !game.paused;
   update();
   save();
@@ -1004,6 +1147,7 @@ function siegeClock() {
   return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0');
 }
 get('restart').onclick=()=>{
+  closeFeedback(false);
   game=fresh();
   effects=[];
   simulationDebt=0;
