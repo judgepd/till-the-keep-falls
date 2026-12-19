@@ -57,7 +57,7 @@
     .header-controls button { padding-inline:7px; font-size:12px; }
   }
   .stats { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding:8px 10px; background:#252430; border:1px solid var(--rim); border-bottom:0; border-radius:4px 4px 0 0; font-variant-numeric:tabular-nums; }
-  .stats span:first-child { color:#ffcc8a; }
+  .stats #gold { color:#ffcc8a; }
   .field { position:relative; border:1px solid var(--rim); background:#54534c; }
   #battle { display:block; width:100%; height:auto; image-rendering:pixelated; }
   .order-icon.illustrated-icon {
@@ -65,8 +65,6 @@
     background-image:var(--garrison-portrait-atlas); background-repeat:no-repeat;
     image-rendering:pixelated;
   }
-  .wall-status { position:absolute; top:7px; left:50%; transform:translateX(-50%); padding:4px 8px; border:1px solid #a4a38b; border-radius:5px; background:#262631eb; font-size:12px; width:max-content; max-width:calc(100% - 14px); text-align:center; pointer-events:none; }
-  .wall-status[data-threat=true] { color:#ffbd9e; border-color:#fb8d77; }
   #end { position:absolute; inset:0; background:linear-gradient(#171c20ee 0%,#171c20ee 58%,#171c2088 100%); display:grid; place-content:center; text-align:center; padding:16px; }
   #end[hidden] { display:none; }
   #end h2 { margin:0; font:700 clamp(24px,6vw,32px) Georgia,serif; }
@@ -145,12 +143,8 @@
   #surge { font-size:13px; font-weight:650; color:#bdd7be; }
   #surge[data-level="attack"] { color:#ffaf83; }
   #surge[data-level="rising"] { color:var(--gold); }
-  .rally-box { display:grid; gap:5px; }
-  #rally { padding:8px 10px; display:flex; align-items:center; gap:9px; font-weight:700; font-size:14px; background:linear-gradient(#705439,#503932); color:#ffe0a2; border:1px solid #b88b55; }
-  #rally #rally-cost { margin-left:auto; text-align:right; font-size:12px; font-variant-numeric:tabular-nums; }
-  #rally[data-active=true] { opacity:1; color:#efffd7; background:#36503b; border-color:#b1ce86; }
-  #rally-hint { color:var(--muted); font-size:12px; line-height:1.4; margin:0; }
-  #rally:enabled:hover { filter:brightness(1.18); }
+  #fought-back[data-stage=clear] { color:#c9e696; }
+  #fought-back[data-stage=defend] { color:#ffca86; }
   .play-report { margin:8px auto 0; display:flex; align-items:center; justify-content:center; gap:5px 16px; flex-wrap:wrap; color:var(--muted); font-size:13px; line-height:1.55; }
   .play-report strong { color:var(--ink); font-variant-numeric:tabular-nums; }
   .game-version { color:var(--gold); }
@@ -158,44 +152,106 @@
   #summary { font-size:13px; }
   .order-status { block-size:calc(5 * var(--message-height) + 4 * var(--message-gap) + 9px); }
   @media(max-width:680px){
-    #surge { flex-basis:100%; order:4; text-align:center; }
-    .stats { font-size:13px; gap:4px; }
+    .stats { font-size:12px; flex-wrap:nowrap; gap:4px; padding:6px; white-space:nowrap; }
+    #surge { font-size:11px; text-align:center; }
+    #siege .prefix { display:none; }
     .play-report { font-size:12px; gap:4px 9px; }
     .game-version { display:block; margin:.5em 0 0; }
   }
   #battle { touch-action:manipulation; outline-offset:-3px; cursor:default; }
   #battle[data-blocked="true"] { cursor:not-allowed; }
-  #aim-warning { position:absolute; left:50%; top:62%; transform:translate(-50%,-50%); padding:5px 11px; border:1px solid #d49d60; border-radius:5px; background:#211a18ed; color:#ffdfaa; font-size:13px; font-weight:700; white-space:nowrap; pointer-events:none; }
   #battle:focus-visible { outline:2px solid #ffd695; }
   #battle[data-aim="true"]:not([data-locked="true"]) { cursor:none; }
-  .commands .shot-panel:disabled { opacity:1; }
-  .commands .shot-panel[data-locked="true"] { border-color:#ffca7e; color:#ffda96; background:linear-gradient(#57402d,#322522); }
-  .commands .shot-panel[data-locked="true"]:hover { background:#61432d; }
-  .commands .shot-panel span { min-width:0; }
-  .commands .shot-panel strong { white-space:nowrap; }
-  .commands { display:grid; grid-template-columns:1.17fr 3fr; gap:7px; margin-top:8px; }
-  .shot-panel,.supplies button { display:flex; align-items:center; justify-content:center; gap:9px; padding:7px 8px; text-align:left; border-radius:6px; min-width:0; }
-  .commands svg { flex:none; width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round; }
-  .commands strong,.commands small,#shot-hint { display:block; line-height:1.45; font-variant-numeric:tabular-nums; }
-  .commands strong { font-size:14px; }
-  .commands small,#shot-hint { font-size:12px; color:#ddd0c4; }
-  .shot-panel { position:relative; overflow:hidden; background:linear-gradient(#424637,#272e26); border:1px solid #8d9665; color:#dceeb2; }
-  .shot-panel::after,.supplies button::after { content:""; position:absolute; left:0; bottom:0; height:3px; background:currentColor; width:var(--ready,100%); opacity:.76; }
-  .shot-panel[data-armed="true"] { background:linear-gradient(#693c2c,#432722); color:#ffc186; border-color:#d28158; }
-  .shot-panel[data-loaded="false"] { background:linear-gradient(#363644,#262731); color:#e8c896; border-color:var(--rim); }
-  .supplies { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
-  .supplies button { position:relative; overflow:hidden; border-color:#8f7763; color:#f6e2c5; background:linear-gradient(#473b3c,#322c34); }
-  .supplies button:disabled { opacity:.73; }
-  .supplies button::after { width:var(--rest,0%); opacity:.55; }
-  .supplies button[data-active="true"] { opacity:1; border-color:currentColor; background:linear-gradient(#50523a,#32332f); }
-  .supplies button:enabled:hover { filter:brightness(1.17); border-color:currentColor; }
-  #pitch, #pitch svg { color:#ffb282; }
-  #care,#care svg { color:#ffd0ca; }
-  #repair,#repair svg { color:#eac98e; }
-  .order-note { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:2px 10px; padding:5px 2px 0; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
-  #supply-note { margin-left:auto; color:var(--gold); }
+  /* One row on all screens. Cost and clock stay in the same place while
+     the remaining cooldown and the effect counter change independently. */
+  .commands { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(3px,.54vw,8px); margin-top:7px; }
+  .commands button {
+    --accent:#f7dba6; position:relative; isolation:isolate; min-width:0;
+    display:flex; align-items:center; justify-content:center; gap:clamp(6px,.65vw,12px);
+    padding:6px 3px 8px; min-height:54px; text-align:left; border-radius:6px;
+    color:var(--accent); border-color:#91775e; background:linear-gradient(170deg,#483b3a,#302a30);
+    font-variant-numeric:tabular-nums; line-height:1.15;
+  }
+  .commands button:enabled:hover { border-color:var(--accent); filter:brightness(1.14); }
+  .commands button:enabled:active { filter:brightness(1.3); }
+  .commands button:disabled { opacity:.76; border-color:#665b5c; background:#302d35; }
+  .commands button[data-cooling=true] { opacity:.94; }
+  .commands button::after {
+    content:""; position:absolute; bottom:0; left:2px; height:3px; border-radius:2px;
+    background:var(--accent); width:calc((100% - 4px) * var(--fill,0)); opacity:.85;
+  }
+  .action-art { display:block; position:relative; width:24px; flex:none; }
+  .commands svg { display:block; width:100%; height:auto; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .commands .detail { display:grid; gap:4px; justify-items:start; }
+  .commands strong { display:block; font-size:clamp(13px,.94vw,15px); white-space:nowrap; font-weight:680; }
+  .commands small { color:#eee1cc; display:flex; font-size:12px; line-height:1.1; align-items:center; gap:9px; white-space:nowrap; }
+  .commands .price { color:#ffd596; }
+  .commands .clock { display:inline-flex; align-items:center; gap:3px; }
+  .commands .clock svg { width:13px; height:13px; stroke-width:1.9; }
+  .commands [data-cooling=true] .clock { color:#ffe2a7; font-weight:700; }
+  .commands .short { display:none; }
+  .action-badge { position:absolute; right:-5px; top:-8px; min-width:15px; height:15px; padding:0 3px;
+    border-radius:7px; background:#fcd49a; color:#2d201e; text-align:center;
+    box-shadow:0 0 0 1px #3c2d29; font:700 10px/15px system-ui,sans-serif; }
+  .action-badge:empty { display:none; }
+  #shot-panel { --accent:#ecdebd; }
+  #shot-panel:disabled { opacity:.71; }
+  #shot-panel:enabled { --accent:#ffda9b; border-color:#ebb567; background:linear-gradient(#674632,#412e29); }
+  #pitch { --accent:#ffb27b; }
+  #repair { --accent:#f1d29a; }
+  #care { --accent:#ffcdca; }
+  #rally { --accent:#ffda88; }
+  #rally:enabled { background:linear-gradient(#6b502e,#453122); border-color:#bd904d; }
+  #rally[data-contested=true]:enabled { border-color:#ffcb79; box-shadow:0 0 0 1px #ffc46c70; }
+  .commands button[data-active=true] { opacity:1; border-color:#b1ce86; color:#e6f6bf; background:linear-gradient(#405037,#28362f); }
+  .commands button[data-active=true] .action-badge { background:#c9e99e; }
+  .order-note { display:flex; align-items:center; justify-content:space-between; gap:4px 10px; padding:5px 1px 0; font-size:12px; min-height:20px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  #shot-readout { color:#ebd2ab; }
+  #shot-readout[data-ready=true] { color:#bdddac; }
+  #aim-warning { color:#ffbf88; font-weight:650; }
+  #aim-warning:not([hidden]) ~ #shot-readout { display:none; }
+  #hit-report { text-align:right; margin-left:auto; }
   #hit-report[data-hit="true"] { color:#fbe2a8; }
   .play-report { padding-top:5px; margin-top:5px; border-top:1px solid #524856; }
+  @media (max-width:1190px), (max-height:820px) {
+    .commands button { gap:7px; padding-inline:2px; }
+    .commands strong { font-size:11.5px; }
+    .commands .action-art { width:21px; }
+    .commands small { font-size:11px; gap:6px; }
+  }
+  @media (max-width:739px) {
+    .commands { margin-top:5px; }
+    .commands button { flex-direction:column; text-align:center; gap:3px; padding:6px 1px 7px; min-height:60px; }
+    .commands .detail { justify-items:center; gap:3px; }
+    .commands strong { font-size:clamp(11px,2.6vw,12px); }
+    .commands .action-art { width:19px; }
+    .action-badge { top:-3px; right:-13px; }
+    .commands small { font-size:clamp(10px,2.3vw,11px); gap:5px; }
+    .commands .clock { gap:2px; }
+    .commands .clock svg { width:11px; height:11px; }
+    .order-note { font-size:11px; gap:2px 4px; padding-top:3px; }
+  }
+  @media (max-width:589px) {
+    .commands .long { display:none; }
+    .commands .short { display:inline; }
+    .commands button { min-height:62px; }
+    .order-note { font-size:clamp(10px,2.65vw,11px); }
+    .commands small { gap:4px; letter-spacing:-.12px; }
+  }
+  @media (max-width:375px) {
+    .commands .clock svg { display:none; }
+    .commands .clock::before { content:'·'; margin-right:1px; }
+    .commands small { gap:2px; }
+    .commands .action-art { width:18px; }
+    .commands strong { font-size:10.5px; }
+    .action-badge { right:-12px; font-size:9px; }
+    .order-note { font-size:10px; }
+  }
+  @media (max-width:359px) {
+    .stats { font-size:11px; padding:5px 4px; gap:2px; }
+    #surge { font-size:10px; }
+    .commands small { font-size:9.5px; }
+  }
   #retry { background:#3f513e; border-color:#9caa87; padding-inline:12px; }
   #pause[data-held=true] { background:#87562c; border-color:#e4b578; }
   #end { align-content:safe center; }
@@ -209,22 +265,7 @@
     .order { gap:6px; }
     .order-status { block-size:calc(4 * var(--message-height) + 3 * var(--message-gap) + 9px); }
   }
-  @media (max-width:1120px),(max-height:730px) {
-    .commands { gap:5px; }
-    .commands svg { width:21px; height:21px; }
-    .supplies { gap:5px; }
-    .shot-panel,.supplies button { padding:6px 4px; gap:6px; }
-    .commands strong { font-size:13px; }
-    #shot-hint,.commands small { font-size:11px; }
-  }
   @media (max-width:760px) {
-    .commands { grid-template-columns:1fr; }
-    .shot-panel { min-height:38px; }
-    .shot-panel>span { display:flex; align-items:center; gap:8px; }
-    .supplies button { min-height:48px; text-align:center; }
-    .supplies svg { display:none; }
-    .order-note { font-size:11px; gap:2px 4px; }
-    .commands strong { font-size:12px; }
     .play-report { font-size:11px; line-height:1.2; gap:2px 10px; }
     .siege-layout { gap:9px; }
     main { padding:10px; }
@@ -235,11 +276,6 @@
     .end-actions button { font-size:12px; min-height:40px; padding-inline:5px; }
   }
   @media (max-width:410px) {
-    .commands strong { font-size:11px; }
-    .commands small,#shot-hint { font-size:10.5px; }
-    .shot-panel svg { width:16px; }
-    .shot-panel>span { gap:5px; }
-    .order-note { font-size:10px; }
     .play-report { display:grid; grid-template-columns:1fr 1fr; text-align:center; }
   }
   #rescue { border-color:#a48155; color:#f8cf93; background:linear-gradient(#483937,#332d34); }
@@ -248,7 +284,6 @@
   #drill strong { color:#ffc17b; }
   #drill button { margin-left:auto; min-height:32px; font-size:12px; padding-inline:12px; }
   #drill button:not(:disabled):hover { filter:brightness(1.2); }
-  #shot-hint { white-space:nowrap; }
   @media (max-width:555px) {
     #drill { font-size:12px; }
     #drill button { min-height:37px; }
@@ -270,11 +305,11 @@
 <main id="game-root" inert>
   <header>
     <div class="game-title">
-      <h1>Till the Keep Falls <small class="game-version" id="game-version">v31</small></h1>
+      <h1>Till the Keep Falls <small class="game-version" id="game-version">v33</small></h1>
       <p class="game-subtitle">The Siege of Flintmere</p>
     </div>
     <div class="header-controls">
-      <button id="rescue" type="button" title="Practise saving a full garrison in trouble. Your own siege will wait.">Try 6:40 rescue</button>
+      <button id="rescue" type="button" title="Practise saving a garrison with only four fit fighters. Your own siege will wait.">Try 6:40 rescue</button>
       <button id="sound" type="button" aria-label="Sound effects" aria-pressed="false">Play sound</button>
       <button id="pause" type="button">Pause</button>
       <button id="fullscreen" type="button" aria-pressed="false">Fullscreen</button>
@@ -286,11 +321,9 @@
   </div>
   <div class="siege-layout">
     <div class="game-column">
-      <div class="stats"><span id="gold"></span><span id="siege"></span><span id="surge"></span><span id="wall"></span></div>
+      <div class="stats"><span id="gold"></span><span id="siege"><span class="prefix">Siege </span><span id="elapsed"></span></span><span id="surge"></span><span id="wall"></span></div>
       <div class="field">
-        <canvas id="battle" width="2200" height="1240" tabindex="0" aria-label="Aim beyond the outer wall. Stone loaded. Left-click or tap to lock a shot. Right-click to load a fire pot. Use the arrow keys to aim and Space to lock. Escape cancels." aria-describedby="shot-hint"></canvas>
-        <div id="wall-status" class="wall-status"></div>
-        <div id="aim-warning" role="status" hidden>Aim beyond the wall</div>
+        <canvas id="battle" width="2200" height="1240" tabindex="0" aria-label="Aim beyond the outer wall. Stone loaded. Click or tap to lock a shot and tap the same cross to cancel. Right-click to load a fire pot. Use the arrow keys to aim and Space to lock. Escape cancels." aria-describedby="shot-readout"></canvas>
         <div id="end" hidden>
           <h2>The keep has fallen</h2>
           <p id="result"></p><p id="summary"></p>
@@ -302,26 +335,42 @@
         </div>
       </div>
       <div class="commands" role="group" aria-label="Keep defences">
-        <button class="shot-panel" id="shot-panel" type="button" disabled>
-          <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="12"/><path d="M18 1v10m0 14v10M1 18h10m14 0h10"/><circle cx="18" cy="18" r="2" fill="currentColor"/></svg>
-          <span><strong id="shot-title">Catapult ready</strong><span id="shot-hint">Aim beyond the wall</span></span>
+        <button type="button" id="shot-panel" title="Cancel a locked shot. You keep the ammunition. You can also tap the target again or press Escape." aria-label="Cancel shot" disabled>
+          <span class="action-art" aria-hidden="true"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="10"/><path d="M14 1v5m0 16v5M1 14h5m16 0h5M10 10l8 8m0-8-8 8"/></svg></span>
+          <span class="detail"><strong><span class="long">Cancel shot</span><span class="short">Cancel</span></strong>
+            <small id="shot-hint">No lock</small>
+          </span>
         </button>
-        <div class="supplies">
-          <button type="button" id="pitch" title="Load a fire pot for 60 gold, or right-click on the battlefield. Flames linger for 5 seconds and set siege towers alight.">
-            <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 12h14l-2 3c8 6 1 11-5 11S1 21 9 15zM13 10c-4-3 3-6 2-9 4 3 6 7 2 9M8 18l12 3m-12 0 12-3"/></svg>
-            <span><strong>Load fire pot</strong><small id="pitch-info">Burns for 5s</small></span>
-          </button>
-          <button type="button" id="repair" title="Builders and carriers move and work 85% faster for 14 seconds. Requires a damaged tunnel or staircase.">
-            <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 18h20v8H4zM14 18v8M3 18v-5h8v5M10 3l6-2 10 9-4 4L12 6 8 8zM17 10l-6 7m10-5-5 6"/></svg>
-            <span><strong>Rush repairs</strong><small id="repair-info">No damage</small></span>
-          </button>
-          <button type="button" id="care" title="Stretchers move 65% faster and medics treat twice as fast for 14 seconds. Requires a casualty.">
-            <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M11 2h6v8h8v7h-8v8h-6v-8H3v-7h8z"/></svg>
-            <span><strong>Rush care</strong><small id="care-info">No wounded</small></span>
-          </button>
-        </div>
+        <button type="button" id="pitch" title="Load a fire pot. Flames last 5 seconds and ignite siege towers. Right-click also orders a pot. 60 gold. Shares an 18 second cooldown with the other two supply orders." aria-label="Load fire pot" disabled>
+          <span class="action-art" aria-hidden="true"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 12h14l-2 3c8 6 1 11-5 11S1 21 9 15zM13 10c-4-3 3-6 2-9 4 3 6 7 2 9M8 18l12 3m-12 0 12-3"/></svg><span class="action-badge" id="pitch-badge"></span></span>
+          <span class="detail"><strong><span class="long">Load fire pot</span><span class="short">Fire pot</span></strong>
+            <small><span class="price" id="pitch-cost">60<span class="long"> gold</span><span class="short">g</span></span><span class="clock"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4v5h5M3.1 8.5a7.2 7.2 0 1 1 .8 5M10 6v4l3 2"/></svg><span id="pitch-clock">18s</span></span></small>
+          </span>
+        </button>
+        <button type="button" id="repair" title="Builders and carriers move and work 85% faster for 14 seconds. The badge counts repair sites. 60 gold. Shares an 18 second cooldown with the other two supply orders." aria-label="Rush repairs" disabled>
+          <span class="action-art" aria-hidden="true"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 18h20v8H4zM14 18v8M3 18v-5h8v5M10 3l6-2 10 9-4 4L12 6 8 8zM17 10l-6 7m10-5-5 6"/></svg><span class="action-badge" id="repair-badge"></span></span>
+          <span class="detail"><strong><span class="long">Rush repairs</span><span class="short">Repairs</span></strong>
+            <small><span class="price" id="repair-cost">60<span class="long"> gold</span><span class="short">g</span></span><span class="clock"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4v5h5M3.1 8.5a7.2 7.2 0 1 1 .8 5M10 6v4l3 2"/></svg><span id="repair-clock">18s</span></span></small>
+          </span>
+        </button>
+        <button type="button" id="care" title="Stretchers move 65% faster and medics treat twice as fast for 14 seconds. The badge counts wounded defenders. 60 gold. Shares an 18 second cooldown with the other two supply orders." aria-label="Rush care" disabled>
+          <span class="action-art" aria-hidden="true"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M11 2h6v8h8v7h-8v8h-6v-8H3v-7h8z"/></svg><span class="action-badge" id="care-badge"></span></span>
+          <span class="detail"><strong><span class="long">Rush care</span><span class="short">Care</span></strong>
+            <small><span class="price" id="care-cost">60<span class="long"> gold</span><span class="short">g</span></span><span class="clock"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4v5h5M3.1 8.5a7.2 7.2 0 1 1 .8 5M10 6v4l3 2"/></svg><span id="care-clock">18s</span></span></small>
+          </span>
+        </button>
+        <button type="button" id="rally" title="For 18 seconds defenders attack more often and take 35% less damage. Rally has its own cooldown. 100 gold. 90 second cooldown." aria-label="Rally the guard" disabled>
+          <span class="action-art" aria-hidden="true"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 26V3M5 5c7-6 11 5 19 0l-4 6 4 6c-8 5-12-6-19 0M2 26h6"/><path d="M11 8v5m-2.5-2.5h5"/></svg><span class="action-badge" id="rally-badge"></span></span>
+          <span class="detail"><strong><span class="long">Rally the guard</span><span class="short">Rally</span></strong>
+            <small><span class="price" id="rally-cost">100<span class="long"> gold</span><span class="short">g</span></span><span class="clock"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4v5h5M3.1 8.5a7.2 7.2 0 1 1 .8 5M10 6v4l3 2"/></svg><span id="rally-clock">90s</span></span></small>
+          </span>
+        </button>
       </div>
-      <div class="order-note"><span id="hit-report">Stones are free · 10s reload</span><span id="supply-note">60 gold per order · One every 18s</span></div>
+      <div class="order-note">
+        <span id="aim-warning" role="status" hidden></span>
+        <span id="shot-readout">Stone ready</span>
+        <span id="hit-report">Free stones · 10s reload</span>
+      </div>
       <div class="play-report" aria-label="Battle record">
         <span>Climbers over <strong id="climbed">0</strong></span>
         <span>Ladders pushed <strong id="toppled">0</strong></span>
@@ -333,13 +382,6 @@
       <section class="panel" aria-label="Garrison orders">
         <div class="order">
           <div class="order-grid" id="hire-orders"></div>
-          <div class="rally-box">
-            <button type="button" id="rally" aria-describedby="rally-hint">
-              <svg width="22" height="19" viewBox="0 0 22 19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m2 16 4-7 1-4 2-2 1 5 6 3 4 1-3 2-6 1-5-1z"/><path d="m14 7 1-4m2 5 4-2"/></svg>
-              <span id="rally-label">Rally the guard</span><span id="rally-cost">100 gold</span>
-            </button>
-            <p id="rally-hint">For 18 seconds, defenders attack more often and take 35% less damage. Ready again after 90 seconds.</p>
-          </div>
           <div class="tower-order" aria-label="Siege tower defence">
             <p id="fire-status"></p>
           </div>
@@ -359,7 +401,7 @@
           <h3>Aim the keep catapult</h3>
           <p>The white cross marks your target. The icon beside it shows the stone or fire pot for that shot. During loading, the number counts down in seconds and the gold ring fills clockwise.</p>
           <p>The ring shows where the catapult points and how far the blast reaches. A dashed gold ring means the crew is still aiming. A solid green ring means the shot is ready and lined up.</p>
-          <p>Left-click or tap once on the field beyond the outer wall to lock a spot. A tap inside the defences leaves an existing target locked. The crew fires automatically when aligned and loaded. You can choose your next target during the 10-second reload. Left-click or tap again to move a lock. Press Escape or tap the catapult panel to cancel. A cancelled shot keeps its ammunition.</p>
+          <p>Left-click or tap once on the field beyond the outer wall to lock a spot. A tap inside the defences leaves an existing target locked. The crew fires automatically when aligned and loaded. You can choose your next target during the 10-second reload. Tap the locked cross or its padlock again to cancel. You can also use <strong>Cancel shot</strong> or press Escape. You keep the ammunition and reload progress. Tap a different spot to move the lock. Once the arm starts to swing, the shot cannot be recalled.</p>
           <p>The small pot beside the crosshair stays grey while you can’t order another. Its green ring fills clockwise over the 18-second supply cooldown. A full ring means the cooldown has ended. The pot turns orange and shows a <strong>green plus</strong> when you have 60 gold and no pot already ordered.</p>
           <p><strong>Right-click on the battlefield</strong> to load a fire pot without moving your crosshair. The ammunition icon changes to show your choice. Any existing target stays locked. If you have no target locked, left-click to fire.</p>
           <p>Allow two seconds to turn from the centre to either edge, or four seconds to sweep the whole field. The crew returns the turntable to the centre to load from behind. Choose a target early so the crew can turn back to it before the reload finishes. Aim ahead of moving raiders. Once the arm starts to lift, impact takes another 0.75 seconds.</p>
@@ -368,8 +410,9 @@
         </section>
         <section>
           <h3>Supply orders</h3>
-          <p>Spend 60 gold on one order every 18 seconds. Save enough to replace losses or rally the guard.</p>
+          <p>A fire pot, rush repairs and rush care each cost 60 gold and share one 18-second cooldown. Rally the guard has a separate 90-second cooldown. Each button shows the cost and cooldown. After you place an order, the clock counts down until you can use it again.</p>
           <p><strong>Load fire pot</strong> can be ordered during the reload or when a stone is ready. Order early to have it ready on time. If a stone is already seated, the crew returns to the centre for a quick swap. This does not restart the reload timer. A fire pot has a wider impact. Flames linger for 5 seconds and a direct strike sets a siege tower alight.</p>
+          <p>The badges count repair sites and wounded defenders. A badge in seconds shows how long a boost has left.</p>
           <p><strong>Rush repairs</strong> speeds up builders and stone carriers by 85% for 14 seconds. They still have to seal tunnels and rebuild stairs. Keep damage is permanent.</p>
           <p><strong>Rush care</strong> speeds up stretcher teams by 65% and doubles treatment speed for 14 seconds. Both crews keep working under attack, even without this order.</p>
         </section>
@@ -380,12 +423,12 @@
         </section>
         <section>
           <h3>Garrison limits</h3>
-          <p>Recruit up to 14 archers, 8 swordsmen, 3 medics, 4 stretcher teams, 2 builders and 2 stone carriers. You earn gold during play, including 1 gold per kill. Every hire and order uses the same gold.</p>
+          <p>Recruit up to 15 archers, 9 swordsmen, 4 medics, 5 stretcher teams, 3 builders and 3 stone carriers. You earn gold during play, including 1 gold per kill. Every hire and order uses the same gold.</p>
           <p>Combat counts show fit troops out of all surviving troops. The bar on each button shows how close you are to the limit. Wounded troops keep their places. Deaths free places for new recruits.</p>
         </section>
         <section>
           <h3>Rally the guard</h3>
-          <p>Spend 100 gold to cut regular attack intervals by 30% and incoming damage by 35% for 18 seconds. Fire arrows keep their usual timing. Wait 90 seconds between calls. A fightback counts when at least four raiders hold the wall, stairs or courtyard and you then keep all three clear for five seconds.</p>
+          <p>Spend 100 gold to cut regular attack intervals by 30% and incoming damage by 35% for 18 seconds. Fire arrows keep their usual timing. Wait 90 seconds between calls. A fightback counts when at least four raiders hold the wall, stairs or courtyard and you then keep all three clear for five seconds. The fightback counter turns amber when the position is contested and green during the five-second countdown. You can earn a fightback without calling a rally.</p>
         </section>
         <section>
           <h3>Archers</h3>
@@ -420,7 +463,7 @@
         </section>
         <section>
           <h3>The field hospital</h3>
-          <p>Stretcher teams carry wounded defenders to the hospital. Each medic treats one patient at a time, starting with whoever has been in a bed longest. Patients can wait safely in beds. Hiring a medic also adds a bed. Wounded troops have 26 seconds to be picked up. A casualty delivered to a full hospital can wait 24 seconds for a bed. Recovered archers and swordsmen help clear the courtyard before returning to their posts.</p>
+          <p>You start with one medic and one bed. Each 55-gold hire adds one medic and one bed, up to four of each. Stretcher teams bring in the wounded. Each occupied bed has a medic, and the longest-waiting casualty gets the next bed. Wounded troops have 26 seconds to be picked up. A casualty delivered to a full hospital can wait 24 seconds for a bed. Recovered archers and swordsmen help clear the courtyard before returning to their posts.</p>
         </section>
         <section>
           <h3>Courtyard defence</h3>
@@ -457,6 +500,7 @@ fullScreen.onclick = async () => {
 document.addEventListener('fullscreenchange',() => {
   const active = Boolean(document.fullscreenElement);
   fullScreen.setAttribute('aria-pressed',String(active));
+  playCommand(active?'expand':'shrink');
   fullScreen.textContent = active ? 'Exit fullscreen' : 'Fullscreen';
 });
 const wallFoot = 272;
@@ -556,7 +600,7 @@ const loadsToRebuildStair = 3;
 const hospitalIntake = {x:821,y:611};
 const stretcherStaging = {x:808,y:567};
 const visibleHospitalBeds = 10;
-const startingHospitalBeds = 3;
+const startingMedics = 1;
 const pickupLimit = 26;
 const blockedCarryGrace = 4;
 const bedWaitLimit = 24;
@@ -590,10 +634,10 @@ const troops = {
   archer: {name:'Archers', singular:'archer', plural:'archers', cost:45, health:76, melee:4, delay:1.1, colour:'#b4e294'},
   sword: {name:'Swordsmen', singular:'swordsman', plural:'swordsmen', cost:35, health:156, melee:26, delay:.87, colour:'#a9cce9'}
 };
-// V31 uses new troop limits and siege rules. Leave earlier saves intact.
-const saveKey = 'flintmere-keep-v31';
-const limits = Object.freeze({archer:14,sword:8,medic:3,bearer:4,builder:2,carrier:2});
-const saveVersion = 31;
+// V33 uses new troop limits and siege rules. Leave earlier saves intact.
+const saveKey = 'flintmere-keep-v33';
+const limits = Object.freeze({archer:15,sword:9,medic:4,bearer:5,builder:3,carrier:3});
+const saveVersion = 33;
 function siegePressure() { return Math.min(22,1 + game.siegeTime / 52); }
 function ladderSupply() { return Math.min(ladderLanes.length,3 + Math.floor(game.siegeTime / ladderSupplyStep)); }
 function passiveGoldRate(siegeTime) {
@@ -716,9 +760,9 @@ function fresh() {
     version:saveVersion, rollState:Math.floor(Math.random()*4294967296), gold:65, wall:keepMaxHealth, lastKeepHitAt:null, siegeTime:0, spawned:0, units,
     enemies:[], arrows:[], nextEnemyId:1, nextUnitId:units.length+1,
     ladders:[], breaches:[], stairRepairs:[], masons:[dwarfMason('builder',builderStaging),dwarfMason('carrier',stoneStockpile)],
-    medics:1, bearers:[stretcherTeam(stretcherStaging)], patches:[], nextLadderId:1,
+    medics:startingMedics, bearers:[stretcherTeam(stretcherStaging)], patches:[], nextLadderId:1,
     spawn:4, nextBreacherAt:40, siegeTower:null, paused:false, wallFront:null,
-    hospitalBeds:startingHospitalBeds, losses:{field:0,hospital:0}, savedAt:Date.now()
+    hospitalBeds:startingMedics, losses:{field:0,hospital:0}, savedAt:Date.now()
   };
 }
 function migrateDefenderReferences(state) {
@@ -770,11 +814,12 @@ function load() {
       if (!saved.masons.length) saved.masons.push(dwarfMason('carrier',stoneStockpile));
       saved.masons.push(dwarfMason('builder',builderStaging));
     }
-    saved.medics ??= 0;
+    saved.medics = Number.isSafeInteger(saved.medics)
+      ? Math.max(startingMedics,Math.min(limits.medic,saved.medics)) : startingMedics;
+    saved.hospitalBeds = saved.medics;
+    if (saved.wardTeam?.length > saved.medics) delete saved.wardTeam;
     saved.bearers ??= [stretcherTeam(stretcherStaging)];
     saved.losses ??= {field:0,hospital:0};
-    saved.hospitalBeds = Number.isSafeInteger(saved.hospitalBeds) && saved.hospitalBeds >= startingHospitalBeds
-      ? saved.hospitalBeds : startingHospitalBeds;
     saved.patches ??= [];
     saved.breaches ??= [];
     saved.stairRepairs ??= [];
@@ -1000,13 +1045,60 @@ const soundEffects = {
   repair: {gap:.22, cue:true, layers:[
     soundLayer(.24,.38,300,165,{noise:.42,cutoff:1100})
   ]},
-  recruit: {gap:.12, cue:true, layers:[
-    soundLayer(.19,.31,330,510,{noise:.04,cutoff:1200})
-  ]},
   defeat: {gap:1, cue:true, duck:.8, layers:[
     soundLayer(.85,.56,190,69,{noise:.10,cutoff:440})
   ]}
 };
+// Short tactile cues for orders. The grainy transients, body tones and
+// ringing decays share the battle mixer but each action has its own voice.
+const commandCue=(...layers)=>({gap:.048,cue:true,layers});
+const knock=(delay,f=228,v=.35)=>soundLayer(.092,v,f,f*.54,{delay,noise:.43,cutoff:1920,ring:2.3,decay:3.9,attack:.0013});
+const chink=(delay,f=1120,v=.18,d=.24)=>soundLayer(d,v,f,f*.992,{delay,noise:.065,cutoff:3750,ring:2.57,decay:3.5,attack:.001});
+const rustle=(delay,d,v,lowCut=215,cutoff=2850)=>soundLayer(d,v,195,112,{delay,noise:.986,cutoff,lowCut,attack:Math.min(.035,d*.22),decay:2.2});
+const note=(delay,f,v=.19,d=.23)=>soundLayer(d,v,f,f*.999,{delay,noise:.022,ring:2.006,attack:.008,decay:2.2});
+const horn=(delay,f,d,v)=>soundLayer(d,v,f*.98,f,{delay,noise:.025,cutoff:1120,attack:.045,decay:1.1,brass:true});
+Object.assign(soundEffects,{
+  lock:commandCue(knock(0,485,.33),knock(.052,300,.4),chink(.055,1396,.09,.088)),
+  unlock:commandCue(knock(0,375,.36),rustle(.012,.11,.36,540,4900),knock(.084,172,.39)),
+  // The vessel settles into the sling, followed by the flare of the wick.
+  pitch:commandCue(knock(0,330),chink(.018,743,.18),chink(.038,1160,.09,.15),
+    rustle(.077,.54,.52,270,4400),rustle(.115,.31,.28,1100,7200),
+    soundLayer(.34,.25,212,84,{delay:.11,attack:.035,noise:.83,cutoff:830})),
+  rushRepair:commandCue(knock(0,212,.5),chink(.003,1046,.15),rustle(0,.068,.55,680,5490),
+    knock(.16,164,.54),chink(.162,921,.18,.35),chink(.163,2264,.065,.19),rustle(.16,.071,.51,490,6050)),
+  rushCare:commandCue(rustle(0,.28,.32),chink(.018,880,.135,.32),
+    note(.08,659.25,.16,.32),note(.178,987.77,.14,.48),chink(.185,1975,.05,.36)),
+  // A two-note signal with a quiet, late reflection from the curtain wall.
+  rally:{...commandCue(rustle(0,.24,.17,90,1450),horn(.012,196,.34,.38),
+    horn(.246,293.66,.71,.43),horn(.44,293.32,.78,.081)),duck:.43},
+  archer:commandCue(rustle(0,.13,.28,400,3800),soundLayer(.22,.24,462,391,{delay:.045,noise:.13,ring:2.01,attack:.0015,decay:3.2}),chink(.045,784,.09)),
+  sword:commandCue(rustle(0,.27,.49,1170,7100),knock(.086,296,.25),chink(.091,1245,.18,.36),chink(.10,1790,.09,.22)),
+  builder:commandCue(knock(0,242,.49),knock(.106,184,.4),rustle(.106,.12,.29)),
+  carrier:commandCue(knock(0,128,.36),rustle(.016,.32,.38,160,1790),knock(.067,347,.27),knock(.122,282,.35),knock(.154,199,.26)),
+  medic:commandCue(chink(0,1320,.14,.38),chink(.09,1760,.12,.29),note(.074,660,.105,.32)),
+  bearer:commandCue(knock(0,154,.38),rustle(.01,.22,.32),knock(.146,185,.38),rustle(.155,.23,.3)),
+  pause:commandCue(knock(0,300,.26),note(.01,392,.13,.12),note(.08,294,.135,.16)),
+  resume:commandCue(knock(0,268,.26),note(.01,294,.13,.12),note(.08,392,.135,.16)),
+  rescue:commandCue(knock(0,161,.4),note(.04,293.66,.18,.23),note(.17,440,.19,.38)),
+  retreatView:commandCue(note(0,440,.13,.2),note(.092,293.66,.16,.3),knock(.139,240,.25)),
+  retry:commandCue(rustle(0,.34,.32),note(.013,493.88,.135,.22),note(.101,392,.13,.2),note(.18,293.66,.13,.21)),
+  start:commandCue(knock(0,140,.4),horn(.035,196,.27,.23),horn(.194,246.94,.26,.22),horn(.375,293.66,.46,.28)),
+  expand:commandCue(knock(0,264,.24),rustle(0,.17,.24),chink(.06,985,.105,.18)),
+  shrink:commandCue(chink(0,985,.10,.13),rustle(0,.15,.21),knock(.065,215,.24)),
+  enable:commandCue(note(0,493.88,.16),note(.095,739.99,.145,.3))
+});
+// Browsers sometimes finish resuming the context just after the first tap.
+// Keep only the most recent user action, never a backlog of battlefield hits.
+function playCommand(name){
+  if(!soundEnabled||!battleAudio||document.hidden)return;
+  if(battleAudio.context.state!=='running'){
+    battleAudio.pendingCue={name,at:performance.now()};
+    return;
+  }
+  battleAudio.pendingCue=null;
+  playBattleSound(name);
+}
+
 const battleMasterVolume = .58;
 const maxCombatVoices = 6;
 const soundControl = get('sound');
@@ -1014,25 +1106,208 @@ const AudioEngine = globalThis.AudioContext ?? globalThis.webkitAudioContext;
 let soundEnabled = true;
 try { soundEnabled = localStorage.getItem(battleSoundKey) !== 'off'; } catch {}
 let battleAudio;
+// Three independent, seamless loops. Synthesis happens once per audio context,
+// at a low sample rate for distant sounds. No timers or gameplay random draws.
+function* makeBattleAmbience(context){
+  const hz=12000, tau=2*Math.PI;
+  let seed=0x127aca11;
+  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const noise=()=>random()*2-1;
+  function* loop(seconds,write){
+    const length=Math.round(hz*seconds),buffer=context.createBuffer(1,length,hz);
+    const samples=buffer.getChannelData(0);
+    // Wrap every decay past the end into the start of the loop.
+    function burst(at,duration,voice){
+      let index=Math.floor(at*hz)%length;
+      const count=Math.ceil(hz*duration);
+      for(let i=0;i<count;i++){
+        samples[index]+=voice(i/hz,i/count);
+        if(++index===length)index=0;
+      }
+    }
+    yield* write(burst,seconds);
+    let power=0,peak=0;
+    for(const v of samples){power+=v*v;peak=Math.max(peak,Math.abs(v))}
+    const scale=Math.min(.06/Math.sqrt(power/length),.46/peak);
+    for(let i=0;i<length;i++)samples[i]*=scale;
+    return buffer;
+  }
+  // Broad, shifting vocal resonances behind individual, breathy shouts.
+  const crowd=yield* loop(9.71,function*(burst,duration){
+    for(let n=0;n<40;n++){
+      const center=115+random()*165+(n%3===0?310:0);
+      const r=.938+.04*random(),a=2*r*Math.cos(tau*center/hz);
+      let prev=0,older=0;
+      burst(n*duration/40,1+1.65*random(),(t,u)=>{
+        const next=a*prev-r*r*older+noise()*(1-r);
+        older=prev;prev=next;
+        return next*4*u*(1-u);
+      });
+      yield;
+    }
+    for(let n=0;n<54;n++){
+      const pitch=128+random()*145,drift=noise()*.35;
+      let phase=random()*tau,rough=0;
+      burst(random()*duration,.23+random()*.79,(t,u)=>{
+        rough+=.21*(noise()-rough);
+        phase+=tau*pitch*(1+drift*u+.15*4*u*(1-u)+rough*.13)/hz;
+        return (.21+rough*.12)*Math.min(1,u*8)*(1-u)*
+          (Math.sin(phase)+.68*Math.sin(phase*2)+.46*Math.sin(phase*3)+.32*Math.sin(phase*4));
+      });
+      yield;
+    }
+  });
+  // Boots on packed earth, slightly out of step across the ranks.
+  const march=yield* loop(6.47,function*(burst,duration){
+    for(let rank=0;rank<5;rank++){
+      const beats=11+rank%3;
+      for(let j=0;j<beats;j++){
+        const at=(j+rank*.17+random()*.18)*duration/beats;
+        const pitch=74+random()*65,level=.45+random()*.55;
+        let rumble=0,grit=0;
+        burst(at,.15+random()*.14,(t,u)=>{
+          const src=noise();
+          rumble+=.115*(src-rumble);grit+=.49*(src-grit);
+          return level*Math.min(t*120,1)*(1-u)**3*
+            (rumble+.32*grit+.24*Math.sin(tau*pitch*t*(1-.24*u)));
+        });
+        yield;
+      }
+    }
+  });
+  // Scattered pairs of dull hits and short inharmonic metal reflections.
+  const steel=yield* loop(7.83,function*(burst,duration){
+    for(let n=0;n<23;n++){
+      const at=random()*duration;
+      for(let j=0;j<2;j++){
+        const freq=495+random()*630,level=.36+.64*random();
+        let scrape=0;
+        burst(at+j*(.06+.23*random()),.16+random()*.28,(t,u)=>{
+          scrape+=.42*(noise()-scrape);
+          const p=tau*freq*t;
+          return level*Math.min(1,t*240)*(1-u)**3*
+            ((1-u)*scrape+.26*Math.sin(p)+.18*Math.sin(1.462*p)+.1*Math.sin(2.37*p));
+        });
+        yield;
+      }
+    }
+  });
+  return [crowd,march,steel];
+}
+function updateAmbience(){
+  const audio=battleAudio;
+  if(!audio||audio.ambienceUnavailable)return;
+  const {context,combat}=audio;
+  const now=context.currentTime;
+  if(!soundEnabled||document.hidden||context.state!=='running'||game.paused||game.wall<=0){
+    for(const {source,gain} of audio.ambience??[]){
+      if(context.state==='running'){
+        gain.gain.setTargetAtTime(0,now,.014);
+        source.stop(now+.09);
+      }else{
+        gain.disconnect();
+        source.stop();
+      }
+    }
+    audio.ambience=null;
+    return;
+  }
+  // Share first-use synthesis over short frame slices. Never hold up an
+  // order or create a new bank on a tab switch, pause or restart.
+  if(!audio.ambientBuffers){
+    if(audio.ambiencePending)return;
+    try{
+      const builder=audio.ambienceBuilder??=makeBattleAmbience(context);
+      const start=performance.now();
+      do{
+        const step=builder.next();
+        if(step.done){
+          audio.ambientBuffers=step.value;
+          audio.ambienceBuilder=null;
+          break;
+        }
+      }while(performance.now()-start<4);
+      if(!audio.ambientBuffers){
+        audio.ambiencePending=true;
+        requestAnimationFrame(()=>{
+          audio.ambiencePending=false;
+          if(audio===battleAudio)updateAmbience();
+        });
+        return;
+      }
+    }catch{
+      audio.ambienceBuilder=null;
+      audio.ambienceUnavailable=true;
+      return;
+    }
+  }
+  if(!audio.ambience){
+    audio.ambience=[];
+    try{
+      for(const buffer of audio.ambientBuffers){
+        const source=context.createBufferSource(),gain=context.createGain();
+        source.buffer=buffer;source.loop=true;gain.gain.value=0;
+        source.connect(gain);
+        gain.connect(combat); // inherit the alarm ducking, limiter and master mute
+        source.onended=()=>{source.disconnect();gain.disconnect()};
+        source.start(now,(game.siegeTime+now)%buffer.duration);
+        audio.ambience.push({source,gain,level:0});
+      }
+    }catch{
+      // Leave individual effects playable if this device cannot create loops.
+      for(const {source,gain} of audio.ambience){gain.disconnect();source.stop()}
+      audio.ambience=null;
+      audio.ambienceUnavailable=true;
+      return;
+    }
+  }
+  let approaching=0,climbing=0,inside=0,atKeep=0;
+  for(const enemy of game.enemies){
+    if(enemy.hp<=0||enemy.stage==='retreat')continue;
+    switch(enemy.stage){
+      case 'keep':atKeep++;break;
+      case 'stair':case 'wall':case 'courtyard':inside++;break;
+      case 'breach':case 'climb':case 'towerBridge':climbing++;break;
+      default:approaching++;
+    }
+  }
+  const troops=Math.min(1,approaching/26);
+  const arrows=Math.min(1,game.arrows.length/7);
+  const danger=Math.min(1,(inside+atKeep*2+climbing*.45)/11);
+  const struck=game.lastKeepHitAt!=null&&game.siegeTime-game.lastKeepHitAt<2;
+  const clash=now-(audio.lastPlayed?.get('clash')??-Infinity)<.65;
+  const fight=Math.min(1,.7*danger+.16*arrows+(clash ? .23 : 0)+(struck ? .2 : 0));
+  const targets=[
+    .055+.19*troops+.09*arrows+.21*danger,
+    .31*troops+.07*Math.min(1,climbing/4),
+    .39*fight
+  ];
+  for(const [i,track] of audio.ambience.entries()){
+    const target=targets[i];
+    if(Math.abs(target-track.level)<.006&&!(target===0&&track.level))continue;
+    track.gain.gain.setTargetAtTime(target,now,target>track.level ? .39 : 1.07);
+    if(i===1)track.source.playbackRate.setTargetAtTime(.86+.25*troops,now,1);
+    track.level=target;
+  }
+}
+
 function updateSoundControl() {
   soundControl.hidden = !AudioEngine;
   const audible = soundEnabled && battleAudio?.context.state === 'running';
   const waiting = soundEnabled && !audible;
   soundControl.setAttribute('aria-pressed',String(Boolean(audible)));
-  soundControl.setAttribute('aria-label',waiting ? 'Play sound' : 'Sound effects');
-  soundControl.title = waiting ? 'Click, tap or press a key to start sound' : audible ? 'Mute sound effects' : 'Enable sound effects';
+  soundControl.setAttribute('aria-label',waiting ? 'Play sound' : 'Battle ambience and sound effects');
+  soundControl.title = waiting ? 'Click, tap or press a key to start sound' : audible ? 'Mute battle ambience and sound effects' : 'Enable battle ambience and sound effects';
   setText(soundControl,waiting ? 'Play sound' : audible ? 'Sound on' : 'Sound off');
 }
 function audioStateChanged(audio) {
   if (audio !== battleAudio) return;
   updateSoundControl();
-  if (!soundEnabled || audio.context.state !== 'running') return;
-  // Give immediate confirmation, even if the first shot is still seconds away.
-  // Don't replay old combat on a tab switch or sound the cue twice on a hire.
-  if (audio.confirmStart && started && !document.hidden) {
-    audio.confirmStart=false;
-    playBattleSound('recruit');
-  }
+  updateAmbience();
+  if (!soundEnabled || audio.context.state !== 'running' || document.hidden) return;
+  const pending=audio.pendingCue;
+  audio.pendingCue=null;
+  if(pending&&performance.now()-pending.at<350)playBattleSound(pending.name);
 }
 function unlockBattleAudio(resume = true) {
   if (!AudioEngine || !soundEnabled) return;
@@ -1051,7 +1326,7 @@ function unlockBattleAudio(resume = true) {
       limiter.connect(master);
       master.connect(context.destination);
       const audio = battleAudio = {context,master,combat,limiter,buffers:new Map(),lastPlayed:new Map(),
-        activeCombat:0,played:0,duckUntil:0,confirmStart:true};
+        activeCombat:0,played:0,duckUntil:0,pendingCue:null};
       context.onstatechange = () => audioStateChanged(audio);
     }
     const audio = battleAudio;
@@ -1070,7 +1345,7 @@ function soundBuffer(context,layers) {
   const length = Math.ceil(Math.max(...layers.map(layer => layer.delay + layer.duration)) * rate);
   const buffer = context.createBuffer(1,length,rate);
   const samples = buffer.getChannelData(0);
-  layers.forEach(({delay,duration,volume,from,to,noise,cutoff,lowCut,ring,decay,attack},index) => {
+  layers.forEach(({delay,duration,volume,from,to,noise,cutoff,lowCut,ring,decay,attack,brass},index) => {
     const start = Math.round(rate*delay);
     const count = Math.min(length-start,Math.ceil(rate*duration));
     const highFilter = 1 - Math.exp(-2*Math.PI*cutoff/rate);
@@ -1081,13 +1356,16 @@ function soundBuffer(context,layers) {
     let seed = 731 + index*839;
     for (let i=0;i<count;i++) {
       const progress = i/count;
-      phase += 2*Math.PI*(from+(to-from)*progress)/rate;
+      const pitch=brass?to*(1-.057*Math.exp(-i/(rate*.027))+.004*Math.sin(i/rate*31)):from+(to-from)*progress;
+      phase += 2*Math.PI*pitch/rate;
       seed = (Math.imul(seed,1664525)+1013904223) >>> 0;
       const random = seed/2147483648-1;
       smoothNoise += (random-smoothNoise)*highFilter;
       lowNoise += (random-lowNoise)*lowFilter;
-      const tone = .74*Math.sin(phase)+.26*Math.sin(ring*phase);
-      const envelope = Math.min(1,i/(rate*attack))*(1-progress)**decay;
+      const tone = brass
+        ? .51*Math.sin(phase)+.30*Math.sin(phase*2)+.145*Math.sin(3*phase+.2)+.063*Math.sin(4*phase)+.042*Math.sin(5*phase)
+        : .74*Math.sin(phase)+.26*Math.sin(ring*phase);
+      const envelope = Math.min(1,i/(rate*attack))*(brass?Math.min(1,(1-progress)*2.05)*(1-.24*progress):(1-progress)**decay);
       samples[start+i] += volume*envelope*((1-noise)*tone+noise*(smoothNoise-lowNoise));
     }
   });
@@ -1136,10 +1414,14 @@ soundControl.onclick = () => {
   try { localStorage.setItem(battleSoundKey,soundEnabled ? 'on' : 'off'); } catch {}
   if (battleAudio) {
     battleAudio.master.gain.value = soundEnabled ? battleMasterVolume : 0;
-    battleAudio.confirmStart = soundEnabled;
+    battleAudio.pendingCue=null;
   }
-  if (soundEnabled) unlockBattleAudio();
+  if (soundEnabled) {
+    unlockBattleAudio();
+    playCommand('enable');
+  }
   updateSoundControl();
+  updateAmbience();
 };
 function activateBattleAudio(event) {
   if (event.target === soundControl || !soundEnabled || battleAudio?.context.state === 'running') return;
@@ -1151,6 +1433,8 @@ for (const type of ['pointerdown','pointerup','touchend','keydown','click','chan
 }
 document.addEventListener('visibilitychange',()=>{
   if (!document.hidden && started && soundEnabled && battleAudio?.context.state !== 'running') unlockBattleAudio();
+  if (document.hidden && battleAudio) battleAudio.pendingCue=null;
+  updateAmbience();
 });
 updateSoundControl();
 function makeOrderButton(parent, id, label, cost, icon, style = '') {
@@ -1191,7 +1475,7 @@ const cards = Object.entries(troops).map(([kind, troop]) => {
   recruit.onclick = () => {
     if (game.wall <= 0 || game.gold < troop.cost || full(kind)) return;
     const unit = makeUnit(kind,1,game.nextUnitId++);
-    playBattleSound('recruit');
+    playCommand(kind);
     game.gold -= troop.cost;
     game.units.push(unit);
     makeRoomAtCenter(game.units,unit);
@@ -1214,6 +1498,7 @@ get('pause').onclick = () => {
   if (game.wall <= 0) return;
 
   game.paused = !game.paused;
+  playCommand(game.paused?'pause':'resume');
   update();
   save();
 };
@@ -1225,7 +1510,7 @@ for (const [role,cost] of Object.entries(dwarfCosts)) {
     if (game.wall <= 0 || game.gold < cost || full(role)) return;
     game.gold -= cost;
     game.masons.push(dwarfMason(role));
-    playBattleSound('recruit');
+    playCommand(role);
     update();
     save();
   };
@@ -1234,11 +1519,11 @@ get('medic').onclick = () => {
   if (game.wall <= 0 || game.gold < medicCost || full('medic')) return;
   game.gold -= medicCost;
   game.medics++;
-  game.hospitalBeds++;
+  game.hospitalBeds = game.medics;
   const occupied = game.units.filter(unit => unit.atHospital).length;
   const queue = game.units.filter(unit => unit.recovering && unit.bedTime != null);
   fillAvailableBeds(queue,game.hospitalBeds - occupied);
-  playBattleSound('recruit');
+  playCommand('medic');
   update();
   save();
 };
@@ -1246,7 +1531,7 @@ get('bearer').onclick = () => {
   if (game.wall <= 0 || game.gold < bearerCost || full('bearer')) return;
   game.gold -= bearerCost;
   game.bearers.push(stretcherTeam());
-  playBattleSound('recruit');
+  playCommand('bearer');
   update();
   save();
 };
@@ -1254,6 +1539,7 @@ get('bearer').onclick = () => {
 // coordinates as the sprites, including moving ladder and bridge poses.
 const reloadTime=10, stoneRadius=52, pitchRadius=62;
 const supplyCost=60, supplyInterval=18, workDuration=14;
+const rallyCost=100, rallyCooldown=90, rallyDuration=18;
 let aimPoint=null, blockedAim=false, aimNoticeUntil=0;
 // This is a projected screen coordinate. The first row of masonry is just
 // beyond the field at screenY(wallFoot), not the simulation depth of 272.
@@ -1305,7 +1591,7 @@ function issueOrder(kind) {
     game.order=kind;
     game.orderUntil=game.siegeTime+workDuration;
   }
-  playBattleSound(kind==='repair'?'repair':'recruit');
+  playCommand(kind==='repair'?'rushRepair':kind==='care'?'rushCare':'pitch');
   update();
   save();
   return true;
@@ -1402,8 +1688,9 @@ function releaseIfReady(){
 function fireCatapult(x,y){
   if(game.wall<=0||!validShotPoint(x,y))return false;
   clearAimNotice();
+  const newLock=!game.fireOrder;
   game.fireOrder={x,y};
-  releaseIfReady();
+  if(!releaseIfReady()&&newLock)playCommand('lock');
   lastPaintedTime=undefined;
   update();
   save();
@@ -1412,6 +1699,9 @@ function fireCatapult(x,y){
 function cancelFire(){
   if(!game.fireOrder)return false;
   game.fireOrder=null;
+  playCommand('unlock');
+  clearAimNotice();
+  moveSight(null);
   lastPaintedTime=undefined;
   update();
   save();
@@ -1488,11 +1778,11 @@ function advanceCatapult(dt) {
 }
 
 function callRally(){
-  if(game.wall<=0 || game.gold<100 || game.siegeTime<(game.nextRally??0))return false;
-  game.gold-=100;
-  game.rallyUntil=game.siegeTime+18;
-  game.nextRally=game.siegeTime+90;
-  playBattleSound('recruit');
+  if(game.wall<=0 || game.gold<rallyCost || game.siegeTime<(game.nextRally??0))return false;
+  game.gold-=rallyCost;
+  game.rallyUntil=game.siegeTime+rallyDuration;
+  game.nextRally=game.siegeTime+rallyCooldown;
+  playCommand('rally');
   update();
   save();
   return true;
@@ -1516,6 +1806,7 @@ function siegeClock() {
 }
 get('restart').onclick=()=>{
   if(suspended){ startRescue(); return; }
+  playCommand('start');
 
   historyFrames.length=0;
   moveSight(null);
@@ -1536,11 +1827,14 @@ function keepHealthPercent() {
   if (game.wall >= keepMaxHealth) return 100;
   return game.wall > 0 ? Math.min(99,Math.max(1,Math.round(game.wall*100/keepMaxHealth))) : 0;
 }
+function tally(n=0,one,many=one+'s') {
+  return n+' '+(n===1 ? one : many);
+}
 function update() {
   if (game.paused) lastPaintedTime = undefined;
   const alive = game.wall > 0;
   setText(get('gold'), Math.floor(game.gold) + ' gold');
-  setText(get('siege'), 'Siege ' + siegeClock());
+  setText(get('elapsed'), siegeClock());
   setText(get('wall'), 'Keep ' + keepHealthPercent() + '%');
   get('wall').title = game.wall + ' / ' + keepMaxHealth + ' keep health';
   setText(get('pause'), game.paused ? 'Resume' : 'Pause');
@@ -1567,7 +1861,7 @@ function update() {
   hospitalStatus.dataset.blocked = String(cutOff);
   setText(hospitalStatus,[
     cutOff ? 'Wall rescues need stair repairs' : '',
-    occupied + '/' + game.hospitalBeds + ' beds',
+    occupied + '/' + game.hospitalBeds + (game.hospitalBeds===1 ? ' bed occupied' : ' beds occupied'),
     treating ? treating + ' in treatment' : '',
     enRoute ? enRoute + ' on stretchers' : '',
     collecting ? collecting + (collecting===1?' team collecting':' teams collecting') : '',
@@ -1604,31 +1898,8 @@ function update() {
   const onWall = game.enemies.filter(enemy => enemy.stage === 'wall' || enemy.stage === 'stair').length;
   const inside = game.enemies.filter(enemy => enemy.stage === 'courtyard').length;
   const atKeep = game.enemies.filter(enemy => enemy.stage === 'keep').length;
-  const ladders = game.ladders.filter(raisedLadder).length;
-  const dropped = game.ladders.filter(ladder => ladder.state === 'ground').length;
-  const dragged = game.ladders.filter(ladder => ladder.state==='carried' && ladder.loneEnd!=null).length;
   updatePushStatus();
-  const status = get('wall-status');
-  const breaches = game.breaches.length;
-  const carriers = game.enemies.filter(enemy => enemy.role === 'breacher' && inField(enemy)).length;
-  const bowmen = game.enemies.filter(enemy => enemy.role === 'archer' && inField(enemy)).length;
-  const tower = activeSiegeTower();
-  const towerStatus = tower ? tower.stage === 'rolling'
-    ? 'Siege tower approaching ' + (tower.x < fieldCenter ? 'left' : 'right') : 'Siege tower at the wall'
-    : game.siegeTower?.stage === 'stalled' ? 'Siege tower stalled'
-    : game.siegeTower?.stage === 'destroyed' ? 'Siege tower burned down' : '';
-  status.dataset.threat = atKeep > 0 || inside > 0 || onWall > 0 || breaches > 0 || carriers > 0 || Boolean(tower);
-  const wallStatus = onWall ? onWall + ' on wall or stairs' : ladders ? ladders + (ladders === 1 ? ' ladder up' : ' ladders up')
-    : breaches || tower ? '' : 'Wall clear';
-  const fieldStatus = carriers ? carriers + (carriers === 1 ? ' explosive carrier' : ' explosive carriers')
-    : dragged ? dragged + (dragged === 1 ? ' ladder dragged solo' : ' ladders dragged solo')
-    : dropped ? dropped + (dropped === 1 ? ' dropped ladder' : ' dropped ladders')
-    : bowmen ? bowmen + (bowmen === 1 ? ' enemy archer' : ' enemy archers') : '';
-  const breachStatus = breaches ? breaches + (breaches === 1 ? ' tunnel' : ' tunnels') : '';
   const closedStairs = stairs.length - usableStairs().length;
-  const stairStatus = closedStairs ? (closedStairs === 1 ? '1 stair blocked' : closedStairs + ' stairs blocked') : '';
-  const danger = atKeep ? atKeep + ' at the keep' : inside ? inside + ' in the courtyard' : wallStatus;
-  setText(status,[danger,towerStatus,breachStatus,stairStatus,fieldStatus].filter(Boolean).join(' · '));
   updateTowerStatus();
   for (const {kind, troop, count, condition, recruit} of cards) {
     const group = game.units.filter(unit => unit.kind === kind && !unit.dead);
@@ -1663,11 +1934,7 @@ function update() {
     button.setAttribute('aria-label',(filled?title+' limit reached':'Hire '+title+', '+ownCost+' gold')+', '+count+' of '+limit+' recruited');
   }
   updateCommands(alive);
-  const remain=Math.ceil((game.rallyUntil??0)-game.siegeTime), lock=Math.ceil((game.nextRally??0)-game.siegeTime);
-  get('rally').disabled=!alive||lock>0||game.gold<100;
-  get('rally').dataset.active=String(remain>0);
-  setText(get('rally-label'),remain>0?'Guard rallied':'Rally the guard');
-  setText(get('rally-cost'),remain>0?remain+'s left':lock>0?'Ready in '+lock+'s':'100 gold');
+  updateAmbience();
   const {phase,span}=assaultTiming(game.siegeTime);
   const warning=phase>=60;
   const heavy=phase<span;
@@ -1681,8 +1948,14 @@ function update() {
   const fightback=alive && game.contested
     ? clearFor>0?' · Hold '+Math.ceil(5-clearFor)+'s':' · '+(onWall+inside+atKeep)+' inside'
     : '';
+  const pending=alive&&game.contested;
+  get('fought-back').dataset.stage=pending?(clearFor>0?'clear':'defend'):'';
+  get('rally').dataset.contested=String(!!pending&&!clearFor);
   setText(get('fought-back'),(game.foughtBack??0)+fightback);
-  if(!alive)setText(get('summary'),(game.foughtBack??0)+' fightbacks · '+(game.toppled??0)+' ladders pushed · '+(game.sealed??0)+' breaches sealed · '+(game.shotKills??0)+(game.shotKills===1?' catapult kill':' catapult kills'));
+  if(!alive)setText(get('summary'),[
+    tally(game.foughtBack,'fightback'),tally(game.toppled,'ladder pushed','ladders pushed'),
+    tally(game.sealed,'breach sealed','breaches sealed'),tally(game.shotKills,'catapult kill')
+  ].join(' · '));
 }
 function stepToward(position, target, distance) {
   return position + Math.sign(target - position) * Math.min(distance, Math.abs(target - position));
@@ -9529,6 +9802,7 @@ function retryDefence(){
   const copy=structuredClone(point);
   historyFrames.splice(historyFrames.indexOf(point)+1);
   resumePosition(copy);
+  playCommand('retry');
   save();
   return true;
 }
@@ -9555,11 +9829,11 @@ function resumePosition(copy) {
 }
 get('retry').onclick=retryDefence;
 
-// The rescue is a real six-minute-forty position from this build. Restore
+// The rescue uses the V31 position with the three patients in their three staffed beds. Restore
 // shared references (including Map keys) without running 12,000 warm-up ticks.
 let suspended=null;
 function rescuePosition() {
-  const data=[["o",{"game":[1],"firingPlan":[104],"effects":[109],"links":[112]}],["o",{"version":31,"rollState":-1608961415,"gold":310.0100000000113,"wall":900,"lastKeepHitAt":null,"siegeTime":400.0000000001026,"spawned":558,"units":[2],"enemies":[26],"arrows":[51],"nextEnemyId":624,"nextUnitId":23,"ladders":[54],"breaches":[73],"stairRepairs":[74],"masons":[75],"medics":3,"bearers":[82],"patches":[87],"nextLadderId":7,"spawn":3.6145274652455033,"nextBreacherAt":401.0464034725191,"siegeTower":[89],"paused":false,"wallFront":[91],"hospitalBeds":5,"losses":[99],"savedAt":1797612187775,"wardTeam":[100],"assaultGroupCount":91,"attackGroup":null,"assaultLaneCursor":4,"toppled":33,"secureFor":0,"sealed":1,"bowDeployments":41,"climbed":53,"contested":true,"rallyUntil":411.56666666676415,"nextRally":483.56666666676415}],["a",[[3],[4],[5],[6],[7],[8],[9],[10],[11],[12],[13],[14],[15],[16],[18],[19],[20],[21],[22],[23],[24],[25]]],["o",{"id":1,"kind":"archer","level":1,"cooldown":0.06666666666666676,"x":439.59042875926644,"home":55,"y":305,"floor":"wall","stairX":null,"stairTo":null,"hp":12,"inKeepReserve":false,"deploying":false,"recovering":true,"fieldTime":7.499999999999535}],["o",{"id":2,"kind":"archer","level":1,"cooldown":0.10000000000000009,"x":676.1771753937304,"home":131.15384615384616,"y":317.6303250120998,"floor":"wall","stairX":null,"stairTo":null,"hp":17,"inKeepReserve":false,"deploying":false,"recovering":true,"fieldTime":17.566666666666247}],["o",{"id":3,"kind":"archer","level":1,"cooldown":0,"x":822.9744351013829,"home":968.8461538461538,"y":408.5262123424712,"floor":"yard","stairX":null,"stairTo":null,"hp":17,"inKeepReserve":false,"deploying":false,"recovering":true}],["o",{"id":4,"kind":"archer","level":1,"cooldown":0.27000000000000013,"x":806,"home":1045,"y":390.2651162790687,"floor":"yard","stairX":823,"stairTo":"wall","hp":53.900000000000006,"inKeepReserve":false,"deploying":false,"recovering":false,"atHospital":false}],["o",{"id":5,"kind":"sword","level":1,"cooldown":0.6366666666666667,"x":821,"home":205,"y":611,"floor":"yard","stairX":null,"stairTo":null,"hp":49.212499999999935,"recovering":true,"atHospital":true,"bedIndex":0,"hospitalAdmissionOrder":4}],["o",{"id":6,"kind":"sword","level":1,"cooldown":0.2366666666666668,"x":821,"home":895,"y":611,"floor":"yard","stairX":null,"stairTo":null,"hp":27.387500000000006,"recovering":true,"atHospital":true,"bedIndex":1,"hospitalAdmissionOrder":5}],["o",{"id":7,"kind":"archer","level":1,"cooldown":0.43333333333333335,"x":189,"home":892.6923076923077,"y":305,"floor":"wall","stairX":null,"stairTo":null,"hp":12,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"fieldTime":12.63333333333285}],["o",{"id":8,"kind":"archer","level":1,"cooldown":0.5333333333333333,"x":929.7142502840422,"home":207.30769230769232,"y":338.2816869228454,"floor":"wall","stairX":null,"stairTo":null,"hp":12,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"atHospital":false,"fieldTime":14.366666666666177}],["o",{"id":9,"kind":"archer","level":1,"cooldown":0.4700000000000001,"x":419.50062684339554,"home":816.5384615384615,"y":326.7145791856533,"floor":"wall","stairX":null,"stairTo":null,"hp":11.850000000000001,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"fieldTime":22.766666666666506}],["o",{"id":10,"kind":"archer","level":1,"cooldown":0.0033333333333335075,"x":708.3567792863504,"home":283.46153846153845,"y":320.7244421445937,"floor":"wall","stairX":null,"stairTo":null,"hp":14.95,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"fieldTime":21.59999999999978}],["o",{"id":11,"kind":"archer","level":1,"cooldown":0.1033333333333335,"x":212.1562302939996,"home":740.3846153846154,"y":332.61195705445573,"floor":"wall","stairX":null,"stairTo":null,"hp":10.899999999999999,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"atHospital":false,"fieldTime":21.099999999999756}],["o",{"id":12,"kind":"archer","level":1,"cooldown":1.0333333333333332,"x":650.2105263157895,"home":359.61538461538464,"y":320,"floor":"wall","stairX":null,"stairTo":null,"hp":8,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"fieldTime":14.59999999999951}],["o",{"id":13,"kind":"archer","level":1,"cooldown":0.03333333333333343,"x":274,"home":664.2307692307693,"y":386.95310077519395,"floor":"wall","stairX":274,"stairTo":"yard","hp":11,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"atHospital":false}],["o",{"id":14,"kind":"archer","level":1,"cooldown":0.07000000000000017,"x":300.2664001761954,"home":435.7692307692308,"y":350,"floor":"wall","stairX":null,"stairTo":null,"hp":40.900000000000006,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":false,"atHospital":false,"returnFire":[17]}],["a",[]],["o",{"id":15,"kind":"archer","level":1,"cooldown":0.6333333333333333,"x":151,"home":588.0769230769231,"y":305,"floor":"wall","stairX":null,"stairTo":null,"hp":14,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"fieldTime":9.099999999999529}],["o",{"id":16,"kind":"archer","level":1,"cooldown":0.7366666666666667,"x":823,"home":511.9230769230769,"y":403,"floor":"yard","stairX":823,"stairTo":"wall","hp":76,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":false,"atHospital":false}],["o",{"id":17,"kind":"sword","level":1,"cooldown":0.6366666666666667,"x":821,"home":796.4285714285714,"y":611,"floor":"yard","stairX":null,"stairTo":null,"hp":124.54999999999947,"deploying":false,"recovering":true,"atHospital":true,"bedIndex":3,"hospitalAdmissionOrder":3}],["o",{"id":18,"kind":"sword","level":1,"cooldown":0,"x":868.0117578156344,"home":303.57142857142856,"y":338.82887961989155,"floor":"wall","stairX":null,"stairTo":null,"hp":34,"deploying":false,"recovering":true,"fieldTime":19.366666666666337}],["o",{"id":19,"kind":"sword","level":1,"cooldown":0.7033333333333334,"x":866.1905708491736,"home":697.8571428571429,"y":328.55614782309175,"floor":"wall","stairX":null,"stairTo":null,"hp":38,"deploying":false,"recovering":true,"fieldTime":18.433333333332957}],["o",{"id":20,"kind":"sword","level":1,"cooldown":0.5366666666666667,"x":881.3071861553259,"home":402.1428571428571,"y":311.4896515498781,"floor":"wall","stairX":null,"stairTo":null,"hp":35,"deploying":false,"recovering":true,"fieldTime":16.399999999999523}],["o",{"id":21,"kind":"sword","level":1,"cooldown":0.40900000000000003,"x":806,"home":599.2857142857142,"y":390.2651162790687,"floor":"yard","stairX":823,"stairTo":"wall","hp":122.84999999999998,"deploying":false,"recovering":false,"atHospital":false}],["o",{"id":22,"kind":"sword","level":1,"cooldown":0.20900000000000007,"x":402.8402738868974,"home":500.7142857142857,"y":331.6665173104497,"floor":"wall","stairX":null,"stairTo":null,"hp":36.900000000000006,"deploying":false,"recovering":true,"fieldTime":24.966666666666615}],["a",[[27],[28],[29],[30],[31],[32],[33],[34],[35],[36],[37],[38],[39],[40],[41],[42],[43],[44],[45],[46],[47],[48],[49],[50]]],["o",{"role":"infantry","x":823,"spawnX":554.672652767226,"destination":578.4444777948781,"y":378.5599999999991,"hp":27,"max":39,"stage":"stair","time":2.1333333333333337,"ladderId":2,"id":584,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":389.33333333342745,"landingX":628.2105263157895,"stairX":823,"targetUnitId":21,"lastMeleeAt":395.63333333343246}],["o",{"role":"infantry","x":373.279950917498,"spawnX":272.1680110197514,"destination":254.1875769438222,"y":331.536260039344,"hp":13,"max":39,"stage":"wall","time":0.4666666666666647,"ladderId":1,"id":587,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":395.5333333334324,"landingX":483.7894736842106,"stairX":274,"targetUnitId":null,"lastMeleeAt":396.80000000010006}],["o",{"role":"infantry","x":376.0511879789255,"spawnX":222.38524385397324,"destination":239.33147496259772,"y":333.44383541094885,"hp":39,"max":39,"stage":"wall","time":2.3,"ladderId":1,"id":588,"shieldLeaderId":587,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":397.46666666676725,"landingX":483.7894736842106,"stairX":274,"targetUnitId":null,"lastMeleeAt":399.0000000001018}],["o",{"role":"infantry","x":373.0461748377658,"spawnX":258.8485486933496,"destination":261.64064133469947,"y":333.9973406009906,"hp":39,"max":39,"stage":"wall","time":1.399999999999999,"ladderId":1,"id":589,"shieldLeaderId":587,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":396.5000000000998,"landingX":483.7894736842106,"stairX":274,"targetUnitId":null,"lastMeleeAt":398.06666666676773}],["o",{"role":"infantry","x":813.7370113589603,"spawnX":401.18183639505884,"destination":389.7373229898513,"y":348.22799352665334,"hp":39,"max":39,"stage":"wall","time":0.25,"ladderId":2,"id":598,"towerApproach":false,"carrier":false,"testCount":true,"landedAt":396.40000000009974,"landingX":628.2105263157895,"stairX":823,"targetUnitId":null}],["o",{"role":"infantry","x":823,"spawnX":471.13997375206094,"destination":471.4044218518306,"y":374.7519999999992,"hp":39,"max":39,"stage":"stair","time":0.25,"ladderId":2,"id":599,"towerApproach":false,"carrier":false,"testCount":true,"landedAt":394.8333333334318,"landingX":628.2105263157895,"stairX":823,"targetUnitId":null}],["o",{"role":"infantry","x":823,"spawnX":1019.5014952332713,"destination":1044,"y":383.0026666666656,"hp":39,"max":39,"stage":"stair","time":0.6666666666666646,"ladderId":5,"id":601,"towerApproach":false,"carrier":false,"testCount":true,"landedAt":393.30000000009727,"landingX":980.2105263157895,"stairX":823,"targetUnitId":21,"lastMeleeAt":398.36666666676797}],["o",{"role":"infantry","x":823,"spawnX":1049.3206688780338,"destination":1044,"y":383.0026666666656,"hp":39,"max":39,"stage":"stair","time":1.0666666666666647,"ladderId":4,"id":603,"towerApproach":false,"carrier":false,"testCount":true,"landedAt":393.7000000000976,"landingX":980.2105263157895,"stairX":823,"targetUnitId":21,"lastMeleeAt":398.7666666667683}],["o",{"role":"infantry","x":823,"spawnX":935.2519491697196,"destination":963.2998576835264,"y":384.2651162790687,"hp":24,"max":39,"stage":"stair","time":0.499999999999998,"ladderId":null,"id":604,"towerApproach":false,"stairX":823,"targetUnitId":21,"lastMeleeAt":398.20000000010117}],["o",{"role":"infantry","x":278.2664001761954,"spawnX":43.88072407618165,"destination":56,"y":340.2788932508923,"hp":39,"max":39,"stage":"wall","time":1.4999999999999993,"ladderId":3,"id":609,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":395.90000000009934,"landingX":131.78947368421052,"stairX":274,"targetUnitId":14,"lastMeleeAt":399.20000000010197}],["o",{"role":"infantry","x":758.7662009757986,"spawnX":579.5280986032449,"destination":596.12490471825,"y":337.7120968092044,"hp":39,"max":39,"stage":"wall","time":0.25,"ladderId":2,"id":610,"towerApproach":false,"carrier":false,"testCount":true,"landedAt":397.46666666676725,"landingX":628.2105263157895,"stairX":823,"targetUnitId":null}],["o",{"role":"infantry","x":708.9489040660583,"spawnX":591.5548092395533,"destination":586.2862485222053,"y":328.18206540901645,"hp":39,"max":39,"stage":"wall","time":0.25,"ladderId":2,"id":611,"shieldLeaderId":610,"towerApproach":false,"carrier":false,"testCount":true,"landedAt":398.4333333334347,"landingX":628.2105263157895,"stairX":823,"targetUnitId":null}],["o",{"role":"infantry","x":629.7476709219713,"spawnX":605.5848712583072,"destination":632.054118070472,"y":310,"hp":39,"max":39,"stage":"climb","time":4.533333333333327,"ladderId":2,"id":612,"shieldLeaderId":610,"towerApproach":false,"carrier":false}],["o",{"role":"infantry","x":659.131607156318,"spawnX":637.3998698618263,"destination":634.4791578760371,"y":317.4925764111825,"hp":39,"max":39,"stage":"wall","time":0.25,"ladderId":2,"id":613,"towerApproach":false,"carrier":false,"testCount":true,"landedAt":399.4000000001021,"landingX":628.2105263157895,"stairX":823,"targetUnitId":null}],["o",{"role":"infantry","x":122.04046930272169,"spawnX":300.1988500726875,"destination":322.56994742224924,"y":310,"hp":39,"max":39,"stage":"climb","time":3.7999999999999963,"ladderId":3,"id":614,"towerApproach":false,"carrier":false}],["o",{"role":"infantry","x":131.5671167518836,"spawnX":230.79949873136357,"destination":236.8627938065678,"y":310,"hp":39,"max":39,"stage":"climb","time":4.7666666666666595,"ladderId":3,"id":615,"towerApproach":false,"carrier":false}],["o",{"role":"infantry","x":477.34171946364916,"spawnX":377.833694076119,"destination":338.70675997524523,"y":310,"hp":39,"max":39,"stage":"climb","time":4.066666666666662,"ladderId":1,"id":616,"towerApproach":false,"carrier":false}],["o",{"role":"archer","x":775.7917355231475,"spawnX":775.7917355231475,"destination":775.7917355231475,"y":157.30902160145342,"hp":39,"max":39,"stage":"volley","time":1.8833333333333329,"ladderId":null,"id":618,"shootingLine":157.30902160145342,"withoutTarget":0,"aimedUnitId":14,"aimedUntil":404.0333333334358,"shots":2}],["o",{"role":"archer","x":839.7917355231475,"spawnX":839.7917355231475,"destination":839.7917355231475,"y":169.30902160145342,"hp":39,"max":39,"stage":"volley","time":0.21666666666666368,"ladderId":null,"id":619,"shootingLine":169.30902160145342,"withoutTarget":0,"aimedUnitId":22,"aimedUntil":402.3666666667678,"shots":1}],["o",{"role":"archer","x":807.7917355231475,"spawnX":807.7917355231475,"destination":807.7917355231475,"y":163.30902160145342,"hp":39,"max":39,"stage":"volley","time":0.016666666666663707,"ladderId":null,"id":617,"shootingLine":163.30902160145342,"withoutTarget":0,"aimedUnitId":22,"aimedUntil":402.16666666676764,"shots":1}],["o",{"role":"infantry","x":820.289364332455,"spawnX":841.5520450093784,"destination":836.814845875185,"y":212.94347658220528,"hp":39,"max":39,"stage":"approach","time":0,"ladderId":6,"id":620,"towerApproach":false}],["o",{"role":"infantry","x":803.4296389018846,"spawnX":826.9122860738541,"destination":857.4216049052309,"y":174.69432545433463,"hp":39,"max":39,"stage":"approach","time":0,"ladderId":6,"id":621,"towerApproach":false}],["o",{"role":"infantry","x":709.1402756158653,"spawnX":749.9428447152488,"destination":785.8857240684331,"y":134.34746933770128,"hp":39,"max":39,"stage":"approach","time":0,"ladderId":2,"id":622,"towerApproach":false}],["o",{"role":"infantry","x":870.5276623187045,"spawnX":861.8263077693525,"destination":868.79992545438,"y":104.86166275549147,"hp":39,"max":39,"stage":"approach","time":0,"ladderId":null,"id":623,"towerApproach":true}],["a",[[52],[53]]],["o",{"hostile":true,"targetId":14,"shooterId":618,"expectedDamage":1.56,"damage":0,"x":775.7917355231475,"y":153.30902160145342,"toX":283.57787303082796,"toY":303.8158328262065,"fromScreenX":758.9917355231476,"fromScreenY":86.55897670512397,"offsetX":-16.688527145367466,"offsetY":-41.1841671737935,"arc":41,"life":0.41333333333333333,"duration":0.58,"toScreenX":283.57787303082796,"toScreenY":193.3158328262065}],["o",{"hostile":false,"targetId":604,"expectedDamage":14.9,"damage":7,"quality":"glancing","x":823,"y":399,"toX":823,"toY":379.2651162790687,"fromScreenX":842,"fromScreenY":339,"offsetX":0,"offsetY":0,"arc":2.0608372093024423,"life":0.14666666666666667,"duration":0.18,"toScreenX":823,"toScreenY":316.0999999999976}],["a",[[55],[58],[61],[64],[67],[70]]],["o",{"id":1,"x":462.00000000000006,"y":257,"destination":462.00000000000006,"state":"raised","crew":[56],"raisedAt":385.5666666667578,"fall":0,"hoistedAt":384.76666666675715,"push":[57]}],["a",[]],["o",{"unitId":null,"helperId":null,"progress":0,"blocked":false,"ready":0,"leftId":22,"rightId":null}],["o",{"id":2,"x":638,"y":257,"destination":638,"state":"raised","crew":[59],"raisedAt":370.7000000000793,"fall":0,"hoistedAt":370.0000000000787,"push":[60]}],["a",[]],["o",{"unitId":null,"helperId":null,"progress":0,"blocked":true,"leftId":null,"rightId":19,"ready":0}],["o",{"id":3,"x":110,"y":257,"destination":110,"state":"raised","crew":[62],"raisedAt":379.0000000000859,"fall":0,"hoistedAt":377.70000000008486,"push":[63]}],["a",[]],["o",{"unitId":null,"helperId":null,"progress":0,"blocked":false,"ready":0,"leftId":22,"rightId":null}],["o",{"id":4,"x":990,"y":257,"destination":990,"state":"raised","crew":[65],"raisedAt":365.3666666667417,"fall":0,"hoistedAt":363.00000000007316,"push":[66]}],["a",[]],["o",{"unitId":null,"helperId":null,"progress":0,"blocked":false,"leftId":null,"rightId":5,"ready":0}],["o",{"id":5,"x":990,"y":257,"destination":990,"state":"raised","crew":[68],"raisedAt":370.2000000000789,"fall":0,"hoistedAt":368.9666666667446,"push":[69]}],["a",[]],["o",{"unitId":null,"helperId":null,"progress":0,"blocked":false,"leftId":null,"rightId":6,"ready":0}],["o",{"id":6,"x":814,"y":257,"destination":814,"state":"raised","crew":[71],"hoistedAt":360.8000000000714,"raisedAt":366.83333333340954,"push":[72]}],["a",[]],["o",{"unitId":null,"helperId":null,"progress":0,"blocked":true,"leftId":null,"rightId":20,"ready":0}],["a",[]],["a",[]],["a",[[76],[77],[80],[81]]],["o",{"x":222,"y":570,"role":"builder","carrying":false,"job":null,"building":false,"atSite":false,"jobPosition":0,"hammerStarted":128.66666666666194}],["o",{"x":101,"y":553,"role":"carrier","carrying":false,"job":null,"dock":[78],"cartDirection":-1,"stop":[79],"deliveredAt":128.6333333333286}],["o",{"x":93,"y":399}],["o",{"x":148,"y":410.26315789473676}],["o",{"x":249,"y":570,"role":"builder","carrying":false,"job":null,"building":false,"atSite":false}],["o",{"x":167,"y":553,"role":"carrier","carrying":false,"job":null}],["a",[[83],[84],[85],[86]]],["o",{"x":821.5489716164227,"y":587.6047978091588,"floor":"yard","stairX":null,"stairTo":null,"patientId":18,"carrying":false}],["o",{"x":821.0059379078668,"y":610.7474589790567,"floor":"yard","stairX":null,"stairTo":null,"patientId":null,"carrying":false}],["o",{"x":274,"y":386.95310077519395,"floor":"wall","stairX":274,"stairTo":"yard","patientId":13,"carrying":true,"pickupTimeLeft":17.566666666666247}],["o",{"x":822.9744351013829,"y":408.5262123424712,"floor":"yard","stairX":null,"stairTo":null,"patientId":3,"carrying":true,"pickupTimeLeft":17.899999999999597}],["a",[[88]]],["o",{"x":56}],["o",{"x":891.0000000000001,"y":257,"stage":"assault","hp":30.529999999993684,"fireShots":6,"ignitedAt":360.93333333340485,"firstFireSite":0,"fireHits":[90],"bridgeAt":369.1333333334114,"nextEntry":390.13333333342723,"halfBurnedAt":384.3666666667568}],["a",[360.93333333340485,362.50000000007276,366.06666666674226,366.2000000000757,370.766666666746]],["o",{"lanes":[92]}],["a",[[93],[94],[95],[96],[97],[98]]],["o",{"x":125.60337157982457,"weight":18}],["o",{"x":278.2664001761954,"weight":4}],["o",{"x":420.1928641202705,"weight":22}],["o",{"x":658.1205857669821,"weight":18.938208987200486}],["o",{"x":825.0409635970788,"weight":24.09322145191621}],["o",{"x":996,"weight":4}],["o",{"field":0,"hospital":0}],["a",[[101],[102],[103]]],["o",{"x":879,"y":509,"phase":177.1600000000004,"kneel":1,"time":400.0000000001026,"patientId":5,"moving":false,"via":null,"left":false,"visible":true}],["o",{"x":1002,"y":509,"phase":155.26000000000022,"kneel":1,"time":400.0000000001026,"patientId":17,"moving":false,"via":null,"left":false,"visible":true}],["o",{"x":920,"y":517.3999999999804,"phase":66.53800000000845,"kneel":0,"time":400.0000000001026,"patientId":6,"moving":true,"via":null,"left":false,"visible":true}],["o",{"posts":[105],"delay":0.28333333333333277,"roster":[106],"reserves":[107],"standby":[108]}],["m",[[[16],303],[[6],987],[[19],645]]],["a",[[6],[16],[19]]],["m",[]],["m",[]],["a",[[110],[111]]],["o",{"sparks":true,"x":814.5,"screenImpactY":319.88947368420816,"life":0.006666666666666696}],["o",{"fallen":true,"kick":0,"kind":"raider","x":823,"y":325.5999999999976,"scale":1.5,"high":false,"left":false,"life":0.4966666666666667}],["a",[[113],[114],[117],[118],[119],[120],[121],[152],[169],[172],[175],[222],[231],[240],[241],[250],[299],[300],[301],[368]]],["a",[]],["a",[[115]]],["a",[[15],[116]]],["o",{"target":[27],"x":505.7894736842106}],["a",[]],["a",[]],["a",[]],["a",[]],["a",[[122],[124],[126],[128],[130],[132],[134],[136],[138],[140],[142],[144],[146],[148],[150]]],["a",[[28],[123]]],["o",{"x":0,"y":0}],["a",[[29],[125]]],["o",{"x":9.848708365319903,"y":3.517395844757108}],["a",[[30],[127]]],["o",{"x":-6.237963028689206,"y":2.7140426649654397}],["a",[[31],[129]]],["o",{"x":0,"y":0}],["a",[[36],[131]]],["o",{"x":0,"y":0}],["a",[[37],[133]]],["o",{"x":0,"y":0}],["a",[[38],[135]]],["o",{"x":0,"y":0}],["a",[[40],[137]]],["o",{"x":0,"y":0}],["a",[[44],[139]]],["o",{"x":0,"y":0}],["a",[[45],[141]]],["o",{"x":0,"y":0}],["a",[[46],[143]]],["o",{"x":0,"y":0}],["a",[[47],[145]]],["o",{"x":0,"y":0}],["a",[[48],[147]]],["o",{"x":-2.8255220236561804,"y":0.07894580664752088}],["a",[[49],[149]]],["o",{"x":0,"y":0}],["a",[[50],[151]]],["o",{"x":0,"y":0}],["a",[[153],[155],[157],[159],[161],[163],[165],[167]]],["a",[[7],[154]]],["o",{"type":"block","time":379.1666666667527,"left":true}],["a",[[8],[156]]],["o",{"type":"block","time":382.1333333334217,"left":true}],["a",[[20],[158]]],["o",{"type":"block","time":376.86666666675086,"left":true}],["a",[[21],[160]]],["o",{"type":"block","time":393.40000000009735,"left":true}],["a",[[22],[162]]],["o",{"type":"block","time":392.4666666667633,"left":true}],["a",[[23],[164]]],["o",{"type":"block","time":390.4333333334283,"left":false}],["a",[[24],[166]]],["o",{"type":"block","time":398.36666666676797,"left":false}],["a",[[25],[168]]],["o",{"type":"block","time":399.0000000001018,"left":false}],["a",[[170]]],["a",[[35],[171]]],["o",{"time":399.36666666676877,"kick":0.24,"fatal":false,"critical":false}],["a",[[173],[174]]],["a",[[45],[16]]],["a",[[46],[16]]],["a",[[176],[179],[182],[184],[186],[188],[190],[192],[194],[196],[198],[200],[202],[204],[206],[208],[210],[212],[214],[216],[218],[220]]],["a",[[6],[177]]],["o",{"via":[178],"floor":"yard","goal":987,"at":395.30000000009886}],["o",{"x":823}],["a",[[8],[180]]],["o",{"via":[181],"floor":"yard","goal":550,"at":131.43333333332845}],["o",{"x":274}],["a",[[9],[183]]],["o",{"via":[181],"floor":"yard","goal":113,"at":3.2333333333333316}],["a",[[10],[185]]],["o",{"via":[178],"floor":"yard","goal":911,"at":348.2666666667281}],["a",[[11],[187]]],["o",{"via":[181],"floor":"yard","goal":227,"at":28.73333333333392}],["a",[[12],[189]]],["o",{"via":[178],"floor":"yard","goal":569,"at":42.200000000000166}],["a",[[13],[191]]],["o",{"via":[181],"floor":"yard","goal":151,"at":267.1333333333302}],["a",[[14],[193]]],["o",{"via":[181],"floor":"yard","goal":379,"at":71.23333333333186}],["a",[[15],[195]]],["o",{"via":[178],"floor":"yard","goal":493,"at":351.80000000006424}],["a",[[16],[197]]],["o",{"via":[181],"floor":"yard","goal":189,"at":275.8333333333371}],["a",[[18],[199]]],["o",{"via":[181],"floor":"yard","goal":37,"at":111.23333333332958}],["a",[[19],[201]]],["o",{"via":[178],"floor":"yard","goal":645,"at":398.1666666667678}],["a",[[20],[203]]],["o",{"via":[178],"floor":"yard","goal":892.6666666666666,"at":130.89999999999515}],["a",[[21],[205]]],["o",{"via":[178],"floor":"yard","goal":678.5,"at":144.39999999999438}],["a",[[22],[207]]],["o",{"via":[178],"floor":"yard","goal":550,"at":158.89999999999355}],["a",[[23],[209]]],["o",{"via":[178],"floor":"yard","goal":635.6666666666666,"at":168.399999999993}],["a",[[24],[211]]],["o",{"via":[178],"floor":"yard","goal":707.2794464484255,"at":396.4333333334331}],["a",[[25],[213]]],["o",{"via":[178],"floor":"yard","goal":871.25,"at":183.89999999999213}],["a",[[83],[215]]],["o",{"via":[178],"floor":"yard","goal":868.0117578156344,"at":400.0000000001026}],["a",[[84],[217]]],["o",{"via":[178],"floor":"wall","goal":821,"at":393.96666666676447}],["a",[[85],[219]]],["o",{"via":[181],"floor":"wall","goal":821,"at":397.8333333334342}],["a",[[86],[221]]],["o",{"via":[178],"floor":"wall","goal":821,"at":396.8333333334334}],["a",[[223],[225],[227],[229]]],["a",[[83],[224]]],["o",{"x":821.0059379078668,"y":610.7474589790567,"time":399.2333333334353}],["a",[[84],[226]]],["o",{"x":821.0059379078668,"y":610.7474589790567,"time":399.70000000010236}],["a",[[85],[228]]],["o",{"x":505.7894736842106,"y":305,"time":394.0333333334312}],["a",[[86],[230]]],["o",{"x":875.1176286836208,"y":305,"time":395.63333333343246}],["a",[[232],[234],[235],[237],[238]]],["a",[[21],[233]]],["o",{"role":"infantry","x":823,"spawnX":991.2770939077716,"destination":955.4189505059737,"y":384.2651162790687,"hp":-13,"max":39,"stage":"stair","time":0.8333333333333313,"ladderId":4,"id":577,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":388.33333333342665,"landingX":980.2105263157895,"stairX":823,"targetUnitId":21,"lastMeleeAt":398.3333333334346}],["a",[[22],[233]]],["a",[[23],[236]]],["o",{"role":"infantry","x":895.3071861553259,"spawnX":1001.7101285514888,"destination":989.4016736742575,"y":329.4896515498781,"hp":-13,"max":39,"stage":"wall","time":1.099999999999998,"ladderId":5,"id":576,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":387.4000000000926,"landingX":980.2105263157895,"stairX":823,"targetUnitId":19,"lastMeleeAt":388.40000000009337}],["a",[[24],[28]]],["a",[[25],[239]]],["o",{"role":"infantry","x":282.15165539775285,"spawnX":189.16955235926434,"destination":155.49527860619128,"y":327.20770142494814,"hp":-2,"max":39,"stage":"wall","time":1.399999999999999,"ladderId":3,"id":608,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":394.9333333334319,"landingX":131.78947368421052,"stairX":274,"targetUnitId":14,"lastMeleeAt":398.40000000010133}],["a",[]],["a",[[242],[243],[244],[245],[246],[247],[248],[249]]],["a",[[7],742.75]],["a",[[8],485.75]],["a",[[20],357.25]],["a",[[21],871.25]],["a",[[22],999.75]],["a",[[23],100.25]],["a",[[24],614.25]],["a",[[25],228.75]],["a",[[251],[253],[255],[257],[259],[261],[263],[265],[267],[269],[271],[273],[275],[277],[279],[281],[283],[285],[287],[289],[291],[293],[295],[297]]],["a",[[3],[252]]],["o",{"time":378.96666666675253,"left":false,"ranged":true}],["a",[[4],[254]]],["o",{"time":391.56666666676256,"left":true}],["a",[[5],[256]]],["o",{"time":387.2333333334258,"left":true,"ranged":true}],["a",[[6],[258]]],["o",{"time":400.0000000001026,"left":false}],["a",[[7],[260]]],["o",{"time":379.13333333341933,"left":true}],["a",[[8],[262]]],["o",{"time":382.10000000008836,"left":true}],["a",[[10],[264]]],["o",{"time":388.36666666676,"left":false}],["a",[[11],[266]]],["o",{"time":396.7666666667667,"left":false}],["a",[[12],[268]]],["o",{"time":395.6000000000991,"left":true}],["a",[[13],[270]]],["o",{"time":395.1000000000987,"left":true}],["a",[[14],[272]]],["o",{"time":388.5333333334268,"left":true}],["a",[[15],[274]]],["o",{"time":379.36666666675285,"left":false,"ranged":true}],["a",[[16],[276]]],["o",{"time":400.0000000001026,"left":true}],["a",[[19],[278]]],["o",{"time":400.0000000001026,"left":false,"ranged":true}],["a",[[20],[280]]],["o",{"time":376.80000000008414,"left":true}],["a",[[21],[282]]],["o",{"time":393.366666666764,"left":true}],["a",[[22],[284]]],["o",{"time":392.2666666667631,"left":true}],["a",[[23],[286]]],["o",{"time":390.40000000009496,"left":false}],["a",[[24],[288]]],["o",{"time":400.0000000001026,"left":false}],["a",[[25],[290]]],["o",{"time":398.96666666676845,"left":false}],["a",[[27],[292]]],["o",{"time":395.6000000000991,"left":false}],["a",[[28],[294]]],["o",{"time":398.96666666676845,"left":true}],["a",[[35],[296]]],["o",{"time":400.0000000001026,"left":true}],["a",[[36],[298]]],["o",{"time":400.0000000001026,"left":false}],["a",[]],["a",[]],["a",[[302],[304],[306],[308],[310],[312],[314],[316],[318],[320],[322],[324],[326],[328],[330],[332],[334],[336],[338],[340],[342],[344],[346],[348],[350],[352],[354],[356],[358],[360],[362],[364],[366]]],["a",[[3],[303]]],["o",{"pose":"shoot","until":380.6666666667537,"left":false}],["a",[[4],[305]]],["o",{"pose":"swing","until":390.76666666676175,"left":true}],["a",[[5],[307]]],["o",{"pose":"shoot","until":386.13333333342473,"left":false}],["a",[[6],[309]]],["o",{"pose":"swing","until":399.7000000001022,"left":false}],["a",[[7],[311]]],["o",{"pose":"swing","until":379.1000000000858,"left":true}],["a",[[8],[313]]],["o",{"pose":"swing","until":381.6666666667545,"left":true}],["a",[[9],[315]]],["o",{"pose":"shoot","until":386.1666666667581,"left":true}],["a",[[10],[317]]],["o",{"pose":"shoot","until":388.0000000000929,"left":false}],["a",[[11],[319]]],["o",{"pose":"swing","until":396.66666666676645,"left":false}],["a",[[12],[321]]],["o",{"pose":"swing","until":395.0333333334318,"left":true}],["a",[[13],[323]]],["o",{"pose":"swing","until":394.6333333334315,"left":true}],["a",[[14],[325]]],["o",{"pose":"swing","until":388.7333333334268,"left":true}],["a",[[15],[327]]],["o",{"pose":"shoot","until":384.7333333334236,"left":false}],["a",[[16],[329]]],["o",{"pose":"swing","until":399.50000000010203,"left":true}],["a",[[18],[331]]],["o",{"pose":"shoot","until":382.8333333334221,"left":true}],["a",[[19],[333]]],["o",{"pose":"shoot","until":400.16666666676923,"left":false}],["a",[[20],[335]]],["o",{"pose":"swing","until":376.80000000008397,"left":true}],["a",[[21],[337]]],["o",{"pose":"swing","until":391.066666666762,"left":false}],["a",[[22],[339]]],["o",{"pose":"swing","until":392.4666666667631,"left":true}],["a",[[23],[341]]],["o",{"pose":"swing","until":390.26666666676135,"left":false}],["a",[[24],[343]]],["o",{"pose":"swing","until":400.00000000010243,"left":false}],["a",[[25],[345]]],["o",{"pose":"swing","until":398.7666666667681,"left":false}],["a",[[27],[347]]],["o",{"pose":"swing","until":395.83333333343245,"left":false}],["a",[[28],[349]]],["o",{"pose":"swing","until":397.00000000010004,"left":true}],["a",[[29],[351]]],["o",{"pose":"swing","until":399.2000000001018,"left":true}],["a",[[30],[353]]],["o",{"pose":"swing","until":398.2666666667677,"left":true}],["a",[[33],[355]]],["o",{"pose":"swing","until":398.56666666676796,"left":true}],["a",[[34],[357]]],["o",{"pose":"swing","until":398.9666666667683,"left":true}],["a",[[35],[359]]],["o",{"pose":"swing","until":398.40000000010116,"left":true}],["a",[[36],[361]]],["o",{"pose":"swing","until":399.40000000010195,"left":false}],["a",[[44],[363]]],["o",{"pose":"shoot","until":400.0333333334358,"left":true}],["a",[[45],[365]]],["o",{"pose":"shoot","until":398.3666666667678,"left":true}],["a",[[46],[367]]],["o",{"pose":"shoot","until":398.16666666676764,"left":true}],["a",[[369],[371],[373],[375],[377],[379],[381],[383],[385]]],["a",[[3],[370]]],["o",{"pose":"shoot-draw","left":false,"fire":false,"readyAt":381.5400000000878,"lastSeen":381.5000000000879}],["a",[[4],[372]]],["o",{"pose":"swing-ready","left":true,"fire":false,"readyAt":391.6400000000958,"lastSeen":391.56666666676256}],["a",[[5],[374]]],["o",{"pose":"shoot-draw","left":true,"fire":false,"readyAt":387.64000000009264,"lastSeen":387.533333333426}],["a",[[12],[376]]],["o",{"pose":"swing-ready","left":true,"fire":false,"readyAt":395.5733333334323,"lastSeen":395.6000000000991}],["a",[[13],[378]]],["o",{"pose":"swing-ready","left":true,"fire":false,"readyAt":395.17333333343197,"lastSeen":395.1000000000987}],["a",[[15],[380]]],["o",{"pose":"shoot-draw","left":false,"fire":false,"readyAt":385.6066666667577,"lastSeen":385.60000000009114}],["a",[[16],[382]]],["o",{"pose":"swing-ready","left":true,"fire":false,"readyAt":400.0400000001025,"lastSeen":400.0000000001026}],["a",[[21],[384]]],["o",{"pose":"swing-ready","left":true,"fire":false,"readyAt":393.506666666764,"lastSeen":393.366666666764}],["a",[[46],[386]]],["o",{"pose":"shoot-draw","left":true,"fire":false,"readyAt":400.00666666676915,"lastSeen":400.0000000001026}]];
+  const data=[["o",{"game":[1],"firingPlan":[104],"effects":[109],"links":[112]}],["o",{"version":33,"rollState":-1608961415,"gold":310.0100000000113,"wall":900,"lastKeepHitAt":null,"siegeTime":400.0000000001026,"spawned":558,"units":[2],"enemies":[26],"arrows":[51],"nextEnemyId":624,"nextUnitId":23,"ladders":[54],"breaches":[73],"stairRepairs":[74],"masons":[75],"medics":3,"bearers":[82],"patches":[87],"nextLadderId":7,"spawn":3.6145274652455033,"nextBreacherAt":401.0464034725191,"siegeTower":[89],"paused":false,"wallFront":[91],"hospitalBeds":3,"losses":[99],"savedAt":1797612187775,"wardTeam":[100],"assaultGroupCount":91,"attackGroup":null,"assaultLaneCursor":4,"toppled":33,"secureFor":0,"sealed":1,"bowDeployments":41,"climbed":53,"contested":true,"rallyUntil":411.56666666676415,"nextRally":483.56666666676415}],["a",[[3],[4],[5],[6],[7],[8],[9],[10],[11],[12],[13],[14],[15],[16],[18],[19],[20],[21],[22],[23],[24],[25]]],["o",{"id":1,"kind":"archer","level":1,"cooldown":0.06666666666666676,"x":439.59042875926644,"home":55,"y":305,"floor":"wall","stairX":null,"stairTo":null,"hp":12,"inKeepReserve":false,"deploying":false,"recovering":true,"fieldTime":7.499999999999535}],["o",{"id":2,"kind":"archer","level":1,"cooldown":0.10000000000000009,"x":676.1771753937304,"home":131.15384615384616,"y":317.6303250120998,"floor":"wall","stairX":null,"stairTo":null,"hp":17,"inKeepReserve":false,"deploying":false,"recovering":true,"fieldTime":17.566666666666247}],["o",{"id":3,"kind":"archer","level":1,"cooldown":0,"x":822.9744351013829,"home":968.8461538461538,"y":408.5262123424712,"floor":"yard","stairX":null,"stairTo":null,"hp":17,"inKeepReserve":false,"deploying":false,"recovering":true}],["o",{"id":4,"kind":"archer","level":1,"cooldown":0.27000000000000013,"x":806,"home":1045,"y":390.2651162790687,"floor":"yard","stairX":823,"stairTo":"wall","hp":53.900000000000006,"inKeepReserve":false,"deploying":false,"recovering":false,"atHospital":false}],["o",{"id":5,"kind":"sword","level":1,"cooldown":0.6366666666666667,"x":821,"home":205,"y":611,"floor":"yard","stairX":null,"stairTo":null,"hp":49.212499999999935,"recovering":true,"atHospital":true,"bedIndex":0,"hospitalAdmissionOrder":4}],["o",{"id":6,"kind":"sword","level":1,"cooldown":0.2366666666666668,"x":821,"home":895,"y":611,"floor":"yard","stairX":null,"stairTo":null,"hp":27.387500000000006,"recovering":true,"atHospital":true,"bedIndex":1,"hospitalAdmissionOrder":5}],["o",{"id":7,"kind":"archer","level":1,"cooldown":0.43333333333333335,"x":189,"home":892.6923076923077,"y":305,"floor":"wall","stairX":null,"stairTo":null,"hp":12,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"fieldTime":12.63333333333285}],["o",{"id":8,"kind":"archer","level":1,"cooldown":0.5333333333333333,"x":929.7142502840422,"home":207.30769230769232,"y":338.2816869228454,"floor":"wall","stairX":null,"stairTo":null,"hp":12,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"atHospital":false,"fieldTime":14.366666666666177}],["o",{"id":9,"kind":"archer","level":1,"cooldown":0.4700000000000001,"x":419.50062684339554,"home":816.5384615384615,"y":326.7145791856533,"floor":"wall","stairX":null,"stairTo":null,"hp":11.850000000000001,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"fieldTime":22.766666666666506}],["o",{"id":10,"kind":"archer","level":1,"cooldown":0.0033333333333335075,"x":708.3567792863504,"home":283.46153846153845,"y":320.7244421445937,"floor":"wall","stairX":null,"stairTo":null,"hp":14.95,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"fieldTime":21.59999999999978}],["o",{"id":11,"kind":"archer","level":1,"cooldown":0.1033333333333335,"x":212.1562302939996,"home":740.3846153846154,"y":332.61195705445573,"floor":"wall","stairX":null,"stairTo":null,"hp":10.899999999999999,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"atHospital":false,"fieldTime":21.099999999999756}],["o",{"id":12,"kind":"archer","level":1,"cooldown":1.0333333333333332,"x":650.2105263157895,"home":359.61538461538464,"y":320,"floor":"wall","stairX":null,"stairTo":null,"hp":8,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"fieldTime":14.59999999999951}],["o",{"id":13,"kind":"archer","level":1,"cooldown":0.03333333333333343,"x":274,"home":664.2307692307693,"y":386.95310077519395,"floor":"wall","stairX":274,"stairTo":"yard","hp":11,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"atHospital":false}],["o",{"id":14,"kind":"archer","level":1,"cooldown":0.07000000000000017,"x":300.2664001761954,"home":435.7692307692308,"y":350,"floor":"wall","stairX":null,"stairTo":null,"hp":40.900000000000006,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":false,"atHospital":false,"returnFire":[17]}],["a",[]],["o",{"id":15,"kind":"archer","level":1,"cooldown":0.6333333333333333,"x":151,"home":588.0769230769231,"y":305,"floor":"wall","stairX":null,"stairTo":null,"hp":14,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"fieldTime":9.099999999999529}],["o",{"id":16,"kind":"archer","level":1,"cooldown":0.7366666666666667,"x":823,"home":511.9230769230769,"y":403,"floor":"yard","stairX":823,"stairTo":"wall","hp":76,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":false,"atHospital":false}],["o",{"id":17,"kind":"sword","level":1,"cooldown":0.6366666666666667,"x":821,"home":796.4285714285714,"y":611,"floor":"yard","stairX":null,"stairTo":null,"hp":124.54999999999947,"deploying":false,"recovering":true,"atHospital":true,"bedIndex":2,"hospitalAdmissionOrder":3}],["o",{"id":18,"kind":"sword","level":1,"cooldown":0,"x":868.0117578156344,"home":303.57142857142856,"y":338.82887961989155,"floor":"wall","stairX":null,"stairTo":null,"hp":34,"deploying":false,"recovering":true,"fieldTime":19.366666666666337}],["o",{"id":19,"kind":"sword","level":1,"cooldown":0.7033333333333334,"x":866.1905708491736,"home":697.8571428571429,"y":328.55614782309175,"floor":"wall","stairX":null,"stairTo":null,"hp":38,"deploying":false,"recovering":true,"fieldTime":18.433333333332957}],["o",{"id":20,"kind":"sword","level":1,"cooldown":0.5366666666666667,"x":881.3071861553259,"home":402.1428571428571,"y":311.4896515498781,"floor":"wall","stairX":null,"stairTo":null,"hp":35,"deploying":false,"recovering":true,"fieldTime":16.399999999999523}],["o",{"id":21,"kind":"sword","level":1,"cooldown":0.40900000000000003,"x":806,"home":599.2857142857142,"y":390.2651162790687,"floor":"yard","stairX":823,"stairTo":"wall","hp":122.84999999999998,"deploying":false,"recovering":false,"atHospital":false}],["o",{"id":22,"kind":"sword","level":1,"cooldown":0.20900000000000007,"x":402.8402738868974,"home":500.7142857142857,"y":331.6665173104497,"floor":"wall","stairX":null,"stairTo":null,"hp":36.900000000000006,"deploying":false,"recovering":true,"fieldTime":24.966666666666615}],["a",[[27],[28],[29],[30],[31],[32],[33],[34],[35],[36],[37],[38],[39],[40],[41],[42],[43],[44],[45],[46],[47],[48],[49],[50]]],["o",{"role":"infantry","x":823,"spawnX":554.672652767226,"destination":578.4444777948781,"y":378.5599999999991,"hp":27,"max":39,"stage":"stair","time":2.1333333333333337,"ladderId":2,"id":584,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":389.33333333342745,"landingX":628.2105263157895,"stairX":823,"targetUnitId":21,"lastMeleeAt":395.63333333343246}],["o",{"role":"infantry","x":373.279950917498,"spawnX":272.1680110197514,"destination":254.1875769438222,"y":331.536260039344,"hp":13,"max":39,"stage":"wall","time":0.4666666666666647,"ladderId":1,"id":587,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":395.5333333334324,"landingX":483.7894736842106,"stairX":274,"targetUnitId":null,"lastMeleeAt":396.80000000010006}],["o",{"role":"infantry","x":376.0511879789255,"spawnX":222.38524385397324,"destination":239.33147496259772,"y":333.44383541094885,"hp":39,"max":39,"stage":"wall","time":2.3,"ladderId":1,"id":588,"shieldLeaderId":587,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":397.46666666676725,"landingX":483.7894736842106,"stairX":274,"targetUnitId":null,"lastMeleeAt":399.0000000001018}],["o",{"role":"infantry","x":373.0461748377658,"spawnX":258.8485486933496,"destination":261.64064133469947,"y":333.9973406009906,"hp":39,"max":39,"stage":"wall","time":1.399999999999999,"ladderId":1,"id":589,"shieldLeaderId":587,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":396.5000000000998,"landingX":483.7894736842106,"stairX":274,"targetUnitId":null,"lastMeleeAt":398.06666666676773}],["o",{"role":"infantry","x":813.7370113589603,"spawnX":401.18183639505884,"destination":389.7373229898513,"y":348.22799352665334,"hp":39,"max":39,"stage":"wall","time":0.25,"ladderId":2,"id":598,"towerApproach":false,"carrier":false,"testCount":true,"landedAt":396.40000000009974,"landingX":628.2105263157895,"stairX":823,"targetUnitId":null}],["o",{"role":"infantry","x":823,"spawnX":471.13997375206094,"destination":471.4044218518306,"y":374.7519999999992,"hp":39,"max":39,"stage":"stair","time":0.25,"ladderId":2,"id":599,"towerApproach":false,"carrier":false,"testCount":true,"landedAt":394.8333333334318,"landingX":628.2105263157895,"stairX":823,"targetUnitId":null}],["o",{"role":"infantry","x":823,"spawnX":1019.5014952332713,"destination":1044,"y":383.0026666666656,"hp":39,"max":39,"stage":"stair","time":0.6666666666666646,"ladderId":5,"id":601,"towerApproach":false,"carrier":false,"testCount":true,"landedAt":393.30000000009727,"landingX":980.2105263157895,"stairX":823,"targetUnitId":21,"lastMeleeAt":398.36666666676797}],["o",{"role":"infantry","x":823,"spawnX":1049.3206688780338,"destination":1044,"y":383.0026666666656,"hp":39,"max":39,"stage":"stair","time":1.0666666666666647,"ladderId":4,"id":603,"towerApproach":false,"carrier":false,"testCount":true,"landedAt":393.7000000000976,"landingX":980.2105263157895,"stairX":823,"targetUnitId":21,"lastMeleeAt":398.7666666667683}],["o",{"role":"infantry","x":823,"spawnX":935.2519491697196,"destination":963.2998576835264,"y":384.2651162790687,"hp":24,"max":39,"stage":"stair","time":0.499999999999998,"ladderId":null,"id":604,"towerApproach":false,"stairX":823,"targetUnitId":21,"lastMeleeAt":398.20000000010117}],["o",{"role":"infantry","x":278.2664001761954,"spawnX":43.88072407618165,"destination":56,"y":340.2788932508923,"hp":39,"max":39,"stage":"wall","time":1.4999999999999993,"ladderId":3,"id":609,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":395.90000000009934,"landingX":131.78947368421052,"stairX":274,"targetUnitId":14,"lastMeleeAt":399.20000000010197}],["o",{"role":"infantry","x":758.7662009757986,"spawnX":579.5280986032449,"destination":596.12490471825,"y":337.7120968092044,"hp":39,"max":39,"stage":"wall","time":0.25,"ladderId":2,"id":610,"towerApproach":false,"carrier":false,"testCount":true,"landedAt":397.46666666676725,"landingX":628.2105263157895,"stairX":823,"targetUnitId":null}],["o",{"role":"infantry","x":708.9489040660583,"spawnX":591.5548092395533,"destination":586.2862485222053,"y":328.18206540901645,"hp":39,"max":39,"stage":"wall","time":0.25,"ladderId":2,"id":611,"shieldLeaderId":610,"towerApproach":false,"carrier":false,"testCount":true,"landedAt":398.4333333334347,"landingX":628.2105263157895,"stairX":823,"targetUnitId":null}],["o",{"role":"infantry","x":629.7476709219713,"spawnX":605.5848712583072,"destination":632.054118070472,"y":310,"hp":39,"max":39,"stage":"climb","time":4.533333333333327,"ladderId":2,"id":612,"shieldLeaderId":610,"towerApproach":false,"carrier":false}],["o",{"role":"infantry","x":659.131607156318,"spawnX":637.3998698618263,"destination":634.4791578760371,"y":317.4925764111825,"hp":39,"max":39,"stage":"wall","time":0.25,"ladderId":2,"id":613,"towerApproach":false,"carrier":false,"testCount":true,"landedAt":399.4000000001021,"landingX":628.2105263157895,"stairX":823,"targetUnitId":null}],["o",{"role":"infantry","x":122.04046930272169,"spawnX":300.1988500726875,"destination":322.56994742224924,"y":310,"hp":39,"max":39,"stage":"climb","time":3.7999999999999963,"ladderId":3,"id":614,"towerApproach":false,"carrier":false}],["o",{"role":"infantry","x":131.5671167518836,"spawnX":230.79949873136357,"destination":236.8627938065678,"y":310,"hp":39,"max":39,"stage":"climb","time":4.7666666666666595,"ladderId":3,"id":615,"towerApproach":false,"carrier":false}],["o",{"role":"infantry","x":477.34171946364916,"spawnX":377.833694076119,"destination":338.70675997524523,"y":310,"hp":39,"max":39,"stage":"climb","time":4.066666666666662,"ladderId":1,"id":616,"towerApproach":false,"carrier":false}],["o",{"role":"archer","x":775.7917355231475,"spawnX":775.7917355231475,"destination":775.7917355231475,"y":157.30902160145342,"hp":39,"max":39,"stage":"volley","time":1.8833333333333329,"ladderId":null,"id":618,"shootingLine":157.30902160145342,"withoutTarget":0,"aimedUnitId":14,"aimedUntil":404.0333333334358,"shots":2}],["o",{"role":"archer","x":839.7917355231475,"spawnX":839.7917355231475,"destination":839.7917355231475,"y":169.30902160145342,"hp":39,"max":39,"stage":"volley","time":0.21666666666666368,"ladderId":null,"id":619,"shootingLine":169.30902160145342,"withoutTarget":0,"aimedUnitId":22,"aimedUntil":402.3666666667678,"shots":1}],["o",{"role":"archer","x":807.7917355231475,"spawnX":807.7917355231475,"destination":807.7917355231475,"y":163.30902160145342,"hp":39,"max":39,"stage":"volley","time":0.016666666666663707,"ladderId":null,"id":617,"shootingLine":163.30902160145342,"withoutTarget":0,"aimedUnitId":22,"aimedUntil":402.16666666676764,"shots":1}],["o",{"role":"infantry","x":820.289364332455,"spawnX":841.5520450093784,"destination":836.814845875185,"y":212.94347658220528,"hp":39,"max":39,"stage":"approach","time":0,"ladderId":6,"id":620,"towerApproach":false}],["o",{"role":"infantry","x":803.4296389018846,"spawnX":826.9122860738541,"destination":857.4216049052309,"y":174.69432545433463,"hp":39,"max":39,"stage":"approach","time":0,"ladderId":6,"id":621,"towerApproach":false}],["o",{"role":"infantry","x":709.1402756158653,"spawnX":749.9428447152488,"destination":785.8857240684331,"y":134.34746933770128,"hp":39,"max":39,"stage":"approach","time":0,"ladderId":2,"id":622,"towerApproach":false}],["o",{"role":"infantry","x":870.5276623187045,"spawnX":861.8263077693525,"destination":868.79992545438,"y":104.86166275549147,"hp":39,"max":39,"stage":"approach","time":0,"ladderId":null,"id":623,"towerApproach":true}],["a",[[52],[53]]],["o",{"hostile":true,"targetId":14,"shooterId":618,"expectedDamage":1.56,"damage":0,"x":775.7917355231475,"y":153.30902160145342,"toX":283.57787303082796,"toY":303.8158328262065,"fromScreenX":758.9917355231476,"fromScreenY":86.55897670512397,"offsetX":-16.688527145367466,"offsetY":-41.1841671737935,"arc":41,"life":0.41333333333333333,"duration":0.58,"toScreenX":283.57787303082796,"toScreenY":193.3158328262065}],["o",{"hostile":false,"targetId":604,"expectedDamage":14.9,"damage":7,"quality":"glancing","x":823,"y":399,"toX":823,"toY":379.2651162790687,"fromScreenX":842,"fromScreenY":339,"offsetX":0,"offsetY":0,"arc":2.0608372093024423,"life":0.14666666666666667,"duration":0.18,"toScreenX":823,"toScreenY":316.0999999999976}],["a",[[55],[58],[61],[64],[67],[70]]],["o",{"id":1,"x":462.00000000000006,"y":257,"destination":462.00000000000006,"state":"raised","crew":[56],"raisedAt":385.5666666667578,"fall":0,"hoistedAt":384.76666666675715,"push":[57]}],["a",[]],["o",{"unitId":null,"helperId":null,"progress":0,"blocked":false,"ready":0,"leftId":22,"rightId":null}],["o",{"id":2,"x":638,"y":257,"destination":638,"state":"raised","crew":[59],"raisedAt":370.7000000000793,"fall":0,"hoistedAt":370.0000000000787,"push":[60]}],["a",[]],["o",{"unitId":null,"helperId":null,"progress":0,"blocked":true,"leftId":null,"rightId":19,"ready":0}],["o",{"id":3,"x":110,"y":257,"destination":110,"state":"raised","crew":[62],"raisedAt":379.0000000000859,"fall":0,"hoistedAt":377.70000000008486,"push":[63]}],["a",[]],["o",{"unitId":null,"helperId":null,"progress":0,"blocked":false,"ready":0,"leftId":22,"rightId":null}],["o",{"id":4,"x":990,"y":257,"destination":990,"state":"raised","crew":[65],"raisedAt":365.3666666667417,"fall":0,"hoistedAt":363.00000000007316,"push":[66]}],["a",[]],["o",{"unitId":null,"helperId":null,"progress":0,"blocked":false,"leftId":null,"rightId":5,"ready":0}],["o",{"id":5,"x":990,"y":257,"destination":990,"state":"raised","crew":[68],"raisedAt":370.2000000000789,"fall":0,"hoistedAt":368.9666666667446,"push":[69]}],["a",[]],["o",{"unitId":null,"helperId":null,"progress":0,"blocked":false,"leftId":null,"rightId":6,"ready":0}],["o",{"id":6,"x":814,"y":257,"destination":814,"state":"raised","crew":[71],"hoistedAt":360.8000000000714,"raisedAt":366.83333333340954,"push":[72]}],["a",[]],["o",{"unitId":null,"helperId":null,"progress":0,"blocked":true,"leftId":null,"rightId":20,"ready":0}],["a",[]],["a",[]],["a",[[76],[77],[80],[81]]],["o",{"x":222,"y":570,"role":"builder","carrying":false,"job":null,"building":false,"atSite":false,"jobPosition":0,"hammerStarted":128.66666666666194}],["o",{"x":101,"y":553,"role":"carrier","carrying":false,"job":null,"dock":[78],"cartDirection":-1,"stop":[79],"deliveredAt":128.6333333333286}],["o",{"x":93,"y":399}],["o",{"x":148,"y":410.26315789473676}],["o",{"x":249,"y":570,"role":"builder","carrying":false,"job":null,"building":false,"atSite":false}],["o",{"x":167,"y":553,"role":"carrier","carrying":false,"job":null}],["a",[[83],[84],[85],[86]]],["o",{"x":821.5489716164227,"y":587.6047978091588,"floor":"yard","stairX":null,"stairTo":null,"patientId":18,"carrying":false}],["o",{"x":821.0059379078668,"y":610.7474589790567,"floor":"yard","stairX":null,"stairTo":null,"patientId":null,"carrying":false}],["o",{"x":274,"y":386.95310077519395,"floor":"wall","stairX":274,"stairTo":"yard","patientId":13,"carrying":true,"pickupTimeLeft":17.566666666666247}],["o",{"x":822.9744351013829,"y":408.5262123424712,"floor":"yard","stairX":null,"stairTo":null,"patientId":3,"carrying":true,"pickupTimeLeft":17.899999999999597}],["a",[[88]]],["o",{"x":56}],["o",{"x":891.0000000000001,"y":257,"stage":"assault","hp":30.529999999993684,"fireShots":6,"ignitedAt":360.93333333340485,"firstFireSite":0,"fireHits":[90],"bridgeAt":369.1333333334114,"nextEntry":390.13333333342723,"halfBurnedAt":384.3666666667568}],["a",[360.93333333340485,362.50000000007276,366.06666666674226,366.2000000000757,370.766666666746]],["o",{"lanes":[92]}],["a",[[93],[94],[95],[96],[97],[98]]],["o",{"x":125.60337157982457,"weight":18}],["o",{"x":278.2664001761954,"weight":4}],["o",{"x":420.1928641202705,"weight":22}],["o",{"x":658.1205857669821,"weight":18.938208987200486}],["o",{"x":825.0409635970788,"weight":24.09322145191621}],["o",{"x":996,"weight":4}],["o",{"field":0,"hospital":0}],["a",[[101],[102],[103]]],["o",{"x":906,"y":509,"phase":177.1600000000004,"kneel":1,"time":400.0000000001026,"patientId":5,"moving":false,"via":null,"left":false,"visible":true}],["o",{"x":1016,"y":509,"phase":155.26000000000022,"kneel":1,"time":400.0000000001026,"patientId":17,"moving":false,"via":null,"left":false,"visible":true}],["o",{"x":961,"y":509,"phase":66.53800000000845,"kneel":1,"time":400.0000000001026,"patientId":6,"moving":false,"via":null,"left":false,"visible":true}],["o",{"posts":[105],"delay":0.28333333333333277,"roster":[106],"reserves":[107],"standby":[108]}],["m",[[[16],303],[[6],987],[[19],645]]],["a",[[6],[16],[19]]],["m",[]],["m",[]],["a",[[110],[111]]],["o",{"sparks":true,"x":814.5,"screenImpactY":319.88947368420816,"life":0.006666666666666696}],["o",{"fallen":true,"kick":0,"kind":"raider","x":823,"y":325.5999999999976,"scale":1.5,"high":false,"left":false,"life":0.4966666666666667}],["a",[[113],[114],[117],[118],[119],[120],[121],[152],[169],[172],[175],[222],[231],[240],[241],[250],[299],[300],[301],[368]]],["a",[]],["a",[[115]]],["a",[[15],[116]]],["o",{"target":[27],"x":505.7894736842106}],["a",[]],["a",[]],["a",[]],["a",[]],["a",[[122],[124],[126],[128],[130],[132],[134],[136],[138],[140],[142],[144],[146],[148],[150]]],["a",[[28],[123]]],["o",{"x":0,"y":0}],["a",[[29],[125]]],["o",{"x":9.848708365319903,"y":3.517395844757108}],["a",[[30],[127]]],["o",{"x":-6.237963028689206,"y":2.7140426649654397}],["a",[[31],[129]]],["o",{"x":0,"y":0}],["a",[[36],[131]]],["o",{"x":0,"y":0}],["a",[[37],[133]]],["o",{"x":0,"y":0}],["a",[[38],[135]]],["o",{"x":0,"y":0}],["a",[[40],[137]]],["o",{"x":0,"y":0}],["a",[[44],[139]]],["o",{"x":0,"y":0}],["a",[[45],[141]]],["o",{"x":0,"y":0}],["a",[[46],[143]]],["o",{"x":0,"y":0}],["a",[[47],[145]]],["o",{"x":0,"y":0}],["a",[[48],[147]]],["o",{"x":-2.8255220236561804,"y":0.07894580664752088}],["a",[[49],[149]]],["o",{"x":0,"y":0}],["a",[[50],[151]]],["o",{"x":0,"y":0}],["a",[[153],[155],[157],[159],[161],[163],[165],[167]]],["a",[[7],[154]]],["o",{"type":"block","time":379.1666666667527,"left":true}],["a",[[8],[156]]],["o",{"type":"block","time":382.1333333334217,"left":true}],["a",[[20],[158]]],["o",{"type":"block","time":376.86666666675086,"left":true}],["a",[[21],[160]]],["o",{"type":"block","time":393.40000000009735,"left":true}],["a",[[22],[162]]],["o",{"type":"block","time":392.4666666667633,"left":true}],["a",[[23],[164]]],["o",{"type":"block","time":390.4333333334283,"left":false}],["a",[[24],[166]]],["o",{"type":"block","time":398.36666666676797,"left":false}],["a",[[25],[168]]],["o",{"type":"block","time":399.0000000001018,"left":false}],["a",[[170]]],["a",[[35],[171]]],["o",{"time":399.36666666676877,"kick":0.24,"fatal":false,"critical":false}],["a",[[173],[174]]],["a",[[45],[16]]],["a",[[46],[16]]],["a",[[176],[179],[182],[184],[186],[188],[190],[192],[194],[196],[198],[200],[202],[204],[206],[208],[210],[212],[214],[216],[218],[220]]],["a",[[6],[177]]],["o",{"via":[178],"floor":"yard","goal":987,"at":395.30000000009886}],["o",{"x":823}],["a",[[8],[180]]],["o",{"via":[181],"floor":"yard","goal":550,"at":131.43333333332845}],["o",{"x":274}],["a",[[9],[183]]],["o",{"via":[181],"floor":"yard","goal":113,"at":3.2333333333333316}],["a",[[10],[185]]],["o",{"via":[178],"floor":"yard","goal":911,"at":348.2666666667281}],["a",[[11],[187]]],["o",{"via":[181],"floor":"yard","goal":227,"at":28.73333333333392}],["a",[[12],[189]]],["o",{"via":[178],"floor":"yard","goal":569,"at":42.200000000000166}],["a",[[13],[191]]],["o",{"via":[181],"floor":"yard","goal":151,"at":267.1333333333302}],["a",[[14],[193]]],["o",{"via":[181],"floor":"yard","goal":379,"at":71.23333333333186}],["a",[[15],[195]]],["o",{"via":[178],"floor":"yard","goal":493,"at":351.80000000006424}],["a",[[16],[197]]],["o",{"via":[181],"floor":"yard","goal":189,"at":275.8333333333371}],["a",[[18],[199]]],["o",{"via":[181],"floor":"yard","goal":37,"at":111.23333333332958}],["a",[[19],[201]]],["o",{"via":[178],"floor":"yard","goal":645,"at":398.1666666667678}],["a",[[20],[203]]],["o",{"via":[178],"floor":"yard","goal":892.6666666666666,"at":130.89999999999515}],["a",[[21],[205]]],["o",{"via":[178],"floor":"yard","goal":678.5,"at":144.39999999999438}],["a",[[22],[207]]],["o",{"via":[178],"floor":"yard","goal":550,"at":158.89999999999355}],["a",[[23],[209]]],["o",{"via":[178],"floor":"yard","goal":635.6666666666666,"at":168.399999999993}],["a",[[24],[211]]],["o",{"via":[178],"floor":"yard","goal":707.2794464484255,"at":396.4333333334331}],["a",[[25],[213]]],["o",{"via":[178],"floor":"yard","goal":871.25,"at":183.89999999999213}],["a",[[83],[215]]],["o",{"via":[178],"floor":"yard","goal":868.0117578156344,"at":400.0000000001026}],["a",[[84],[217]]],["o",{"via":[178],"floor":"wall","goal":821,"at":393.96666666676447}],["a",[[85],[219]]],["o",{"via":[181],"floor":"wall","goal":821,"at":397.8333333334342}],["a",[[86],[221]]],["o",{"via":[178],"floor":"wall","goal":821,"at":396.8333333334334}],["a",[[223],[225],[227],[229]]],["a",[[83],[224]]],["o",{"x":821.0059379078668,"y":610.7474589790567,"time":399.2333333334353}],["a",[[84],[226]]],["o",{"x":821.0059379078668,"y":610.7474589790567,"time":399.70000000010236}],["a",[[85],[228]]],["o",{"x":505.7894736842106,"y":305,"time":394.0333333334312}],["a",[[86],[230]]],["o",{"x":875.1176286836208,"y":305,"time":395.63333333343246}],["a",[[232],[234],[235],[237],[238]]],["a",[[21],[233]]],["o",{"role":"infantry","x":823,"spawnX":991.2770939077716,"destination":955.4189505059737,"y":384.2651162790687,"hp":-13,"max":39,"stage":"stair","time":0.8333333333333313,"ladderId":4,"id":577,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":388.33333333342665,"landingX":980.2105263157895,"stairX":823,"targetUnitId":21,"lastMeleeAt":398.3333333334346}],["a",[[22],[233]]],["a",[[23],[236]]],["o",{"role":"infantry","x":895.3071861553259,"spawnX":1001.7101285514888,"destination":989.4016736742575,"y":329.4896515498781,"hp":-13,"max":39,"stage":"wall","time":1.099999999999998,"ladderId":5,"id":576,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":387.4000000000926,"landingX":980.2105263157895,"stairX":823,"targetUnitId":19,"lastMeleeAt":388.40000000009337}],["a",[[24],[28]]],["a",[[25],[239]]],["o",{"role":"infantry","x":282.15165539775285,"spawnX":189.16955235926434,"destination":155.49527860619128,"y":327.20770142494814,"hp":-2,"max":39,"stage":"wall","time":1.399999999999999,"ladderId":3,"id":608,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":394.9333333334319,"landingX":131.78947368421052,"stairX":274,"targetUnitId":14,"lastMeleeAt":398.40000000010133}],["a",[]],["a",[[242],[243],[244],[245],[246],[247],[248],[249]]],["a",[[7],742.75]],["a",[[8],485.75]],["a",[[20],357.25]],["a",[[21],871.25]],["a",[[22],999.75]],["a",[[23],100.25]],["a",[[24],614.25]],["a",[[25],228.75]],["a",[[251],[253],[255],[257],[259],[261],[263],[265],[267],[269],[271],[273],[275],[277],[279],[281],[283],[285],[287],[289],[291],[293],[295],[297]]],["a",[[3],[252]]],["o",{"time":378.96666666675253,"left":false,"ranged":true}],["a",[[4],[254]]],["o",{"time":391.56666666676256,"left":true}],["a",[[5],[256]]],["o",{"time":387.2333333334258,"left":true,"ranged":true}],["a",[[6],[258]]],["o",{"time":400.0000000001026,"left":false}],["a",[[7],[260]]],["o",{"time":379.13333333341933,"left":true}],["a",[[8],[262]]],["o",{"time":382.10000000008836,"left":true}],["a",[[10],[264]]],["o",{"time":388.36666666676,"left":false}],["a",[[11],[266]]],["o",{"time":396.7666666667667,"left":false}],["a",[[12],[268]]],["o",{"time":395.6000000000991,"left":true}],["a",[[13],[270]]],["o",{"time":395.1000000000987,"left":true}],["a",[[14],[272]]],["o",{"time":388.5333333334268,"left":true}],["a",[[15],[274]]],["o",{"time":379.36666666675285,"left":false,"ranged":true}],["a",[[16],[276]]],["o",{"time":400.0000000001026,"left":true}],["a",[[19],[278]]],["o",{"time":400.0000000001026,"left":false,"ranged":true}],["a",[[20],[280]]],["o",{"time":376.80000000008414,"left":true}],["a",[[21],[282]]],["o",{"time":393.366666666764,"left":true}],["a",[[22],[284]]],["o",{"time":392.2666666667631,"left":true}],["a",[[23],[286]]],["o",{"time":390.40000000009496,"left":false}],["a",[[24],[288]]],["o",{"time":400.0000000001026,"left":false}],["a",[[25],[290]]],["o",{"time":398.96666666676845,"left":false}],["a",[[27],[292]]],["o",{"time":395.6000000000991,"left":false}],["a",[[28],[294]]],["o",{"time":398.96666666676845,"left":true}],["a",[[35],[296]]],["o",{"time":400.0000000001026,"left":true}],["a",[[36],[298]]],["o",{"time":400.0000000001026,"left":false}],["a",[]],["a",[]],["a",[[302],[304],[306],[308],[310],[312],[314],[316],[318],[320],[322],[324],[326],[328],[330],[332],[334],[336],[338],[340],[342],[344],[346],[348],[350],[352],[354],[356],[358],[360],[362],[364],[366]]],["a",[[3],[303]]],["o",{"pose":"shoot","until":380.6666666667537,"left":false}],["a",[[4],[305]]],["o",{"pose":"swing","until":390.76666666676175,"left":true}],["a",[[5],[307]]],["o",{"pose":"shoot","until":386.13333333342473,"left":false}],["a",[[6],[309]]],["o",{"pose":"swing","until":399.7000000001022,"left":false}],["a",[[7],[311]]],["o",{"pose":"swing","until":379.1000000000858,"left":true}],["a",[[8],[313]]],["o",{"pose":"swing","until":381.6666666667545,"left":true}],["a",[[9],[315]]],["o",{"pose":"shoot","until":386.1666666667581,"left":true}],["a",[[10],[317]]],["o",{"pose":"shoot","until":388.0000000000929,"left":false}],["a",[[11],[319]]],["o",{"pose":"swing","until":396.66666666676645,"left":false}],["a",[[12],[321]]],["o",{"pose":"swing","until":395.0333333334318,"left":true}],["a",[[13],[323]]],["o",{"pose":"swing","until":394.6333333334315,"left":true}],["a",[[14],[325]]],["o",{"pose":"swing","until":388.7333333334268,"left":true}],["a",[[15],[327]]],["o",{"pose":"shoot","until":384.7333333334236,"left":false}],["a",[[16],[329]]],["o",{"pose":"swing","until":399.50000000010203,"left":true}],["a",[[18],[331]]],["o",{"pose":"shoot","until":382.8333333334221,"left":true}],["a",[[19],[333]]],["o",{"pose":"shoot","until":400.16666666676923,"left":false}],["a",[[20],[335]]],["o",{"pose":"swing","until":376.80000000008397,"left":true}],["a",[[21],[337]]],["o",{"pose":"swing","until":391.066666666762,"left":false}],["a",[[22],[339]]],["o",{"pose":"swing","until":392.4666666667631,"left":true}],["a",[[23],[341]]],["o",{"pose":"swing","until":390.26666666676135,"left":false}],["a",[[24],[343]]],["o",{"pose":"swing","until":400.00000000010243,"left":false}],["a",[[25],[345]]],["o",{"pose":"swing","until":398.7666666667681,"left":false}],["a",[[27],[347]]],["o",{"pose":"swing","until":395.83333333343245,"left":false}],["a",[[28],[349]]],["o",{"pose":"swing","until":397.00000000010004,"left":true}],["a",[[29],[351]]],["o",{"pose":"swing","until":399.2000000001018,"left":true}],["a",[[30],[353]]],["o",{"pose":"swing","until":398.2666666667677,"left":true}],["a",[[33],[355]]],["o",{"pose":"swing","until":398.56666666676796,"left":true}],["a",[[34],[357]]],["o",{"pose":"swing","until":398.9666666667683,"left":true}],["a",[[35],[359]]],["o",{"pose":"swing","until":398.40000000010116,"left":true}],["a",[[36],[361]]],["o",{"pose":"swing","until":399.40000000010195,"left":false}],["a",[[44],[363]]],["o",{"pose":"shoot","until":400.0333333334358,"left":true}],["a",[[45],[365]]],["o",{"pose":"shoot","until":398.3666666667678,"left":true}],["a",[[46],[367]]],["o",{"pose":"shoot","until":398.16666666676764,"left":true}],["a",[[369],[371],[373],[375],[377],[379],[381],[383],[385]]],["a",[[3],[370]]],["o",{"pose":"shoot-draw","left":false,"fire":false,"readyAt":381.5400000000878,"lastSeen":381.5000000000879}],["a",[[4],[372]]],["o",{"pose":"swing-ready","left":true,"fire":false,"readyAt":391.6400000000958,"lastSeen":391.56666666676256}],["a",[[5],[374]]],["o",{"pose":"shoot-draw","left":true,"fire":false,"readyAt":387.64000000009264,"lastSeen":387.533333333426}],["a",[[12],[376]]],["o",{"pose":"swing-ready","left":true,"fire":false,"readyAt":395.5733333334323,"lastSeen":395.6000000000991}],["a",[[13],[378]]],["o",{"pose":"swing-ready","left":true,"fire":false,"readyAt":395.17333333343197,"lastSeen":395.1000000000987}],["a",[[15],[380]]],["o",{"pose":"shoot-draw","left":false,"fire":false,"readyAt":385.6066666667577,"lastSeen":385.60000000009114}],["a",[[16],[382]]],["o",{"pose":"swing-ready","left":true,"fire":false,"readyAt":400.0400000001025,"lastSeen":400.0000000001026}],["a",[[21],[384]]],["o",{"pose":"swing-ready","left":true,"fire":false,"readyAt":393.506666666764,"lastSeen":393.366666666764}],["a",[[46],[386]]],["o",{"pose":"shoot-draw","left":true,"fire":false,"readyAt":400.00666666676915,"lastSeen":400.0000000001026}]];
   const nodes=data.map(([tag])=>tag==='m'?new Map():tag==='a'?[]:{});
   const read=v=>Array.isArray(v)?nodes[v[0]]:v;
   data.forEach(([tag,entry],i)=>{
@@ -9571,6 +9845,7 @@ function rescuePosition() {
   return nodes[0];
 }
 function startRescue(){
+  playCommand(suspended?'retry':'rescue');
   if(!suspended) {
     save();
     suspended={game,firingPlan,effects,links:[],history:historyFrames.splice(0)};
@@ -9581,6 +9856,7 @@ function startRescue(){
 }
 function leaveRescue(){
   if(!suspended)return;
+  playCommand('retreatView');
   const siege=suspended;
   suspended=null;
   historyFrames.splice(0,historyFrames.length,...siege.history);
@@ -9591,64 +9867,58 @@ get('rescue').onclick=()=>suspended?leaveRescue():startRescue();
 get('again').onclick=startRescue;
 
 for(const kind of ['pitch','care','repair'])get(kind).onclick=()=>issueOrder(kind);
+// The three supply orders spend the same cooldown. Rally has its own clock.
+// Numerical badges show workloads at rest, or seconds of the active effect.
+function updateAction(id,alive,active,count,description){
+  const rally=id==='rally';
+  const price=rally?rallyCost:supplyCost,interval=rally?rallyCooldown:supplyInterval;
+  const until=(rally?game.nextRally:game.nextOrder)??0;
+  const remaining=Math.max(0,until-game.siegeTime);
+  const cooling=remaining>0;
+  const el=get(id);
+  el.disabled=!alive||(rally?cooling||game.gold<price:!orderAvailable(id));
+  el.dataset.cooling=String(cooling&&alive);
+  el.dataset.active=String(!!active&&alive);
+  el.style.setProperty('--fill',cooling&&alive?String(clamp(1-remaining/interval)):'0');
+  const time=cooling?Math.ceil(remaining):interval;
+  setText(get(id+'-clock'),time+'s');
+  setText(get(id+'-badge'),!alive?'':active?(id==='pitch'?'✓':Math.ceil(active)+'s'):count?String(count):'');
+  const label={pitch:'Load fire pot',repair:'Rush repairs',care:'Rush care',rally:'Rally the guard'}[id];
+  const state=!alive?'Siege ended':active?(id==='pitch'?'Fire pot selected':Math.ceil(active)+' seconds active'):description;
+  el.setAttribute('aria-label',[label,price+' gold',(rally?'':'shared ')+interval+' second cooldown',
+    cooling?'available again in '+time+' seconds':'',state].filter(Boolean).join(', '));
+}
 function updateCommands(alive){
   get('aim-warning').hidden=!alive||Date.now()>=aimNoticeUntil;
-  const ready=loaded();
-  const t=game.siegeTime;
-  const left=Math.max(0,Math.ceil((game.nextShot??0)-t-1e-8));
-  const wait=Math.max(0,Math.ceil((game.nextOrder??0)-t));
+  const t=game.siegeTime,ready=loaded(),ammo=game.pitchLoaded?'Fire pot':'Stone';
+  const locked=alive&&!!game.fireOrder;
   const button=get('shot-panel');
-  const impact=game.impact;
+  button.disabled=!locked;
+  canvas.dataset.loaded=String(ready);
+  canvas.dataset.locked=String(locked);
+  setText(get('shot-hint'),locked?'Locked':'No lock');
+  button.setAttribute('aria-label',locked?'Cancel shot, keep ammunition':'Cancel shot, no queued target');
+  const shot=sightRound(game.fireOrder||null);
+  const readout=get('shot-readout');
+  readout.dataset.ready=String(ready);
+  const reload=game.roundChange?'Loading pot':ammo;
+  setText(readout,!alive?'Siege ended':!ready?reload+' · '+shot.seconds+'s':locked?ammo+' · Locked':ammo+' ready');
+  const report=get('hit-report'),impact=game.impact;
   const recent=impact && t-impact.at<4;
-  const armed=game.pitchLoaded;
-  const age=cycleAge(),gun=sightline(),order=game.fireOrder;
-  const goal=order||aimPoint;
-  const turning=goal&&!samePlace(gun,goal);
-  const travel=gun.travel;
-  const seconds=turning?(samePlace(travel,goal)?travel.duration-travel.elapsed:travelSeconds(gun,goal)):0;
-  const ammo=armed?'Fire pot':'Stone';
-  const centring=age>=rackTurnAt && age<crewClearAt && Math.abs(gun.x-fieldCenter)>.01;
-  const crewAction=age<.75?'Shot in flight':centring?'Centring':crewClock(age)<7.42?'Winding back':age<crewClearAt?'Loading '+ammo.toLowerCase():turning?'Aiming':ammo+' seated';
-  const buttonActive=!!order&&alive;
-  button.dataset.armed=String(!!armed);
-  button.dataset.loaded=canvas.dataset.loaded=String(ready);
-  button.dataset.locked=canvas.dataset.locked=String(buttonActive);
-  button.disabled=!buttonActive;
-  button.title=buttonActive?'Cancel the locked shot (Esc)':'Left-click or tap outside the wall to lock a shot. Right-click to load a fire pot.';
-  button.style.setProperty('--ready',100*clamp(1-((game.nextShot??0)-t)/reloadTime)+'%');
-  const changing=game.roundChange;
-  const title=changing&&alive?(order?'Target locked':changing.elapsed?'Loading fire pot':'Centring'):
-    !alive?'Keep lost':order?(game.paused?'Target locked':!ready?'Locked · '+left+'s':turning?'Locked · '+seconds.toFixed(1)+'s':'Target locked'):
-    !ready?'Reloading · '+left+'s':turning?'Aiming · '+seconds.toFixed(1)+'s':armed?'Fire pot ready':'Catapult ready';
-  const hint=!alive?'Siege ended':order?ammo+' · Tap to cancel':
-    changing?'Swapping stone':!ready?crewAction:turning?'Tap to lock a shot':'Aim beyond the wall';
-  setText(get('shot-title'),title);
-  setText(get('shot-hint'),hint);
-  setText(get('supply-note'),!alive?'Orders closed':wait?'Next order in '+wait+'s · 60 gold':'60 gold per order · One every 18s');
-  const report=get('hit-report');
-  const feedback=recent?[impact.struckTower?'Tower hit':'',impact.count?impact.count+(impact.count===1?' raider hit':' raiders hit'):''].filter(Boolean).join(' · '):'';
+  const feedback=recent?[impact.struckTower?'Tower hit':'',impact.count?tally(impact.count,'raider hit','raiders hit'):''].filter(Boolean).join(' · '):'';
   report.dataset.hit=String(!!feedback);
-  const score=(game.shotKills??0)+(game.shotKills===1?' catapult kill':' catapult kills');
-  const fired=game.shots+(game.shots===1?' shot':' shots');
-  setText(report,recent?(feedback||'Shot missed'):game.shots?score+' · '+fired:'Stones are free · 10s reload');
+  setText(report,recent?(feedback||'Shot missed'):game.shots?tally(game.shotKills,'catapult kill')+' · '+tally(game.shots,'shot'):'Free stones · 10s reload');
   const injured=game.units.filter(u=>u.recovering&&!u.dead).length;
   const sites=game.breaches.filter(b=>!b.closing).length+game.stairRepairs.length;
-  const potStatus=wait?'Supply cooldown, '+wait+(wait===1?' second':' seconds')+' remaining':
-    orderAvailable('pitch')?'Fire pot available to order':
-    alive&&!armed?'Fire pot requires '+supplyCost+' gold':'';
-  const describedAmmo=ammo+(ready?' loaded':' loading')+(potStatus?'. '+potStatus:'');
+  const left=key=>orderActive(key)?game.orderUntil-t:0;
+  updateAction('pitch',alive,game.pitchLoaded,0,'Burns for 5 seconds');
+  updateAction('repair',alive,left('repair'),sites,sites?tally(sites,'repair site'):'No damage');
+  updateAction('care',alive,left('care'),injured,injured?injured+' wounded':'No wounded');
+  updateAction('rally',alive,Math.max(0,(game.rallyUntil??0)-t),0,'18 second boost');
+  const describedAmmo=ammo+(ready?' ready':' loading')+(locked?', target locked':'');
   if(canvas.dataset.round!==describedAmmo){
     canvas.dataset.round=describedAmmo;
-    canvas.setAttribute('aria-label','Aim beyond the outer wall. '+describedAmmo+'. Left-click or tap to lock a shot. Right-click to load a fire pot. Use the arrow keys to aim and Space to lock. Escape cancels.');
-  }
-  const info={pitch:armed?(ready?'Loaded':'Next shot'):'Burns for 5s',care:injured?injured+' wounded':'No wounded',repair:sites?sites+(sites===1?' repair site':' repair sites'):'No damage'};
-  for(const kind of ['pitch','care','repair']){
-    const el=get(kind);
-    const running=orderActive(kind);
-    el.disabled=!orderAvailable(kind);
-    el.dataset.active=String(kind==='pitch'?!!armed:running);
-    el.style.setProperty('--rest',wait?100*supplyProgress()+'%':'0%');
-    setText(get(kind+'-info'),running?'Active · '+Math.ceil(game.orderUntil-t)+'s':info[kind]);
+    canvas.setAttribute('aria-label','Aim beyond the outer wall. '+describedAmmo+'. Click or tap to lock. Tap the locked cross again to cancel. Right-click for a fire pot. Use arrow keys to aim, Space to lock, Escape to cancel.');
   }
   get('pause').dataset.held=String(game.paused);
   get('rescue').dataset.in=String(!!suspended);
@@ -9701,11 +9971,33 @@ canvas.addEventListener('contextmenu',event=>{
     wait>0?'Supplies ready in '+wait+'s':'Fire pot needs '+supplyCost+' gold';
   showAimNotice(reason,'supply');
 });
+// Measure in display pixels so a fingertip can release a narrow cross on
+// a phone. A nearby, invalid tap on the masonry must not cancel anything.
+let lastPointerType='';
+canvas.addEventListener('pointerdown',event=>{lastPointerType=event.pointerType||''});
+function hitLockedTarget(p,touch){
+  const order=game.fireOrder;
+  if(!order)return false;
+  const bounds=canvas.getBoundingClientRect();
+  const sx=bounds.width/fieldWidth,sy=bounds.height/fieldHeight;
+  const near=(x,y,radius)=>Math.hypot((p.x-x)*sx,(p.y-y)*sy)<=radius;
+  if(near(order.x,order.y,touch?17:Math.max(9,16*sx)))return true;
+  // The separate padlock is another cancellation handle. Its position changes
+  // at the field edges, so use the very same layout function as the painter.
+  const tag=sightLabel(order,true,sightRound(order));
+  return near(tag.x+(11-tag.half)*tag.size,tag.y,touch?10:Math.max(5,7*sx*tag.size));
+}
 canvas.addEventListener('click',event=>{
-  if(event.button!==0)return;
+  if(event.button!==0||game.wall<=0)return;
   const p=pointAt(event);
-  moveSight(event.pointerType==='touch'?null:p);
-  if(!validShotPoint(p.x,p.y)){warnInside();return}
+  const touch=(event.pointerType||lastPointerType)==='touch'||!!event.sourceCapabilities?.firesTouchEvents;
+  lastPointerType='';
+  if(!validShotPoint(p.x,p.y)){moveSight(touch?null:p);warnInside();return}
+  if(hitLockedTarget(p,touch)){
+    cancelFire();
+    return;
+  }
+  moveSight(touch?null:p);
   fireCatapult(p.x,p.y);
 });
 canvas.addEventListener('blur',()=>moveSight(null));
@@ -9917,10 +10209,6 @@ const roofCrew=(()=>{
 const phase=(t,a,b)=>ease((t-a)/(b-a)),tau=2*Math.PI,rad=Math.PI/180;
 const ink='#251a20',brass='#cd8639',glint='#ffd485';
 function oval(x,y,a,b,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,a,b,0,0,2*Math.PI);ctx.fill()}
-function stroke(points,fill,col=ink,w=.86) {
-  polygon(points,fill);
-  ctx.lineWidth=w;ctx.strokeStyle=col;ctx.lineJoin='round';ctx.stroke();
-}
 const line=roofLine;
 const bolt=(p,r=1.65)=>roofPin(...p,r);
 function boxbeam(a,b,w,metal=false,wood=0){
@@ -9940,7 +10228,6 @@ function boxbeam(a,b,w,metal=false,wood=0){
  }
  ctx.restore()
 }
-function shift(p,x,y){return [p[0]+x,p[1]+y]}
 function gear(x,y,r,n=10,spin=0){
    ctx.save();ctx.translate(x,y);ctx.rotate(spin);
    for(let j=0;j<n;j++){
@@ -9949,32 +10236,6 @@ function gear(x,y,r,n=10,spin=0){
    circle(0,0,r,ink);circle(0,0,r-.65,brass);circle(0,0,r-1.45,'#60351e');
    for(let i=0;i<3;i++){rect(-r+1.1,-.5,2*r-2.2,1,glint);ctx.rotate(Math.PI/3)}
    bolt([0,0],r*.41);ctx.restore()
-}
-function disc(heading){
- ctx.save();ctx.translate(507,495);
- roofShadow(1,7,75,31);
- for(const [r,dy,col] of [[71,7,ink],[70,5,'#5e3925'],[68,3,'#a86935'],[71,2,ink],[70,1,'#716267']])oval(0,dy,r,r*.42,col);
- for(let i=0;i<17;i++){
-   const a=(i+.5)*Math.PI/17;
-   if(i%2===0)bolt([68*Math.cos(a),28.5*Math.sin(a)+5.7],1.22);
- }
- ctx.scale(1,.42);
- for(let i=0;i<72;i++){
-   rect(-2.2,-72.8,4.4,5,ink);rect(-1.6,-72.1,3.2,4.5,'#847471');rect(-1.6,-72.1,3.2,1,'#c3a687');ctx.rotate(Math.PI/36)
- }
- ctx.rotate(heading-.74);
- circle(0,0,69.9,ink);circle(0,0,68.6,'#5a4a44');circle(0,0,66.1,ink);circle(0,0,64.8,'#c98c46');
- ctx.beginPath();ctx.arc(0,0,63.5,0,Math.PI*2);ctx.clip();
- for(let i=0;i<14;i++){
-   let y=-66+i*10;
-   rect(-72,y,144,10,ink);rect(-72,y+.9,144,8.8,['#935629','#a45f31','#88502b','#955529'][i%4]);
-   rect(-72,y+1,144,.86,'#ce8743');
-   for(let j=0;j<11;j++){
-     rect(-68+artNoise(i,j)*123,y+2+6*artNoise(j,i),5+20*artNoise(i,j+4),.5, j%2?'#55271977':'#ffc37b4a')
-   }
- }
- ctx.restore();
- for(let i=0;i<12;i++)bolt([507+61*Math.cos(i*Math.PI/6+heading-.74),495+25.62*Math.sin(i*Math.PI/6+heading-.74)],1.16);
 }
 const dock=90, strikeTime=releaseAt, picked=2.55, placed=8.56, supplied=7.17;
 const add=(a,x,y)=>[a[0]+x,a[1]+y];
@@ -10039,58 +10300,290 @@ function wind(p,turn,t){
  const feet=add(shaft,-17,10.5+(shaft[1]-swivel[1])*.64);
  joinMan(feet,hand,0,1,weight*(1.8+Math.sin(a)*1.55+1.85*Math.cos(a)),weight*(3.3+3.2*Math.sin(a)),t,weight);
 }
-function bowl(cup){
- const rim=(radius,height)=>Array.from({length:28},(_,i)=>cup(radius*Math.cos(tau*i/28),radius*Math.sin(tau*i/28),height));
- const upper=rim(9.4,1.5),bottom=rim(7.7,-3.4);
- polygon(bottom,'#5b2e24');
- for(let j=0;j<28;j++){
-  const n=(j+1)%28;
-  stroke([upper[j],upper[n],bottom[n],bottom[j]],['#9b5225','#b96e31','#8b4925'][j%3],'#412327',.55)
+// A small orthographic mesh renderer for the keep. Model coordinates are
+// along the arm, across the axle, and up. Only the throwing assembly rotates
+// about the axle. The crew and the release point still use the same pose.
+function buildCatapultModel(scale){
+ const {min,max,ceil,floor,abs}=Math;
+ const oak=0xb56c34, honey=0xe9994d, heart=0x894528, walnut=0x663321;
+ const iron=0x625760, steel=0xab9d92, gold=0xe5a348, brass=0xffcb6f, rope=0xdfa965;
+ const plate=[],frame=[],lever=[],spool=[];
+ let mesh=plate;
+ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ const unit=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)};
+ const dir=(a,b)=>unit(b.map((x,i)=>x-a[i]));
+ const offset=(a,u,x,v,y)=>a.map((f,i)=>f+u[i]*x+v[i]*y);
+ function face(points,color){
+   const normal=unit(cross(dir(points[0],points[1]),dir(points[0],points[2])));
+   mesh.push({points,normal,color});
  }
- for(const i of [2,5,9,12])bolt(mix(upper[i],bottom[i],.49),.75);
- stroke(upper,'#683422',ink,1.15);
- stroke(rim(8.4,1.5),'#4a2421','#e6a054',1.25);
+ function connect(a,b,color){
+   for(let i=0;i<a.length;i++){
+     const j=(i+1)%a.length;
+     face([a[i],a[j],b[j],b[i]],Array.isArray(color)?color[i%color.length]:color);
+   }
+ }
+ function basis(a,b){
+   const n=dir(a,b);
+   const u=unit(cross(abs(n[2])>.999?[1,0,0]:[0,0,1],n));
+   return [u,cross(n,u)];
+ }
+ function ring(origin,u,v,r,n,twist=0){
+   return Array.from({length:n},(_,i)=>{
+     const a=tau*i/n+twist;
+     return offset(origin,u,r*Math.cos(a),v,r*Math.sin(a));
+   });
+ }
+ function lathe(a,b,r,color,n=12,rEnd=r,cap=true,twist=0){
+   const [u,v]=basis(a,b);
+   const start=ring(a,u,v,r,n,twist),end=ring(b,u,v,rEnd,n,twist);
+   connect(start,end,color);
+   if(cap){
+     const top=Array.isArray(color)?color[0]:color;
+     face(start,top);face(end,top);
+   }
+ }
+ // Chamfered timbers. Streaks sit just above the face, rotating with the grain.
+ function beam(a,b,w,h,color,grain=false,chamfer=.55){
+   const [u,v]=basis(a,b),x=w/2,y=h/2,k=min(x*.6,y*.6,chamfer);
+   function profile(p){
+     return [[-x+k,-y],[x-k,-y],[x,-y+k],[x,y-k],[x-k,y],[-x+k,y],[-x,y-k],[-x,-y+k]]
+       .map(([s,t])=>offset(p,u,s,v,t));
+   }
+   const lo=profile(a),hi=profile(b);
+   connect(lo,hi,grain?[color,honey,color,honey,color,honey,color,heart]:color);
+   face(lo,grain?heart:color);face(hi,grain?heart:color);
+   if(!grain)return;
+   for(const axis of [2,4,6]){
+     const vec=axis===4?u:v,out=axis===4?v:u;
+     const span=(axis===4?x:y)-k;
+     const level=(axis===4?y:x)*(axis===6?-1:1);
+     const at=(p,d)=>offset(a.map((f,i)=>f+p*(b[i]-f)),vec,d,out,level+Math.sign(level)*.042);
+     for(let j=0;j<5;j++){
+       const p=.03+artNoise(j+axis,abs(a[0]))*.65;
+       const d=span*(-.83+j*.38);
+       face([at(p,d),at(p+.05,d+.38),at(p+.13+artNoise(7,j)*.16,d+.13)],j%2?0xe69c58:0x784026);
+     }
+   }
+ }
+ // Rotating deck with recessed planks, an iron tyre and a bronze bearing.
+ function concentric(r,z,r2,z2,color){
+   connect(ring([5,0,z],[1,0,0],[0,1,0],r,64),ring([5,0,z2],[1,0,0],[0,1,0],r2,64),color);
+ }
+ lathe([5,0,-8],[5,0,-1],69,0x382331,64);
+ concentric(68,-7.6,70,-6.8,steel);
+ concentric(70,-6.8,70,-2.6,iron);
+ concentric(70,-2.6,71,-1.6,gold);
+ concentric(71,-1.6,71,.1,iron);
+ concentric(71,.1,69.8,.8,steel);
+ concentric(69.8,.8,65,.8,iron);
+ concentric(65,.8,64,.9,brass);
+ concentric(64,.9,63,-1,walnut);
+ const deck=(x,y,z)=>[5+x*.674-y*.739,x*.739+y*.674,z];
+ const edge=x=>Math.sqrt(max(0,63*63-x*x));
+ for(let i=0;i<14;i++){
+   const y=-63+i*9,lo=y+.35,hi=y+8.65;
+   for(let j=0;j<5;j++){
+     const a=lo+(hi-lo)*j/5,b=lo+(hi-lo)*(j+1)/5;
+     face([deck(-edge(a),a,0),deck(edge(a),a,0),deck(edge(b),b,0),deck(-edge(b),b,0)],[heart,0x9c5325,0xac6230,0x924621][i%4]);
+   }
+   face([deck(-edge(lo),lo,.03),deck(edge(lo),lo,.03),deck(edge(lo+.6),lo+.6,.03),deck(-edge(lo+.6),lo+.6,.03)],0xd38e46);
+   for(let j=0;j<10;j++){
+     const v=y+1+artNoise(j,i)*6.4,r=edge(v)-2,x=(artNoise(i,j)*1.63-.85)*r;
+     face([deck(x,v,.04),deck(x+3,v+.57,.04),deck(min(x+6+artNoise(i,j+17)*19,r),v+.24,.04)],j%3?0x74351f:0xca7938);
+   }
+ }
+ for(let i=0;i<60;i++){
+   const theta=i*tau/60,c=Math.cos(theta),s=Math.sin(theta);
+   const radial=(r,z)=>[5+r*c,r*s,z];
+   beam(radial(70,-3.8),radial(73.4,-3.8),4,3.3,i%3?iron:steel,false,.38);
+   if(i%3===0)lathe(radial(67.3,.75),radial(67.3,2),1.58,brass,6,1.14);
+ }
+ mesh=frame;
+ function stud(x,y,z,k,r=1.5){
+   lathe([x,y,z],[x,y+k*.9,z],r+.5,0x36202a,8);
+   lathe([x,y+k*.86,z],[x,y+k*2,z],r,brass,6,r*.72);
+ }
+ for(const x of [-44,50]){
+   beam([x,-26,4],[x,26,4],7,6,heart,true);
+   beam([x,-13,4],[x,-10,4],7.6,6.6,iron);
+   beam([x,10,4],[x,13,4],7.6,6.6,iron);
+ }
+ for(const k of [-1,1]){
+   const y=k*22;
+   beam([-50,y,5],[59,y,5],8,8,oak,true);
+   for(const x of [-45,-14,32,54]){
+     beam([x-1.65,y,5],[x+1.65,y,5],8.9,8.95,iron);
+     stud(x,k*26.42,5,k,1.25);
+     lathe([x,y,9.4],[x,y,10.36],1.42,brass,6,1.02);
+   }
+   beam([-10,y,6],[-10,y,65],8,8,oak,true,.94);
+   beam([-46,y,8],[-10,y,42],6.75,6.75,0x945129,true);
+   beam([-10,y,7],[-10,y,14],9.8,9.8,iron);
+   beam([-10,y,52],[-10,y,56],9.2,9.2,iron);
+   for(const z of [9.2,40,54])stud(-10,k*26.65,z,k);
+   for(const z of [42,44,46])lathe([-10,y,z],[-10,y,z+1.37],5.54,rope,8,5.71);
+   beam([-5,y,10],[5,y,10],9.5,9.5,iron);
+   lathe([0,y,11],[0,k*28,11],4.7,gold,12,4.15);
+   lathe([0,k*28,11],[0,k*29.3,11],3.45,iron,12);
+   stud(0,k*29,11,k,1.88);
+ }
+ beam([-10,-28,60],[-10,28,60],8,8,oak,true);
+ for(const k of [-1,1]){
+   beam([-10,18*k,60],[-10,26*k,60],9.2,9.2,iron);
+   stud(-10,k*28,60,k,2);
+   beam([-10,16*k,60],[-10,18*k,60],9.4,9.4,gold);
+ }
+ // Leather stop pad and binding.
+ beam([-10,-7,60],[-10,7,60],9,9,0x763b28);
+ for(const y of [-5.8,4.3])beam([-10,y,60],[-10,y+1.5,60],9.5,9.5,brass);
+ mesh=spool;
+ lathe([0,-22,0],[0,22,0],4.2,walnut,12);
+ for(const k of [-1,1]){
+   for(let i=0;i<7;i++){
+     const y=(4.4+i*2.04)*k;
+     lathe([0,y,0],[0,y+k*1.7,0],4.65,[rope,0xbb793b,0xffcf82,0xc78239],12,4.97,true,i*.09);
+   }
+ }
+ mesh=lever;
+ beam([0,0,0],[76,0,0],6.1,6.7,0xc57c36,true,.78);
+ for(const x of [3,11,57,66,70]){
+   beam([x-1.4,0,0],[x+1.4,0,0],7.15,7.88,iron);
+   for(const k of [-1,1])stud(x,k*3.44,0,k,1.05);
+ }
+ for(const x of [14,16,18,54]){
+   lathe([x,0,0],[x+1.55,0,0],4.42,rope,10,4.63);
+ }
+ // A hollow, flared cup. Its inner wall is visible as the arm pitches up.
+ const rim=(r,h)=>ring([79,0,h],[1,0,0],[0,1,0],r,24);
+ connect(rim(6.7,-4.5),rim(8,-3.4),iron);
+ face(rim(6.7,-4.5),iron);
+ connect(rim(8,-3.4),rim(9.7,1.3),[0xc27934,oak,0x9b4924,oak]);
+ connect(rim(9.3,-1.4),rim(9.72,-.18),iron);
+ connect(rim(9.8,.55),rim(9.8,1.9),gold);
+ connect(rim(9.8,1.9),rim(8.5,1.9),brass);
+ connect(rim(8.5,1.9),rim(6.7,-2.8),walnut);
+ face(rim(6.7,-2.8),0x422526);
+ // Compile the meshes once. Reuse the projected vertices and depth buffers.
+ for(const piece of [plate,frame,lever,spool]){
+   piece.vertices=Array.from(new Set(piece.flatMap(f=>f.points)));
+   for(const v of piece.vertices)v.screen=[0,0,0];
+ }
+ const W=176*scale,H=154*scale,mid=88*scale,zero=110*scale;
+ const depth=new Float32Array(W*H);
+ const surface=new Uint32Array(W*H);
+ function layer(){
+   const image=document.createElement('canvas');
+   image.width=W;image.height=H;
+   const g=image.getContext('2d'),pixels=g.createImageData(W,H);
+   return {image,g,pixels,rgba:new Uint32Array(pixels.data.buffer),heading:NaN};
+ }
+ const platform=layer(),assembly=layer();
+ // During winding, only the arm and drum move. Preserve the depth of
+ // the frame so the throwing arm can still pass behind the uprights.
+ const frameZ=new Float32Array(W*H),frameColour=new Uint32Array(W*H);
+ function triangle(a,b,c,color){
+   const x0=a[0],y0=a[1],x1=b[0],y1=b[1],x2=c[0],y2=c[1];
+   const dx1=x1-x0,dy1=y1-y0,dx2=x2-x0,dy2=y2-y0;
+   const area=dx1*dy2-dx2*dy1;
+   if(abs(area)<.025)return;
+   const l=max(0,ceil(min(x0,x1,x2))),r=min(W-1,floor(max(x0,x1,x2)));
+   const t=max(0,ceil(min(y0,y1,y2))),d=min(H-1,floor(max(y0,y1,y2)));
+   const du=dy2/area,dv=-dy1/area,dz1=b[2]-a[2],dz2=c[2]-a[2];
+   for(let y=t;y<=d;y++){
+     let u=(l-x0)*du-(y-y0)*dx2/area,v=(l-x0)*dv+(y-y0)*dx1/area;
+     for(let i=y*W+l,end=y*W+r;i<=end;i++,u+=du,v+=dv){
+       if(u<-.00001||v<-.00001||u+v>1.00001)continue;
+       const z=a[2]+u*dz1+v*dz2;
+       if(z<=depth[i])continue;
+       depth[i]=z;surface[i]=color;
+     }
+   }
+ }
+ function renderMesh(piece,s,angle=0,pivot=0){
+   const ca=Math.cos(angle),sa=Math.sin(angle),c=s.foreshort,b=s.side;
+   for(const v of piece.vertices){
+     const x=v[0]*ca-v[2]*sa-5,y=v[1],z=v[0]*sa+v[2]*ca+pivot;
+     const toward=x*b+y*c,p=v.screen;
+     p[0]=mid+scale*(x*c-y*b);
+     p[1]=zero+scale*(toward*.407-z);
+     p[2]=toward+.407*z;
+   }
+   for(const f of piece){
+     const n=f.normal,x=n[0]*ca-n[2]*sa,y=n[1],z=n[0]*sa+n[2]*ca;
+     const nx=x*c-y*b,ny=x*b+y*c;
+     const sign=ny+.407*z>0?1:-1;
+     const sun=max(0,sign*(-.47*nx+.36*ny+.8*z));
+     const glow=max(0,sign*(-.24*nx+.73*ny+.64*z));
+     const metal=f.color===gold||f.color===brass||f.color===iron||f.color===steel;
+     const light=(metal ? .58 : .52)+sun*.74;
+     const spec=metal?Math.pow(glow,15)*92:0;
+     const tint=(k,v)=>min(255,(k&255)*light+spec+v)|0;
+     const rgb=tint(f.color>>16,2)|(tint(f.color>>8,0)<<8)|(tint(f.color,7)<<16)|0xff000000;
+     const points=f.points;
+     for(let j=2;j<points.length;j++)triangle(points[0].screen,points[j-1].screen,points[j].screen,rgb);
+   }
+ }
+ function bake(out,s,base){
+   if(base){
+     depth.fill(-999);surface.fill(0);
+     renderMesh(plate,s);
+   } else{
+     if(out.heading!==s.heading){
+       depth.fill(-999);surface.fill(0);
+       renderMesh(frame,s);
+       frameZ.set(depth);frameColour.set(surface);
+     }else{
+       depth.set(frameZ);surface.set(frameColour);
+     }
+     renderMesh(spool,s,s.turn,11);
+     renderMesh(lever,s,s.angle*rad,11);
+   }
+   const dst=out.rgba,outline=0xff231724,step=scale===3?2:1;
+   const start=base?(zero-35*scale)*W:step*W;
+   const limit=(zero+(base?40:31)*scale)*W;
+   for(let i=start;i<limit;i++){
+     const pix=surface[i];
+     if(!pix){
+       dst[i]=(surface[i-step]||surface[i+step]||surface[i-W*step]||surface[i+W*step])?outline:0;
+       continue;
+     }
+     const back=depth[i]+5;
+     dst[i]=(depth[i-step]>back||depth[i+step]>back||depth[i-W*step]>back||depth[i+W*step]>back) ? (((pix&0xfefefe)>>>1)+0xff0f0a0e) : pix;
+   }
+   out.heading=s.heading;out.angle=s.angle;out.turn=s.turn;
+   out.g.putImageData(out.pixels,0,0);
+ }
+ function draw(s,base){
+   const out=base?platform:assembly;
+   if(out.heading!==s.heading||(!base&&(out.angle!==s.angle||out.turn!==s.turn)))bake(out,s,base);
+   ctx.save();ctx.imageSmoothingEnabled=true;
+   if(base)roofShadow(508,502,76,33);
+   ctx.drawImage(out.image,507-mid/scale,495-zero/scale,W/scale,H/scale);
+   if(base){
+     // A soft contact shadow falls onto the planks, under the two rails.
+     polygon([s.p(-53,-24),s.p(58,-24),s.p(61,26),s.p(-51,26)],'#1f101c66');
+     for(const k of [-1,1])roofLine(s.p(-48,k*22),s.p(57,k*22),7,'#1b10228f');
+     const foot=s.p(-10,0);
+     roofLine(foot,add(foot,29,-8),5,'#341c224a');
+     roofLine(add(s.p(-10,22),29,-8),add(s.p(-10,-22),29,-8),5,'#341c224a');
+   }
+   ctx.restore();
+ }
+ return draw;
 }
+let drawModel;
 function machine(s,hot){
- const {t,arm,p,cup,turn,heading,far,foreshort,side}=s;
- const end=arm(79);
- disc(heading);
+ drawModel??=buildCatapultModel(renderScale);
+ const {t,p,turn,heading,far}=s;
+ drawModel(s,true);
  if(far===-1)steer(p,heading,t);else wind(p,turn,t);
- const rail=k=>{
-   boxbeam(p(-49,22*k,5),p(59,22*k,5),7.6,false,k<0?2:1);
-   for(const at of [-45,-14,33,55])bolt(p(at,22*k,5),1.35);
- };
- function post(k) {
-   boxbeam(p(-10,22*k,6),p(-10,22*k,64),7,false,k<0?0:1);
-   boxbeam(p(-46,22*k,8),p(-10,22*k,40),5.2);
-   boxbeam(p(-10,22*k,6),p(-10,22*k,12),8,true);
-   for(const z of [9,39,60])bolt(p(-10,22*k,z),z===60?2:1.45)
- }
- polygon([p(-53,-21,0),p(57,-21,0),p(60,25,0),p(-51,25,0)],'#25161b5c');
- for(const at of [-43,51])boxbeam(p(at,-22,4),p(at,22,4),5.4,false,2)
- rail(far);post(far);
- // Single drum across the bottom of the frame.
- boxbeam(p(0,-23,11),p(0,23,11),5.6,false,2);
- for(const sign of [-1,1])for(let i=5;i<20;i+=2){
-   const pt=p(0,i*sign,11);line(shift(pt,-1.5,-4.2),shift(pt,1.6,3.3),3.3,'#452622');
-   line(shift(pt,-1.5,-4.2),shift(pt,1.6,3.3),1.9,'#d09453');
-   line(shift(pt,-1.45,-4),shift(pt,-.2,-1.1),1,'#ffe0a0');
-   const stripe=3*Math.sin(turn+i*.26);
-   line(shift(pt,stripe*.38-.52,stripe-1.0),shift(pt,stripe*.38+.2,stripe),1.05,'#81502a');
- }
- // The stop runs between the two uprights. The throwing arm swings on the low pivot.
- boxbeam(p(-10,-25,60),p(-10,25,60),7.6,false,1);
- boxbeam(p(-10,-5.5,60),p(-10,5.5,60),8.45,false,2);
- for(const i of [-4,4])boxbeam(p(-10,i-1,60),p(-10,i+1,60),8.7,true);
- for(const k of [-1,1])bolt(p(-10,22*k,60),1.7);
- boxbeam(arm(0),arm(78),6.4,false,1);
- for(const i of [6,61,69])boxbeam(arm(i),arm(i+2.7),7.35,true);
- 
- bowl(cup);
- const near=-far;
- rail(near);post(near);
+ drawModel(s,false);
  if(hot!==null&&(t<strikeTime||t>=placed))ball(...s.seat,6.6,hot,true);
  if(far===-1)wind(p,turn,t);else steer(p,heading,t);
+ impactFlash(t,p);
+}
+function impactFlash(t,p){
  const dt=t-strikeTime;
  if(dt>=0&&dt<.23&&!reducedMotion?.matches){
    ctx.save();ctx.globalAlpha=(1-dt/.23)**1.4;
@@ -10287,7 +10780,7 @@ function sightRound(goal){
 }
 // Keep the target itself open. The lock, ammunition and countdown share
 // one marker that stays on-screen at the edges and moves with the order.
-function drawSightRound(p,locked,round){
+function sightLabel(p,locked,round){
   const {fire,ready,seconds}=round;
   const count=seconds?seconds+'s':'';
   const size=Math.min(1.9,Math.max(1,760/(canvas.clientWidth||fieldWidth)));
@@ -10296,7 +10789,7 @@ function drawSightRound(p,locked,round){
   const margin=(half+2)*size;
   let x=Math.max(margin,Math.min(fieldWidth-margin,p.x));
   const offset=21+13*size;
-  const below=p.y<offset+15*size || (Math.abs(x-fieldCenter)<240 && p.y<offset+53*size);
+  const below=p.y<offset+15*size;
   let y=p.y+(below?offset:-offset);
   if(size>1.12){
     // On a phone, leave the small ring unobstructed by moving the marker
@@ -10307,8 +10800,12 @@ function drawSightRound(p,locked,round){
     const onLeft=roomLeft&&(!roomRight||sightline().x>p.x);
     x=p.x+(onLeft?-gap:gap);
     y=Math.min(fireLimit()-15*size,Math.max(15*size,p.y));
-    if(y<65*size&&Math.abs(x-fieldCenter)<270)y=65*size;
   }
+  return {x,y,size,half,margin,lockSpace,timeSpace,count};
+}
+function drawSightRound(p,locked,round){
+  const {fire,ready}=round;
+  const {x,y,size,half,margin,lockSpace,timeSpace,count}=sightLabel(p,locked,round);
   const colour=fire?'#ffad5c':'#ded8c8';
   ctx.save();
   ctx.translate(x,y);ctx.scale(size,size);
