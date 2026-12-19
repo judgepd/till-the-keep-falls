@@ -85,7 +85,7 @@
   .order-button.hospital-order { border-color:#bbb29e; background:#f4f0e6; color:#292a24; }
   .hospital-order:focus-visible { outline-color:var(--gold); }
   .order-icon { display:grid; place-items:center; flex:0 0 20px; height:20px; border-radius:4px; background:#0003; color:var(--gold); font-size:15px; line-height:1; }
-  .hospital-order .order-icon { color:#554728; background:#ded6c6; }
+  .hospital-order .order-icon { color:#554728; background-color:#ded6c6; }
   .order-action { margin-right:auto; min-width:0; overflow:hidden; text-overflow:ellipsis; }
   .order-count, .order-price { font-variant-numeric:tabular-nums; }
   .order-count { font-weight:650; }
@@ -128,42 +128,135 @@
   @media (max-width:640px) {
     .order-status { --message-height:calc(2 * var(--line-height)); }
   }
+  #hospital-status[data-busy="true"] { color:#bdddac; }
+  #hospital-status[data-blocked="true"] { color:#ffd28c; }
   .order-status #casualty-status { color:#ffbd9e; }
   .order-status #crew-status { color:#ffd28c; font-weight:600; }
   .tower-order { display:grid; gap:4px; border-top:1px solid var(--rim); padding-top:7px; }
   .tower-order p { margin:0; min-height:2.4em; font-size:12px; color:var(--muted); }
   .end-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
   .end-actions button { flex:1 0 auto; padding-inline:12px; }
-  #feedback-end { color:var(--gold); border-color:#93775a; }
-  #feedback { margin-top:14px; border:1px solid var(--rim); border-radius:8px; background:var(--panel); }
-  #feedback-toggle { display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:13px 16px;
-    color:var(--gold); background:linear-gradient(135deg,#39323a,#292632); border:none; border-radius:8px; }
-  #feedback-toggle:hover { background:#3b343e; }
-  #feedback-title { font:700 21px/1.2 Georgia,serif; }
-  .feedback-hint { font-size:14px; color:var(--muted); }
-  .chevron { margin-left:auto; }
-  #feedback-toggle[aria-expanded="true"] { border-radius:8px 8px 0 0; }
-  #feedback-toggle[aria-expanded="true"] .chevron { transform:rotate(180deg); }
-  #feedback-panel { border-top:1px solid var(--rim); }
-  .feedback-inner { max-width:740px; margin:auto; padding:18px 22px; }
-  .feedback-meta { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
-    gap:6px 14px; color:var(--muted); font-size:14px; margin-bottom:8px; font-variant-numeric:tabular-nums; }
-  #feedback-link { color:var(--gold); text-underline-offset:3px; }
-  #feedback-host iframe { display:block; width:100%; border:0; }
-  #feedback-back { margin-top:12px; padding-inline:18px; }
-  @media (max-width:680px) {
-    #feedback-toggle { padding:12px; display:grid; grid-template-columns:24px 1fr 16px; gap:4px 10px; }
-    .feedback-hint { grid-row:2; grid-column:2 / -1; font-size:13px; }
-    .feedback-inner { padding:14px; }
-    .feedback-meta { font-size:13px; }
+  .order-button { position:relative; overflow:hidden; }
+  .order-button::after { content:""; position:absolute; bottom:0; left:0; height:3px; width:var(--filled,0%); background:currentColor; opacity:.62; }
+  .order-button[data-full=true] { opacity:.83; }
+  .order-button[data-full=true] .order-price { display:none; }
+  .order-button[data-full=true]::before { content:"Full"; order:5; font-size:11px; font-weight:700; padding-left:5px; border-left:1px solid currentColor; }
+  .stats { align-items:center; }
+  #surge { font-size:13px; font-weight:650; color:#bdd7be; }
+  #surge[data-level="attack"] { color:#ffaf83; }
+  #surge[data-level="rising"] { color:var(--gold); }
+  .rally-box { display:grid; gap:5px; }
+  #rally { padding:8px 10px; display:flex; align-items:center; gap:9px; font-weight:700; font-size:14px; background:linear-gradient(#705439,#503932); color:#ffe0a2; border:1px solid #b88b55; }
+  #rally #rally-cost { margin-left:auto; text-align:right; font-size:12px; font-variant-numeric:tabular-nums; }
+  #rally[data-active=true] { opacity:1; color:#efffd7; background:#36503b; border-color:#b1ce86; }
+  #rally-hint { color:var(--muted); font-size:12px; line-height:1.4; margin:0; }
+  #rally:enabled:hover { filter:brightness(1.18); }
+  .play-report { margin:8px auto 0; display:flex; align-items:center; justify-content:center; gap:5px 16px; flex-wrap:wrap; color:var(--muted); font-size:13px; line-height:1.55; }
+  .play-report strong { color:var(--ink); font-variant-numeric:tabular-nums; }
+  .game-version { color:var(--gold); }
+  #end { overflow:auto; }
+  #summary { font-size:13px; }
+  .order-status { block-size:calc(5 * var(--message-height) + 4 * var(--message-gap) + 9px); }
+  @media(max-width:680px){
+    #surge { flex-basis:100%; order:4; text-align:center; }
+    .stats { font-size:13px; gap:4px; }
+    .play-report { font-size:12px; gap:4px 9px; }
+    .game-version { display:block; margin:.5em 0 0; }
   }
-  @media (max-width:430px) {
-    #end { padding:8px; }
-    #end h2 { font-size:21px; }
-    #end p { margin:5px 0 9px; font-size:13px; }
-    .end-actions { gap:6px; }
-    .end-actions button { font-size:13px; padding-inline:6px; }
+  #battle { touch-action:manipulation; outline-offset:-3px; cursor:default; }
+  #battle[data-blocked="true"] { cursor:not-allowed; }
+  #aim-warning { position:absolute; left:50%; top:62%; transform:translate(-50%,-50%); padding:5px 11px; border:1px solid #d49d60; border-radius:5px; background:#211a18ed; color:#ffdfaa; font-size:13px; font-weight:700; white-space:nowrap; pointer-events:none; }
+  #battle:focus-visible { outline:2px solid #ffd695; }
+  #battle[data-aim="true"]:not([data-locked="true"]) { cursor:none; }
+  .commands .shot-panel:disabled { opacity:1; }
+  .commands .shot-panel[data-locked="true"] { border-color:#ffca7e; color:#ffda96; background:linear-gradient(#57402d,#322522); }
+  .commands .shot-panel[data-locked="true"]:hover { background:#61432d; }
+  .commands .shot-panel span { min-width:0; }
+  .commands .shot-panel strong { white-space:nowrap; }
+  .commands { display:grid; grid-template-columns:1.17fr 3fr; gap:7px; margin-top:8px; }
+  .shot-panel,.supplies button { display:flex; align-items:center; justify-content:center; gap:9px; padding:7px 8px; text-align:left; border-radius:6px; min-width:0; }
+  .commands svg { flex:none; width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round; }
+  .commands strong,.commands small,#shot-hint { display:block; line-height:1.45; font-variant-numeric:tabular-nums; }
+  .commands strong { font-size:14px; }
+  .commands small,#shot-hint { font-size:12px; color:#ddd0c4; }
+  .shot-panel { position:relative; overflow:hidden; background:linear-gradient(#424637,#272e26); border:1px solid #8d9665; color:#dceeb2; }
+  .shot-panel::after,.supplies button::after { content:""; position:absolute; left:0; bottom:0; height:3px; background:currentColor; width:var(--ready,100%); opacity:.76; }
+  .shot-panel[data-armed="true"] { background:linear-gradient(#693c2c,#432722); color:#ffc186; border-color:#d28158; }
+  .shot-panel[data-loaded="false"] { background:linear-gradient(#363644,#262731); color:#e8c896; border-color:var(--rim); }
+  .supplies { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+  .supplies button { position:relative; overflow:hidden; border-color:#8f7763; color:#f6e2c5; background:linear-gradient(#473b3c,#322c34); }
+  .supplies button:disabled { opacity:.73; }
+  .supplies button::after { width:var(--rest,0%); opacity:.55; }
+  .supplies button[data-active="true"] { opacity:1; border-color:currentColor; background:linear-gradient(#50523a,#32332f); }
+  .supplies button:enabled:hover { filter:brightness(1.17); border-color:currentColor; }
+  #pitch, #pitch svg { color:#ffb282; }
+  #care,#care svg { color:#ffd0ca; }
+  #repair,#repair svg { color:#eac98e; }
+  .order-note { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:2px 10px; padding:5px 2px 0; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  #supply-note { margin-left:auto; color:var(--gold); }
+  #hit-report[data-hit="true"] { color:#fbe2a8; }
+  .play-report { padding-top:5px; margin-top:5px; border-top:1px solid #524856; }
+  #retry { background:#3f513e; border-color:#9caa87; padding-inline:12px; }
+  #pause[data-held=true] { background:#87562c; border-color:#e4b578; }
+  #end { align-content:safe center; }
+  @media (min-width:1040px) {
+    main { width:min(100%,max(1040px,calc(100dvh * 1.774 - 92px))); }
   }
+  @media (min-width:1040px) and (max-height:820px) {
+    main { padding-block:9px; }
+    .guide { padding:10px; }
+    .guide summary { font-size:18px; }
+    .order { gap:6px; }
+    .order-status { block-size:calc(4 * var(--message-height) + 3 * var(--message-gap) + 9px); }
+  }
+  @media (max-width:1120px),(max-height:730px) {
+    .commands { gap:5px; }
+    .commands svg { width:21px; height:21px; }
+    .supplies { gap:5px; }
+    .shot-panel,.supplies button { padding:6px 4px; gap:6px; }
+    .commands strong { font-size:13px; }
+    #shot-hint,.commands small { font-size:11px; }
+  }
+  @media (max-width:760px) {
+    .commands { grid-template-columns:1fr; }
+    .shot-panel { min-height:38px; }
+    .shot-panel>span { display:flex; align-items:center; gap:8px; }
+    .supplies button { min-height:48px; text-align:center; }
+    .supplies svg { display:none; }
+    .order-note { font-size:11px; gap:2px 4px; }
+    .commands strong { font-size:12px; }
+    .play-report { font-size:11px; line-height:1.2; gap:2px 10px; }
+    .siege-layout { gap:9px; }
+    main { padding:10px; }
+    #end { padding:6px; }
+    #end h2 { font-size:20px; }
+    #end p { margin:3px 0; font-size:12px; }
+    .end-actions { margin-top:6px; }
+    .end-actions button { font-size:12px; min-height:40px; padding-inline:5px; }
+  }
+  @media (max-width:410px) {
+    .commands strong { font-size:11px; }
+    .commands small,#shot-hint { font-size:10.5px; }
+    .shot-panel svg { width:16px; }
+    .shot-panel>span { gap:5px; }
+    .order-note { font-size:10px; }
+    .play-report { display:grid; grid-template-columns:1fr 1fr; text-align:center; }
+  }
+  #rescue { border-color:#a48155; color:#f8cf93; background:linear-gradient(#483937,#332d34); }
+  #rescue[data-in="true"],#again { background:#405036; border-color:#91b46b; color:#edffc3; }
+  #drill { margin:0 0 7px; padding:7px 10px; display:flex; align-items:center; gap:5px 12px; flex-wrap:wrap; color:#fce9d0; font-size:13px; background:#3a302f; border:1px solid #987249; border-radius:5px; }
+  #drill strong { color:#ffc17b; }
+  #drill button { margin-left:auto; min-height:32px; font-size:12px; padding-inline:12px; }
+  #drill button:not(:disabled):hover { filter:brightness(1.2); }
+  #shot-hint { white-space:nowrap; }
+  @media (max-width:555px) {
+    #drill { font-size:12px; }
+    #drill button { min-height:37px; }
+    .header-controls { width:100%; flex-wrap:nowrap; gap:4px; }
+    .header-controls button { flex:1 1 auto; font-size:11.5px; padding-inline:3px; }
+    .header-controls #sound { min-width:0; }
+  }
+  @media (max-width:360px) { .header-controls button { font-size:10px; } }
 </style>
 </head>
 <body>
@@ -177,74 +270,147 @@
 <main id="game-root" inert>
   <header>
     <div class="game-title">
-      <h1>Till the Keep Falls <small class="game-version" id="game-version">v21</small></h1>
+      <h1>Till the Keep Falls <small class="game-version" id="game-version">v31</small></h1>
       <p class="game-subtitle">The Siege of Flintmere</p>
     </div>
     <div class="header-controls">
+      <button id="rescue" type="button" title="Practise saving a full garrison in trouble. Your own siege will wait.">Try 6:40 rescue</button>
       <button id="sound" type="button" aria-label="Sound effects" aria-pressed="false">Play sound</button>
       <button id="pause" type="button">Pause</button>
       <button id="fullscreen" type="button" aria-pressed="false">Fullscreen</button>
     </div>
   </header>
+  <div id="drill" hidden>
+    <strong>6:40 rescue</strong><span id="challenge">Clear all 13 raiders and hold for five seconds. Your siege is paused separately.</span>
+    <button type="button" id="again">Reset rescue</button>
+  </div>
   <div class="siege-layout">
     <div class="game-column">
-      <div class="stats"><span id="gold"></span><span id="siege"></span><span id="wall"></span></div>
+      <div class="stats"><span id="gold"></span><span id="siege"></span><span id="surge"></span><span id="wall"></span></div>
       <div class="field">
-        <canvas id="battle" width="2200" height="1240" aria-label="Attackers cross the field toward a battlement above the courtyard, where carriers deliver stone and builders repair breaches"></canvas>
+        <canvas id="battle" width="2200" height="1240" tabindex="0" aria-label="Aim beyond the outer wall. Stone loaded. Left-click or tap to lock a shot. Right-click to load a fire pot. Use the arrow keys to aim and Space to lock. Escape cancels." aria-describedby="shot-hint"></canvas>
         <div id="wall-status" class="wall-status"></div>
+        <div id="aim-warning" role="status" hidden>Aim beyond the wall</div>
         <div id="end" hidden>
           <h2>The keep has fallen</h2>
-          <p id="result"></p>
+          <p id="result"></p><p id="summary"></p>
           <div class="end-actions">
+            <button id="retry" type="button" hidden>Retry</button>
             <button id="restart" type="button">Start a new siege</button>
-            <button id="feedback-end" type="button">Leave feedback</button>
+          
           </div>
         </div>
+      </div>
+      <div class="commands" role="group" aria-label="Keep defences">
+        <button class="shot-panel" id="shot-panel" type="button" disabled>
+          <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="12"/><path d="M18 1v10m0 14v10M1 18h10m14 0h10"/><circle cx="18" cy="18" r="2" fill="currentColor"/></svg>
+          <span><strong id="shot-title">Catapult ready</strong><span id="shot-hint">Aim beyond the wall</span></span>
+        </button>
+        <div class="supplies">
+          <button type="button" id="pitch" title="Load a fire pot for 60 gold, or right-click on the battlefield. Flames linger for 5 seconds and set siege towers alight.">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 12h14l-2 3c8 6 1 11-5 11S1 21 9 15zM13 10c-4-3 3-6 2-9 4 3 6 7 2 9M8 18l12 3m-12 0 12-3"/></svg>
+            <span><strong>Load fire pot</strong><small id="pitch-info">Burns for 5s</small></span>
+          </button>
+          <button type="button" id="repair" title="Builders and carriers move and work 85% faster for 14 seconds. Requires a damaged tunnel or staircase.">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 18h20v8H4zM14 18v8M3 18v-5h8v5M10 3l6-2 10 9-4 4L12 6 8 8zM17 10l-6 7m10-5-5 6"/></svg>
+            <span><strong>Rush repairs</strong><small id="repair-info">No damage</small></span>
+          </button>
+          <button type="button" id="care" title="Stretchers move 65% faster and medics treat twice as fast for 14 seconds. Requires a casualty.">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M11 2h6v8h8v7h-8v8h-6v-8H3v-7h8z"/></svg>
+            <span><strong>Rush care</strong><small id="care-info">No wounded</small></span>
+          </button>
+        </div>
+      </div>
+      <div class="order-note"><span id="hit-report">Stones are free · 10s reload</span><span id="supply-note">60 gold per order · One every 18s</span></div>
+      <div class="play-report" aria-label="Battle record">
+        <span>Climbers over <strong id="climbed">0</strong></span>
+        <span>Ladders pushed <strong id="toppled">0</strong></span>
+        <span>Breaches sealed <strong id="sealed">0</strong></span>
+        <span title="Four or more attackers inside, then five seconds clear">Fightbacks <strong id="fought-back">0</strong></span>
       </div>
     </div>
     <div class="control-column">
       <section class="panel" aria-label="Garrison orders">
         <div class="order">
           <div class="order-grid" id="hire-orders"></div>
+          <div class="rally-box">
+            <button type="button" id="rally" aria-describedby="rally-hint">
+              <svg width="22" height="19" viewBox="0 0 22 19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m2 16 4-7 1-4 2-2 1 5 6 3 4 1-3 2-6 1-5-1z"/><path d="m14 7 1-4m2 5 4-2"/></svg>
+              <span id="rally-label">Rally the guard</span><span id="rally-cost">100 gold</span>
+            </button>
+            <p id="rally-hint">For 18 seconds, defenders attack more often and take 35% less damage. Ready again after 90 seconds.</p>
+          </div>
           <div class="tower-order" aria-label="Siege tower defence">
             <p id="fire-status"></p>
           </div>
           <div class="order-status" id="order-status" role="region" aria-label="Siege messages" aria-live="polite" tabindex="0">
+            <p id="hospital-status"></p>
             <p id="crew-status" hidden></p>
             <p id="mason-status" hidden></p>
             <p id="push-status" hidden></p>
-            <p id="hospital-status"></p>
             <p id="casualty-status" hidden></p>
           </div>
         </div>
       </section>
       <details class="guide">
         <summary>How to play</summary>
-        <p>Recruit archers and swordsmen, repel ladder assaults, and repair breaches in an endless castle siege. Gold comes in over time and when enemies fall. Spend it on reinforcements, who find their own posts.</p>
+        <p>Hold Flintmere through a continuous siege. The attackers surge, then slow down to regroup. Keep damage lasts. Use quieter moments to recover the wounded and seal tunnels.</p>
+        <section>
+          <h3>Aim the keep catapult</h3>
+          <p>The white cross marks your target. The icon beside it shows the stone or fire pot for that shot. During loading, the number counts down in seconds and the gold ring fills clockwise.</p>
+          <p>The ring shows where the catapult points and how far the blast reaches. A dashed gold ring means the crew is still aiming. A solid green ring means the shot is ready and lined up.</p>
+          <p>Left-click or tap once on the field beyond the outer wall to lock a spot. A tap inside the defences leaves an existing target locked. The crew fires automatically when aligned and loaded. You can choose your next target during the 10-second reload. Left-click or tap again to move a lock. Press Escape or tap the catapult panel to cancel. A cancelled shot keeps its ammunition.</p>
+          <p>The small pot beside the crosshair stays grey while you can’t order another. Its green ring fills clockwise over the 18-second supply cooldown. A full ring means the cooldown has ended. The pot turns orange and shows a <strong>green plus</strong> when you have 60 gold and no pot already ordered.</p>
+          <p><strong>Right-click on the battlefield</strong> to load a fire pot without moving your crosshair. The ammunition icon changes to show your choice. Any existing target stays locked. If you have no target locked, left-click to fire.</p>
+          <p>Allow two seconds to turn from the centre to either edge, or four seconds to sweep the whole field. The crew returns the turntable to the centre to load from behind. Choose a target early so the crew can turn back to it before the reload finishes. Aim ahead of moving raiders. Once the arm starts to lift, impact takes another 0.75 seconds.</p>
+          <p>With the battlefield focused, use the arrow keys to aim, Shift for larger steps and Space or Enter to lock. You can also pause to issue the order. The crew starts moving again when you resume.</p>
+          <p>Stones are free. A direct hit can kill a fresh infantryman outright. The edges of the blast deal less damage. You can hit approaching troops, exposed climbers and siege towers. Stone blasts and fire stop at the outer edge of the wall, even at a breach. Once a raider reaches the wall walk or enters the courtyard, your defenders have to deal with them.</p>
+        </section>
+        <section>
+          <h3>Supply orders</h3>
+          <p>Spend 60 gold on one order every 18 seconds. Save enough to replace losses or rally the guard.</p>
+          <p><strong>Load fire pot</strong> can be ordered during the reload or when a stone is ready. Order early to have it ready on time. If a stone is already seated, the crew returns to the centre for a quick swap. This does not restart the reload timer. A fire pot has a wider impact. Flames linger for 5 seconds and a direct strike sets a siege tower alight.</p>
+          <p><strong>Rush repairs</strong> speeds up builders and stone carriers by 85% for 14 seconds. They still have to seal tunnels and rebuild stairs. Keep damage is permanent.</p>
+          <p><strong>Rush care</strong> speeds up stretcher teams by 65% and doubles treatment speed for 14 seconds. Both crews keep working under attack, even without this order.</p>
+        </section>
+        <section>
+          <h3>Try a different defence</h3>
+          <p>Try 6:40 rescue opens a separate practice position. Only four of the 22 fighters are fit. Clear the wall, stairs and courtyard for five seconds, then see how long you can hold on. Back to siege restores your own run, paused.</p>
+          <p>After a loss, Retry takes you back up to a minute and pauses the battle. The retry history only lasts while this page stays open. Starting a new siege clears it.</p>
+        </section>
+        <section>
+          <h3>Garrison limits</h3>
+          <p>Recruit up to 14 archers, 8 swordsmen, 3 medics, 4 stretcher teams, 2 builders and 2 stone carriers. You earn gold during play, including 1 gold per kill. Every hire and order uses the same gold.</p>
+          <p>Combat counts show fit troops out of all surviving troops. The bar on each button shows how close you are to the limit. Wounded troops keep their places. Deaths free places for new recruits.</p>
+        </section>
+        <section>
+          <h3>Rally the guard</h3>
+          <p>Spend 100 gold to cut regular attack intervals by 30% and incoming damage by 35% for 18 seconds. Fire arrows keep their usual timing. Wait 90 seconds between calls. A fightback counts when at least four raiders hold the wall, stairs or courtyard and you then keep all three clear for five seconds.</p>
+        </section>
         <section>
           <h3>Archers</h3>
           <p>Archers stop to shoot raiders on the wall or in their path. They use their short blades only when an attacker gets too close, then resume their orders once the way is clear.</p>
-          <p>Archers spread along the front edge to cover incoming attacks. They give explosive carriers priority, return fire and count arrows already in flight before choosing a target. Spare archers fill gaps in the line.</p>
+          <p>Archers spread along the front edge to cover incoming attacks. They give explosive carriers priority, return fire and count arrows already in flight before choosing a target. Each archer has 76 health. Recovered archers return to the line.</p>
           <p>When the keep is threatened, nearby archers turn to help while others cover the field. Archers caught in the courtyard defend it until a stair reopens.</p>
         </section>
         <section>
           <h3>Arrow damage</h3>
-          <p>Distance affects the chance of hitting. A hit deals 7, 11, 15, 19 or 26 damage. A standard attacker has 26 health and usually falls in two hits. One hit in ten is critical and has a distinctive sound.</p>
+          <p>Distance affects the chance of hitting. A hit deals 7, 11, 15, 19 or 26 damage. Standard attackers have 39 health. Explosives carriers have 82. One hit in ten is critical and has a distinctive sound.</p>
         </section>
         <section>
           <h3>Swordsmen and ladders</h3>
-          <p>Swordsmen spread along the wall. The nearest available guards fight through raiders to reach each ladder. One guard takes 4 seconds to push it down. Two take 3 seconds. A raider reaching the top resets their progress.</p>
+          <p>Swordsmen spread along the wall. The nearest available guards fight through raiders to reach each ladder. Swordsmen have 156 health. An empty ladder takes 4 seconds to push down alone or 3 seconds together. Climbers slow a push by 40%, making those times about 6.7 and 5 seconds. A raider can reach the top in 4.9 seconds, resetting the push. Clear the landing to try again.</p>
           <p>A lone attacker can lift one end of a fallen ladder and drag it at 40% speed. A second attacker can take the other end to restore full speed. Raising the ladder alone takes 1.6 seconds longer.</p>
           <p>Shieldbearers move ahead of ladder crews and nearby infantry. Arrows stick in the wood. The fourth frontal hit breaks the shield and exposes the bearer.</p>
         </section>
         <section>
           <h3>Enemy archers</h3>
-          <p>After two minutes, enemy archers alternate between solo attacks and groups of three. From 5:30 they arrive in threes and stagger their shots.</p>
+          <p>After two minutes, enemy archers alternate between solo attacks and groups of three. From 5:30 they arrive in threes and stagger their shots. Each archer withdraws after four shots.</p>
           <p>Once the groups start, anyone on the wall can be hit. The rear ranks are safer, and longer shots miss more often.</p>
         </section>
         <section>
           <h3>Siege tower</h3>
-          <p>Archers can stall the tower by thinning its crew. Once it docks, the upper gate opens and the bridge lowers onto the wall. Up to two archers automatically leave the front rank to light arrows at the iron baskets on the courtyard side. They return to the front to shoot, then repeat the trip for each arrow. Once its timber catches, the tower keeps burning and can still deliver attackers until it collapses.</p>
+          <p>The first tower arrives at 4:15. A replacement comes 65 seconds after each tower burns down. Archers can stall the tower by thinning its crew. Once it docks, the upper gate opens and the bridge lowers onto the wall. Up to two archers automatically leave the front rank to light arrows at the iron baskets on the courtyard side. They return to the front to shoot, then repeat the trip for each arrow. Once its timber catches, the tower keeps burning and can still deliver attackers until it collapses.</p>
         </section>
         <section>
           <h3>Breaches and stairs</h3>
@@ -254,40 +420,17 @@
         </section>
         <section>
           <h3>The field hospital</h3>
-          <p>Stretcher teams carry wounded defenders to the hospital. Each medic treats one patient at a time, starting with whoever has been in a bed longest. Patients can wait safely in beds. Hiring a medic also adds a bed. Recovered archers and swordsmen help clear the courtyard before returning to their posts.</p>
+          <p>Stretcher teams carry wounded defenders to the hospital. Each medic treats one patient at a time, starting with whoever has been in a bed longest. Patients can wait safely in beds. Hiring a medic also adds a bed. Wounded troops have 26 seconds to be picked up. A casualty delivered to a full hospital can wait 24 seconds for a bed. Recovered archers and swordsmen help clear the courtyard before returning to their posts.</p>
         </section>
         <section>
           <h3>Courtyard defence</h3>
-          <p>Guards cover each exit as numbers allow, then reinforce the busiest. Attackers have brief cover as they emerge. About one in five can survive a swordsman’s first swing. Reinforce a lone guard to keep the exit under control.</p>
-          <p>Idle workers and stretcher teams take cover from nearby raiders. Bearers keep hold of their patients. Medics pause treatment if the hospital is threatened.</p>
+          <p>Guards cover each exit as numbers allow, then reinforce the busiest. Raiders arriving through a tunnel or over a ladder can start their attack after a quarter of a second. One in five has brief cover against swords at the entrance. Reinforce a lone guard to keep the exit under control.</p>
+          <p>Stretcher teams cross contested stairs and collect wounded defenders even beside raiders. If both stairs are destroyed, wall rescues must wait for repairs. Teams in the courtyard can still collect the wounded there, and medics continue treating patients in the ward.</p>
           <p>The keep has 900 health. Up to eleven attackers can reach its walls at once. Each strikes every 2.3 seconds, so taking down even one slows the damage.</p>
         </section>
       </details>
     </div>
   </div>
-  <section id="feedback" aria-labelledby="feedback-title">
-    <button id="feedback-toggle" type="button" aria-expanded="false" aria-controls="feedback-panel">
-      <svg class="speech" aria-hidden="true" viewBox="0 0 24 22" width="24" height="22">
-        <path d="M3 2h18v2h2v11h-2v2H11l-6 4v-4H3v-2H1V4h2z" fill="#473a35" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-        <path d="M6 8h2v2H6zm5 0h2v2h-2zm5 0h2v2h-2z" fill="currentColor"/>
-      </svg>
-      <span id="feedback-title">Player feedback</span>
-      <span class="feedback-hint">Rate the siege, suggest a change or report a bug</span>
-      <svg class="chevron" aria-hidden="true" viewBox="0 0 16 10" width="16" height="10">
-        <path d="m2 2 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-    </button>
-    <div id="feedback-panel" hidden>
-      <div class="feedback-inner">
-        <div class="feedback-meta">
-          <span id="feedback-context"></span>
-          <a id="feedback-link" href="https://tally.so/r/Eq1QK2" target="_blank" rel="noopener noreferrer">Open in a new tab <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h5v5M14 2 7 9M6 3H2v11h11v-4"/></svg></a>
-        </div>
-        <div id="feedback-host"></div>
-        <button id="feedback-back" type="button">Back to game</button>
-      </div>
-    </div>
-  </section>
 </main>
 <script>
 'use strict';
@@ -344,7 +487,7 @@ const shieldbearersAt = 120;
 const shieldDurability = 4;
 const siegeTowerArrival = 255;
 const towerCrewMinimum = 2;
-const towerCrewHealth = 52;
+const towerCrewHealth = 74;
 const towerCrewReach = 94;
 const towerCrewPosts = [[-32,-18],[32,-18],[-24,-37],[24,-37]];
 const towerBridgeTime = 1.1;
@@ -362,10 +505,10 @@ const fireTripLead = 2.1; // prepare the next arrow during this part of the relo
 const towerEntryInterval = 1.1;
 const largerGroupsAt = 300;
 const splitGroupsAt = 480;
-const attackerHealth = 26;
-const explosiveCarrierHealth = 78;
-const spawnRateMultiplier = 4.2;
-const goldPerAttacker = 3;
+const attackerHealth = 39;
+const explosiveCarrierHealth = 82;
+const spawnRateMultiplier = 1;
+const goldPerAttacker = 1;
 const pushTime = 4;
 const pairedPushTime = 3;
 const fallTime = .42;
@@ -433,7 +576,7 @@ const arrowHits = [
 const hitWeight = arrowHits.reduce((sum,h)=>sum+h.weight,0);
 const meanArrowHit = arrowHits.reduce((sum,h)=>sum+h.damage*h.weight,0)/hitWeight;
 function rollArrowHit() {
-  let roll = Math.random()*hitWeight;
+  let roll = siegeRoll()*hitWeight;
   for (const hit of arrowHits) {
     if (roll < hit.weight) return hit;
     roll -= hit.weight;
@@ -444,26 +587,33 @@ function defenderDamage(unit,base) {
   return base*(1 + (unit.level - 1)*.49);
 }
 const troops = {
-  archer: {name:'Archers', singular:'archer', plural:'archers', cost:45, health:42, melee:4, delay:1.1, colour:'#b4e294'},
-  sword: {name:'Swordsmen', singular:'swordsman', plural:'swordsmen', cost:35, health:90, melee:26, delay:.87, colour:'#a9cce9'}
+  archer: {name:'Archers', singular:'archer', plural:'archers', cost:45, health:76, melee:4, delay:1.1, colour:'#b4e294'},
+  sword: {name:'Swordsmen', singular:'swordsman', plural:'swordsmen', cost:35, health:156, melee:26, delay:.87, colour:'#a9cce9'}
 };
-// A playtest may share its origin with v20. Never write to the older build's slot.
-const saveKey = 'flintmere-playtest-v21';
-const priorSaveKey = 'flintmere-high-camera-siege-v17';
-const saveVersion = 21;
+// V31 uses new troop limits and siege rules. Leave earlier saves intact.
+const saveKey = 'flintmere-keep-v31';
+const limits = Object.freeze({archer:14,sword:8,medic:3,bearer:4,builder:2,carrier:2});
+const saveVersion = 31;
 function siegePressure() { return Math.min(22,1 + game.siegeTime / 52); }
 function ladderSupply() { return Math.min(ladderLanes.length,3 + Math.floor(game.siegeTime / ladderSupplyStep)); }
 function passiveGoldRate(siegeTime) {
-  return 2 - Math.min(.6,Math.max(0,(siegeTime-groupedAttacksAt)/200));
+  return 2.35 - Math.min(.6,Math.max(0,(siegeTime-groupedAttacksAt)/200));
 }
-function awayGold(siegeTime,savedAt) {
-  const seconds = Math.max(0,Math.floor((Date.now()-savedAt)/1000));
-  return Math.min(240,seconds*passiveGoldRate(siegeTime));
+// Offline time never funds the test garrison.
+// The siege continues throughout each 68-second cycle. The surge length grows late in the battle.
+function assaultTiming(t) {
+  const phase=(t+50) % 68;
+  const span=25+Math.max(0,Math.min(31,(t-330)/16));
+  return {phase,span};
 }
-function baseSpawnInterval(time) {
-  if (time < groupedAttacksAt) return 2.48 - time/175;
-  const shortestInterval = .64 - Math.min(.10,Math.max(0,(time-360)/1800));
-  return Math.max(shortestInterval,2.48 - groupedAttacksAt/175 - (time-groupedAttacksAt)/139);
+function baseSpawnInterval(t) {
+  const {phase,span}=assaultTiming(t);
+  const push=Math.max(0,Math.min(1,phase/6,(span-phase)/6));
+  const peak= 1 + Math.min(t,720)*0.011;
+  const calm= t<90 ? .56 : 0.3;
+  const rate=calm+(peak-calm)*push;
+  const spacing = t < groupedAttacksAt ? 1 : t < largerGroupsAt ? .78 : t < splitGroupsAt ? .72 : .64;
+  return spacing / rate;
 }
 function nextAttacker() {
   const index = game.spawned++;
@@ -472,7 +622,7 @@ function nextAttacker() {
   const role = breacherDue ? 'breacher'
     : index % 10 === 3 ? 'archer' : 'infantry';
   const ladderCrew = role === 'infantry' && index % 4 === 0;
-  const roll = 56 + Math.random()*(fieldWidth - 112);
+  const roll = 56 + siegeRoll()*(fieldWidth - 112);
   let x = roll;
   let spacing = 1;
   let group;
@@ -483,11 +633,11 @@ function nextAttacker() {
       let size = 5;
       if (time >= splitGroupsAt) {
         const chanceOfNine = Math.min(.85,.35 + (time-splitGroupsAt)/600);
-        size = Math.random() < chanceOfNine ? 9 : 8;
-      } else if (time >= largerGroupsAt && Math.random() < .65) {
+        size = siegeRoll() < chanceOfNine ? 9 : 8;
+      } else if (time >= largerGroupsAt && siegeRoll() < .65) {
         size = 7;
       }
-      const cursor = game.assaultLaneCursor ?? Math.floor(Math.random()*assaultLaneOrder.length);
+      const cursor = game.assaultLaneCursor ?? Math.floor(siegeRoll()*assaultLaneOrder.length);
       const center = ladderLanes[assaultLaneOrder[cursor]];
       const flank = size >= 7 ? ladderLanes[assaultLaneOrder[(cursor+1)%assaultLaneOrder.length]] : null;
       const number = (game.assaultGroupCount ?? 0) + 1;
@@ -504,7 +654,7 @@ function nextAttacker() {
     if (!group.remaining) game.attackGroup = null;
   }
   const startSpread = game.siegeTime >= groupedAttacksAt ? 82 : 130;
-  const start = Math.max(42,Math.min(fieldWidth-42,x + (Math.random() - .5) * startSpread));
+  const start = Math.max(42,Math.min(fieldWidth-42,x + (siegeRoll() - .5) * startSpread));
   return {role,ladderCrew,x,start,spacing,group,sector};
 }
 function maxHealth(unit) {
@@ -554,10 +704,16 @@ function dwarfMason(role,position = keepGate) {
 function stretcherTeam(position = keepGate) {
   return {...position,floor:'yard',stairX:null,stairTo:null,patientId:null,carrying:false};
 }
+function siegeRoll() {
+  let a = game.rollState = (game.rollState + 0x6d2b79f5) | 0;
+  a = Math.imul(a ^ (a >>> 15), a | 1);
+  a ^= a + Math.imul(a ^ (a >>> 7), a | 61);
+  return ((a ^ (a >>> 14)) >>> 0) / 4294967296;
+}
 function fresh() {
   const units = starterGarrison();
   return {
-    version:saveVersion, gold:65, wall:keepMaxHealth, lastKeepHitAt:null, siegeTime:0, spawned:0, units,
+    version:saveVersion, rollState:Math.floor(Math.random()*4294967296), gold:65, wall:keepMaxHealth, lastKeepHitAt:null, siegeTime:0, spawned:0, units,
     enemies:[], arrows:[], nextEnemyId:1, nextUnitId:units.length+1,
     ladders:[], breaches:[], stairRepairs:[], masons:[dwarfMason('builder',builderStaging),dwarfMason('carrier',stoneStockpile)],
     medics:1, bearers:[stretcherTeam(stretcherStaging)], patches:[], nextLadderId:1,
@@ -594,7 +750,7 @@ function migrateDefenderReferences(state) {
 }
 function load() {
   try {
-    const saved = JSON.parse(localStorage.getItem(saveKey) ?? localStorage.getItem(priorSaveKey));
+    const saved = JSON.parse(localStorage.getItem(saveKey));
     if (!Array.isArray(saved?.units) || !Array.isArray(saved.enemies)) return fresh();
     if (!(saved.version >= 12)) saved.wall = Math.round((saved.wall ?? 100)*keepMaxHealth/100);
     else if (saved.version < 20) saved.wall = Math.round((saved.wall ?? 180)*keepMaxHealth/180);
@@ -645,7 +801,7 @@ function load() {
     delete saved.charge;
     delete saved.ride;
     if (!(saved.version >= 18)) migrateDefenderReferences(saved);
-    if (saved.wall > 0) saved.gold += awayGold(saved.siegeTime,saved.savedAt);
+    
     if (saved.version < 7) {
       saved.units = saved.units.filter(Boolean).map(unit => {
         const migrated = makeUnit(unit.kind === 'archer' ? 'archer' : 'sword',unit.level,unit.id);
@@ -746,6 +902,7 @@ const tunnelGuardPosts = new WeakMap();
 const tunnelGuardTargets = new WeakMap();
 let firingPlan = {posts:new Map(),delay:0};
 function save() {
+  if(suspended)return;
   game.savedAt = Date.now();
   try { localStorage.setItem(saveKey, JSON.stringify(game)); } catch {}
 }
@@ -757,6 +914,21 @@ function soundLayer(duration,volume,from,to,options = {}) {
   return {duration,volume,from,to,delay:0,noise:.5,cutoff:2200,lowCut:0,ring:1.67,decay:2,attack:.004,...options};
 }
 const soundEffects = {
+  release: {gap:.22, cue:true, layers:[
+    soundLayer(.16,.44,108,280,{noise:.21,ring:1.84,decay:2.6}),
+    soundLayer(.10,.34,269,86,{noise:.78,cutoff:2900,delay:.055}),
+    soundLayer(.45,.28,410,116,{noise:.9,attack:.06,cutoff:1480,delay:.10})
+  ]},
+  rock: {gap:.2, cue:true, layers:[
+    soundLayer(.32,.58,129,49,{noise:.58,cutoff:555,decay:2.3}),
+    soundLayer(.17,.52,186,89,{noise:.97,cutoff:2540,lowCut:224}),
+    soundLayer(.23,.21,368,150,{noise:.9,cutoff:3670,delay:.08})
+  ]},
+  pitchBurst: {gap:.2, cue:true, layers:[
+    soundLayer(.35,.62,128,53,{noise:.56,cutoff:660}),
+    soundLayer(.79,.56,186,71,{noise:.98,cutoff:1880,attack:.045}),
+    soundLayer(.14,.26,610,215,{noise:.81,cutoff:4100})
+  ]},
   bow: {gap:.078, vary:true, layers:[
     soundLayer(.075,.39,405,158,{noise:.36,cutoff:3150,ring:2.04,decay:3.6}),
     soundLayer(.145,.49,290,130,{delay:.018,noise:.98,cutoff:4400,lowCut:820,attack:.023})
@@ -1002,6 +1174,13 @@ function makeOrderButton(parent, id, label, cost, icon, style = '') {
 }
 function courtyardCount(total) { return game.breaches.length ? Math.ceil(total / 2) : 0; }
 const hireOrders = get('hire-orders');
+function strength(role){
+  if(role==='bearer')return game.bearers.length;
+  if(role==='medic')return game.medics;
+  if(role==='carrier'||role==='builder')return game.masons.filter(m=>m.role===role).length;
+  return game.units.filter(u=>u.kind===role&&!u.dead).length;
+}
+function full(role){return strength(role)>=limits[role];}
 const cards = Object.entries(troops).map(([kind, troop]) => {
   const archer = kind === 'archer';
   const recruit = makeOrderButton(hireOrders,kind,troop.singular,troop.cost,archer ? '➶' : '⚔︎',archer ? '' : 'sword-order');
@@ -1010,7 +1189,7 @@ const cards = Object.entries(troops).map(([kind, troop]) => {
   condition.hidden = true;
   get('order-status').append(condition);
   recruit.onclick = () => {
-    if (game.wall <= 0 || game.gold < troop.cost) return;
+    if (game.wall <= 0 || game.gold < troop.cost || full(kind)) return;
     const unit = makeUnit(kind,1,game.nextUnitId++);
     playBattleSound('recruit');
     game.gold -= troop.cost;
@@ -1031,89 +1210,9 @@ makeOrderButton(hireOrders,'builder','builder',dwarfCosts.builder,'⚒︎','maso
 makeOrderButton(hireOrders,'carrier','stone carrier',dwarfCosts.carrier,'▦','mason-order');
 makeOrderButton(hireOrders,'medic','medic + bed',medicCost,'✚','hospital-order');
 makeOrderButton(hireOrders,'bearer','stretcher team',bearerCost,'↔','hospital-order');
-// Initialise the form only on request. Keep feedback outside the saved game.
-let feedbackSession = null;
-let tallyLoader;
-function showFeedbackForm() {
-  const clock = siegeClock();
-  const version = get('game-version').textContent;
-  const params = new URLSearchParams({game_version:version, survival_time:clock});
-  const link = get('feedback-link');
-  link.href = 'https://tally.so/r/Eq1QK2?' + params;
-  const state = game.wall > 0 ? 'Siege paused' : 'Siege ended';
-  setText(get('feedback-context'),state + ' · Feedback includes ' + version + ' and siege time ' + clock);
-  const frame = document.createElement('iframe');
-  frame.title = 'Till the Keep Falls – Player Feedback';
-  frame.height = '820';
-  frame.referrerPolicy = 'no-referrer';
-  const url = 'https://tally.so/embed/Eq1QK2?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1&' + params;
-  frame.dataset.tallySrc = url;
-  get('feedback-host').append(frame);
-
-  // Tally resizes the embed as the questions and thank-you page change.
-  // If the widget is blocked, keep the regular iframe and standalone link usable.
-  const fallback = () => {
-    if (frame.isConnected && !frame.getAttribute('src')) frame.src = url;
-  };
-  if (!tallyLoader) {
-    tallyLoader = new Promise(resolve => {
-      const script = document.createElement('script');
-      script.src = 'https://tally.so/widgets/embed.js';
-      script.async = true;
-      script.onload = script.onerror = resolve;
-      document.head.append(script);
-    });
-  }
-  tallyLoader.then(() => {
-    if (!frame.isConnected) return;
-    if (globalThis.Tally?.loadEmbeds) globalThis.Tally.loadEmbeds();
-    else fallback();
-  });
-  setTimeout(fallback,4000);
-}
-function openFeedback(source) {
-  if (!feedbackSession) {
-    const resume = game.wall > 0 && !game.paused;
-    feedbackSession = {source,resume};
-    if (resume) {
-      game.paused = true;
-      update();
-      save();
-    }
-    get('feedback-panel').hidden = false;
-    get('feedback-toggle').setAttribute('aria-expanded','true');
-    setText(get('feedback-back'),resume ? 'Resume siege' : 'Back to game');
-    showFeedbackForm();
-  }
-  get('feedback-toggle').focus({preventScroll:true});
-  get('feedback').scrollIntoView({block:'start'});
-}
-function closeFeedback(returnToGame=true) {
-  if (!feedbackSession) return;
-  const {source,resume} = feedbackSession;
-  feedbackSession = null;
-  get('feedback-panel').hidden = true;
-  get('feedback-toggle').setAttribute('aria-expanded','false');
-  get('feedback-host').textContent = '';
-  if (!returnToGame) return;
-  if (resume && game.wall > 0) {
-    game.paused = false;
-    update();
-    save();
-  }
-  const target = source===get('feedback-end') ? source : game.wall>0 ? get('pause') : get('restart');
-  target.focus({preventScroll:true});
-  get('game-root').scrollIntoView({block:'start'});
-}
-get('feedback-toggle').onclick = event => {
-  if (feedbackSession) closeFeedback();
-  else openFeedback(event.currentTarget);
-};
-get('feedback-end').onclick = event => openFeedback(event.currentTarget);
-get('feedback-back').onclick = () => closeFeedback();
 get('pause').onclick = () => {
   if (game.wall <= 0) return;
-  closeFeedback(false);
+
   game.paused = !game.paused;
   update();
   save();
@@ -1123,7 +1222,7 @@ function inField(enemy) {
 }
 for (const [role,cost] of Object.entries(dwarfCosts)) {
   get(role).onclick = () => {
-    if (game.wall <= 0 || game.gold < cost) return;
+    if (game.wall <= 0 || game.gold < cost || full(role)) return;
     game.gold -= cost;
     game.masons.push(dwarfMason(role));
     playBattleSound('recruit');
@@ -1132,7 +1231,7 @@ for (const [role,cost] of Object.entries(dwarfCosts)) {
   };
 }
 get('medic').onclick = () => {
-  if (game.wall <= 0 || game.gold < medicCost) return;
+  if (game.wall <= 0 || game.gold < medicCost || full('medic')) return;
   game.gold -= medicCost;
   game.medics++;
   game.hospitalBeds++;
@@ -1144,13 +1243,261 @@ get('medic').onclick = () => {
   save();
 };
 get('bearer').onclick = () => {
-  if (game.wall <= 0 || game.gold < bearerCost) return;
+  if (game.wall <= 0 || game.gold < bearerCost || full('bearer')) return;
   game.gold -= bearerCost;
   game.bearers.push(stretcherTeam());
   playBattleSound('recruit');
   update();
   save();
 };
+// The player controls the keep's catapult. Aim lives in the same projected
+// coordinates as the sprites, including moving ladder and bridge poses.
+const reloadTime=10, stoneRadius=52, pitchRadius=62;
+const supplyCost=60, supplyInterval=18, workDuration=14;
+let aimPoint=null, blockedAim=false, aimNoticeUntil=0;
+// This is a projected screen coordinate. The first row of masonry is just
+// beyond the field at screenY(wallFoot), not the simulation depth of 272.
+function fireLimit(){return screenY(wallFoot)}
+function validShotPoint(x,y){
+  return Number.isFinite(x)&&Number.isFinite(y)&&x>=0&&x<=fieldWidth&&y>=0&&y<=fireLimit();
+}
+function startAim(){return {x:fieldCenter,y:130}}
+function showAimNotice(message,kind){
+  if(game.wall<=0)return;
+  const note=get('aim-warning');
+  setText(note,message);
+  note.dataset.kind=kind;
+  aimNoticeUntil=Date.now()+1550;
+  note.hidden=false;
+}
+function warnInside(){
+  showAimNotice('Aim beyond the wall','wall');
+}
+function clearAimNotice(){
+  aimNoticeUntil=0;
+  get('aim-warning').hidden=true;
+}
+function orderActive(kind) {
+  return game.order===kind && game.siegeTime<game.orderUntil;
+}
+// Supply orders share one clock, independent of the catapult reload.
+function supplyProgress(){
+  const remaining=(game.nextOrder??0)-game.siegeTime;
+  return clamp(1-remaining/supplyInterval);
+}
+function orderAvailable(kind) {
+  if(game.wall<=0 || game.gold<supplyCost || game.siegeTime<(game.nextOrder??0))return false;
+  if(kind==='pitch')return !game.pitchLoaded;
+  if(kind==='care')return game.units.some(u=>u.recovering && !u.dead);
+  if(kind==='repair')return game.breaches.some(b=>!b.closing) || game.stairRepairs.length>0;
+  return false;
+}
+function issueOrder(kind) {
+  if(!orderAvailable(kind))return false;
+  game.gold-=supplyCost;
+  game.nextOrder=game.siegeTime+supplyInterval;
+  if(kind==='pitch'){
+    game.pitchLoaded=true;
+    game.pitchOrderedAt=game.siegeTime;
+    if(crewClock(cycleAge())>=8.56)game.roundChange={elapsed:0};
+  }
+  else {
+    game.order=kind;
+    game.orderUntil=game.siegeTime+workDuration;
+  }
+  playBattleSound(kind==='repair'?'repair':'recruit');
+  update();
+  save();
+  return true;
+}
+function loaded() {
+  return game.wall>0 && !game.shot && !game.roundChange && game.siegeTime+1e-8>=(game.nextShot??0);
+}
+// The reticle, turntable and release interlock all read the same simulation state.
+// Cursor input can change freely. A fire order is one fixed spot, never an enemy ID.
+const releaseAt=.24, halfSweepTime=2, rackTurnAt=4.2, crewClearAt=7.9;
+const roofMount={x:fieldCenter,y:484,scale:.875};
+const swapSeconds=1.5;
+function crewClock(age){
+  if(age<=.4)return age;
+  return age>=crewClearAt?lerp(9.03,10,clamp((age-crewClearAt)/(10-crewClearAt))):
+    lerp(.4,9.03,(age-.4)/(crewClearAt-.4));
+}
+function sightline(){
+  return game.sightline??={...startAim(),travel:null};
+}
+function gunAngle(x){
+  const span=x<roofMount.x?roofMount.x:fieldWidth-roofMount.x;
+  return (x-roofMount.x)*48/span;
+}
+function cycleAge(){
+  return game.nextShot==null ? reloadTime :
+    Math.min(reloadTime,Math.max(0,game.siegeTime-game.nextShot+reloadTime));
+}
+function samePlace(a,b){
+  return !!a && !!b && Math.abs(a.x-b.x)<1e-6 && Math.abs(a.y-b.y)<1e-6;
+}
+function travelSeconds(a,b){
+  if(samePlace(a,b))return 0;
+  const dx=Math.abs(b.x-a.x),dy=Math.abs(b.y-a.y);
+  // Range and rotation change together. Tiny corrections settle sooner.
+  return Math.max(halfSweepTime*dx/fieldCenter,dy/fieldHeight,Math.min(.35,Math.hypot(dx,dy)/75));
+}
+function driveTo(p,dt){
+  const gun=sightline();
+  if(!p){gun.travel=null;return}
+  if(samePlace(gun,p)){gun.x=p.x;gun.y=p.y;gun.travel=null;return}
+  if(!samePlace(gun.travel,p)){
+    gun.travel={fromX:gun.x,fromY:gun.y,x:p.x,y:p.y,elapsed:0,duration:travelSeconds(gun,p)};
+  }
+  const m=gun.travel;
+  m.elapsed+=dt;
+  if(m.elapsed+1e-8>=m.duration){
+    gun.x=m.x;gun.y=m.y;gun.travel=null;
+    return;
+  }
+  // The operator turns fastest in a large sweep and eases off on approach.
+  const u=m.elapsed/m.duration,k=u*(1.32-.32*u);
+  gun.x=lerp(m.fromX,m.x,k);
+  gun.y=lerp(m.fromY,m.y,k);
+}
+function lineUp(dt){
+  const age=cycleAge(),gun=sightline();
+  if(game.fireOrder&&!validShotPoint(game.fireOrder.x,game.fireOrder.y))game.fireOrder=null;
+  // Leave the launch bearing fixed until the throw is complete. Swing back
+  // to centre for the hand-off, leaving two seconds to reach either edge.
+  if(game.roundChange){
+    // Cancel any outgoing turn and come straight back to the loader.
+    driveTo({x:fieldCenter,y:gun.y},dt);
+    if(age>=crewClearAt && gun.x===fieldCenter){
+      game.roundChange.elapsed+=dt;
+      if(game.roundChange.elapsed>=swapSeconds-1e-8)game.roundChange=null;
+    }
+    return;
+  }
+  if(age<rackTurnAt-1e-8)return;
+  if(age<crewClearAt-1e-8){
+    driveTo({x:fieldCenter,y:game.lastAim?.y??gun.y},dt);
+  }else{
+    driveTo(game.fireOrder||aimPoint||gun.wanted||game.lastAim,dt);
+  }
+}
+function releaseIfReady(){
+  const order=game.fireOrder;
+  if(!order||!validShotPoint(order.x,order.y)||game.paused||!loaded()||!samePlace(sightline(),order))return false;
+  const pitch=!!game.pitchLoaded;
+  game.shot={x:order.x,y:order.y,pitch,start:game.siegeTime,duration:.75,radius:pitch?pitchRadius:stoneRadius};
+  game.nextShot=game.siegeTime+reloadTime;
+  game.fireOrder=null;
+  game.pitchLoaded=false;
+  game.pitchOrderedAt=null;
+  game.shots=(game.shots??0)+1;
+  game.lastAim={x:order.x,y:order.y};
+  game.sightline.wanted=game.lastAim;
+  game.impact=null;
+  game.sightline.travel=null;
+  playBattleSound('release',fieldCenter);
+  return true;
+}
+function fireCatapult(x,y){
+  if(game.wall<=0||!validShotPoint(x,y))return false;
+  clearAimNotice();
+  game.fireOrder={x,y};
+  releaseIfReady();
+  lastPaintedTime=undefined;
+  update();
+  save();
+  return true;
+}
+function cancelFire(){
+  if(!game.fireOrder)return false;
+  game.fireOrder=null;
+  lastPaintedTime=undefined;
+  update();
+  save();
+  return true;
+}
+function hurtByStone(centre,enemy,damage,burning=false) {
+  enemy.hp=Math.max(0,enemy.hp-damage);
+  if(!enemy.hp)game.shotKills=(game.shotKills??0)+1;
+  if(burning && enemy.hp>0)return;
+  const p=battleAnchor(enemy);
+  showArrowReaction(enemy,'heavy',centre.x);
+  effects.push({x:p.x,screenImpactY:p.y,hit:true,quality:'heavy',fireImpact:centre.pitch,life:.16});
+}
+// A ladder or bridge can project over the battlements before the enemy
+// changes stage. Test the exposed body again on each half-second fire tick.
+function exposedToCatapult(enemy) {
+  if(enemy.hp<=0 || fieldVisibility(enemy.y)<=0)return null;
+  if(!inField(enemy)&&enemy.stage!=='regroup'&&enemy.stage!=='climb'&&enemy.stage!=='towerBridge')return null;
+  const p=battleAnchor(enemy);
+  return p.y<=fireLimit()?p:null;
+}
+function strike(shot) {
+  if(!validShotPoint(shot.x,shot.y))return;
+  let count=0;
+  for(const e of game.enemies) {
+    const p=exposedToCatapult(e);
+    if(!p)continue;
+    const d=Math.hypot(p.x-shot.x,p.y-shot.y);
+    if(d>shot.radius)continue;
+    hurtByStone(shot,e,Math.round(44-26*clamp((d/shot.radius-.5)*2)));
+    count++;
+  }
+  const tower=fireTarget();
+  let struckTower=false;
+  if(tower && fieldVisibility(tower.y)>0) {
+    const foot=screenY(tower.y);
+    const dx=Math.max(0,Math.abs(tower.x-shot.x)-26);
+    const dy=Math.max(0,foot-86-shot.y,shot.y-foot);
+    if(Math.hypot(dx,dy)<=shot.radius) {
+      struckTower=true;
+      if(shot.pitch) {
+        tower.ignitedAt??=game.siegeTime;
+        tower.firstFireSite??=0;
+      }
+      damageTower(tower,shot.pitch?34:20);
+    }
+  }
+  game.impact={x:shot.x,y:shot.y,pitch:shot.pitch,at:game.siegeTime,count,struckTower};
+  if(shot.pitch)game.pitchPool={x:shot.x,y:shot.y,pitch:true,at:game.siegeTime,next:game.siegeTime+.5};
+  if(count||struckTower)game.hits=(game.hits??0)+1;
+  playBattleSound(shot.pitch?'pitchBurst':'rock',shot.x);
+}
+function advanceCatapult(dt) {
+  lineUp(dt);
+  if(releaseIfReady()){
+    updateCommands(true);
+    save();
+  }
+  const shot=game.shot;
+  if(shot && game.siegeTime>=shot.start+shot.duration-1e-8){
+    strike(shot);
+    game.shot=null;
+  }
+  const fire=game.pitchPool;
+  if(!fire || game.siegeTime<fire.next-1e-8)return;
+  if(!validShotPoint(fire.x,fire.y)){game.pitchPool=null;return}
+  for(const enemy of game.enemies) {
+    const p=exposedToCatapult(enemy);
+    if(!p)continue;
+    if(Math.hypot(p.x-fire.x,p.y-fire.y)<=pitchRadius)hurtByStone(fire,enemy,5,true);
+  }
+  fire.next+=.5;
+  if(fire.next>fire.at+5+1e-8)game.pitchPool=null;
+}
+
+function callRally(){
+  if(game.wall<=0 || game.gold<100 || game.siegeTime<(game.nextRally??0))return false;
+  game.gold-=100;
+  game.rallyUntil=game.siegeTime+18;
+  game.nextRally=game.siegeTime+90;
+  playBattleSound('recruit');
+  update();
+  save();
+  return true;
+}
+get('rally').onclick=callRally;
 function updatePushStatus() {
   const orders = game.ladders.filter(raisedLadder).flatMap(ladder => ladder.push ? [ladder.push] : []);
   const status = get('push-status');
@@ -1158,16 +1505,21 @@ function updatePushStatus() {
   const blocked = orders.some(order => order.blocked);
   const waiting = orders.every(order => order.unitId == null);
   const paired = orders.some(order => order.ready === 2);
-  const detail = blocked ? ' · interrupted by attackers' : paired ? ' · two swordsmen pushing'
+  const loaded=game.ladders.some(l=>l.push?.ready && game.enemies.some(e=>e.hp>0&&e.stage==='climb'&&e.ladderId===l.id));
+  const detail = loaded ? ' · climbers weighing down the ladder' : blocked ? ' · interrupted by attackers' : paired ? ' · two swordsmen pushing'
     : waiting ? ' · waiting for a swordsman' : '';
   setText(status,orders.length + (orders.length === 1 ? ' ladder targeted' : ' ladders targeted') + detail);
 }
 function siegeClock() {
-  const seconds = Math.floor(game.siegeTime);
+  const seconds = Math.floor(game.siegeTime+1e-8);
   return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0');
 }
 get('restart').onclick=()=>{
-  closeFeedback(false);
+  if(suspended){ startRescue(); return; }
+
+  historyFrames.length=0;
+  moveSight(null);
+  clearAimNotice();
   game=fresh();
   effects=[];
   simulationDebt=0;
@@ -1207,9 +1559,21 @@ function update() {
   const pickup = patients.filter(unit => unit.fieldTime != null).length;
   const bedQueue = patients.filter(unit => unit.bedTime != null).length;
   const enRoute = patients.length - occupied - pickup - bedQueue;
-  setText(get('hospital-status'),[occupied + '/' + game.hospitalBeds + ' beds occupied',
+  const hospitalStatus = get('hospital-status');
+  const treating = Math.min(occupied,game.medics);
+  const collecting = game.bearers.filter(team=>team.patientId!=null && !team.carrying).length;
+  const cutOff = !usableStairs().length && patients.some(u=>!u.atHospital && u.floor==='wall');
+  hospitalStatus.dataset.busy = String(!!(treating || enRoute || collecting));
+  hospitalStatus.dataset.blocked = String(cutOff);
+  setText(hospitalStatus,[
+    cutOff ? 'Wall rescues need stair repairs' : '',
+    occupied + '/' + game.hospitalBeds + ' beds',
+    treating ? treating + ' in treatment' : '',
+    enRoute ? enRoute + ' on stretchers' : '',
+    collecting ? collecting + (collecting===1?' team collecting':' teams collecting') : '',
     pickup ? pickup + ' awaiting pickup' : '',
-    enRoute ? enRoute + ' on stretchers' : '',bedQueue ? bedQueue + ' waiting for a bed' : ''].filter(Boolean).join(' · '));
+    bedQueue ? bedQueue + ' waiting for a bed' : ''
+  ].filter(Boolean).join(' · '));
   const lossStatus = get('casualty-status');
   const fieldLosses = game.losses.field;
   const hospitalLosses = game.losses.hospital;
@@ -1219,9 +1583,6 @@ function update() {
   const supportStatus = get('crew-status');
   const crews = [];
   if (game.masons.some(worker=>worker.refuge)) crews.push('Repair crew in cover');
-  if (game.bearers.some(team=>team.refuge)) crews.push('Bearers taking cover');
-  if (wardUnderThreat() && game.medics) crews.push('Treatment paused');
-  else if (game.wardTeam?.some(m=>m.returning)) crews.push('Medics returning');
   supportStatus.hidden = !crews.length;
   setText(supportStatus,crews.join(' · '));
   const masonStatus = get('mason-status');
@@ -1257,7 +1618,7 @@ function update() {
     : game.siegeTower?.stage === 'stalled' ? 'Siege tower stalled'
     : game.siegeTower?.stage === 'destroyed' ? 'Siege tower burned down' : '';
   status.dataset.threat = atKeep > 0 || inside > 0 || onWall > 0 || breaches > 0 || carriers > 0 || Boolean(tower);
-  const wallStatus = onWall ? onWall + ' on the wall' : ladders ? ladders + (ladders === 1 ? ' ladder up' : ' ladders up')
+  const wallStatus = onWall ? onWall + ' on wall or stairs' : ladders ? ladders + (ladders === 1 ? ' ladder up' : ' ladders up')
     : breaches || tower ? '' : 'Wall clear';
   const fieldStatus = carriers ? carriers + (carriers === 1 ? ' explosive carrier' : ' explosive carriers')
     : dragged ? dragged + (dragged === 1 ? ' ladder dragged solo' : ' ladders dragged solo')
@@ -1290,6 +1651,38 @@ function update() {
       + ' fit for duty, ' + wounded + ' wounded');
     recruit.disabled = !alive || game.gold < troop.cost;
   }
+  for (const [id,limit] of Object.entries(limits)){
+    const button=get(id), count=strength(id);
+    const filled=count>=limit;
+    button.disabled=button.disabled||filled;
+    button.dataset.full=String(filled);
+    button.style.setProperty('--filled',Math.min(100,100*count/limit)+'%');
+    button.title=count+' of '+limit+' recruited'+(filled?' · Full':'')+(id==='archer'||id==='sword'?' · Wounded troops retain their place':'');
+    const ownCost=troops[id]?.cost??dwarfCosts[id]??(id==='medic'?medicCost:bearerCost);
+    const title=troops[id]?.singular??{builder:'builder',carrier:'stone carrier',medic:'medic and bed',bearer:'stretcher team'}[id];
+    button.setAttribute('aria-label',(filled?title+' limit reached':'Hire '+title+', '+ownCost+' gold')+', '+count+' of '+limit+' recruited');
+  }
+  updateCommands(alive);
+  const remain=Math.ceil((game.rallyUntil??0)-game.siegeTime), lock=Math.ceil((game.nextRally??0)-game.siegeTime);
+  get('rally').disabled=!alive||lock>0||game.gold<100;
+  get('rally').dataset.active=String(remain>0);
+  setText(get('rally-label'),remain>0?'Guard rallied':'Rally the guard');
+  setText(get('rally-cost'),remain>0?remain+'s left':lock>0?'Ready in '+lock+'s':'100 gold');
+  const {phase,span}=assaultTiming(game.siegeTime);
+  const warning=phase>=60;
+  const heavy=phase<span;
+  const alert=get('surge');
+  alert.dataset.level=heavy?'attack':warning?'rising':'calm';
+  setText(alert,!alive?'Siege ended':game.siegeTime-(game.lastRecovery??-20)<4?'Ground retaken':heavy?'Heavy assault':warning?'Enemy gathering':game.siegeTime<18?'Scouts advancing':'Enemy regrouping');
+  setText(get('climbed'),String(game.climbed??0));
+  setText(get('toppled'),String(game.toppled??0));
+  setText(get('sealed'),String(game.sealed??0));
+  const clearFor=game.secureFor??0;
+  const fightback=alive && game.contested
+    ? clearFor>0?' · Hold '+Math.ceil(5-clearFor)+'s':' · '+(onWall+inside+atKeep)+' inside'
+    : '';
+  setText(get('fought-back'),(game.foughtBack??0)+fightback);
+  if(!alive)setText(get('summary'),(game.foughtBack??0)+' fightbacks · '+(game.toppled??0)+' ladders pushed · '+(game.sealed??0)+' breaches sealed · '+(game.shotKills??0)+(game.shotKills===1?' catapult kill':' catapult kills'));
 }
 function stepToward(position, target, distance) {
   return position + Math.sign(target - position) * Math.min(distance, Math.abs(target - position));
@@ -1462,7 +1855,7 @@ function infantryRecord(role,x,spawnX,destination,y,max) {
 // Add wingmen to an existing bow deployment. They never consume a scheduled
 // infantry slot or advance the assault, ladder or breacher clocks.
 function deployBowSquad(leader) {
-  const line = leader.shootingLine = 151 + Math.random() * 31;
+  const line = leader.shootingLine = 151 + siegeRoll() * 31;
   if (game.siegeTime < bowSquadsAt) return;
   game.bowDeployments = (game.bowDeployments ?? 0) + 1;
   if (game.siegeTime < fullBowSquadsAt && game.bowDeployments % 2 === 1) return;
@@ -1541,11 +1934,11 @@ function spawnAttacker() {
     }
     game.enemies.push(enemy);
   }
-  game.spawn += spacing * interval * (crewEntry ? 1.45 : 1) * (.88 + Math.random() * .24) / spawnRateMultiplier;
+  game.spawn += spacing * interval * (crewEntry ? 1.45 : 1) * (.88 + siegeRoll() * .24) / spawnRateMultiplier;
 }
 function fitToFight(unit) { return unit.hp > 0 && !unit.recovering && !unit.dead; }
 function wound(unit,damage) {
-  unit.hp = Math.max(0,unit.hp - damage);
+  unit.hp = Math.max(0,unit.hp - damage*(game.siegeTime < game.rallyUntil ? .65 : 1));
   if (unit.hp <= maxHealth(unit) * retreatHealth && !unit.recovering) {
     unit.recovering = true;
     if (unit.fireRun) cancelFireRun(unit);
@@ -1911,12 +2304,12 @@ function flyArrow(shooter,target,hostileDamage = null) {
   const duration = arrowFlightTime(distance);
   const accuracy = hostile && game.siegeTime >= bowSquadsAt
     ? bowAccuracy(shooter,target) : arrowAccuracy(distance);
-  const willHit = Math.random() < accuracy;
+  const willHit = siegeRoll() < accuracy;
   const hit = willHit && !hostile ? rollArrowHit() : null;
   const damage = !willHit ? 0 : hostile ? hostileDamage : defenderDamage(shooter,hit.damage);
   // Archers coordinating fire can estimate pending damage, never see the roll.
   const expectedDamage = accuracy*(hostile ? hostileDamage : defenderDamage(shooter,meanArrowHit));
-  const miss = willHit ? 0 : (Math.random() < .5 ? -1 : 1) * (23 + Math.random() * 25);
+  const miss = willHit ? 0 : (siegeRoll() < .5 ? -1 : 1) * (23 + siegeRoll() * 25);
   const heading = Math.atan2(target.y - shooter.y,target.x - shooter.x);
   const offsetX = -Math.sin(heading) * miss;
   const offsetY = Math.cos(heading) * miss;
@@ -2069,7 +2462,7 @@ function pickBowTarget(enemy,targets) {
   }
   // Spread the volley over local targets. An empty sector can still support
   // a neighbouring attack, even if only a distant rear-rank guard remains.
-  const chosen = nearby?.length ? nearby[Math.floor(Math.random()*nearby.length)] : nearest;
+  const chosen = nearby?.length ? nearby[Math.floor(siegeRoll()*nearby.length)] : nearest;
   if (chosen) bowAims.set(enemy,chosen);
   else bowAims.delete(enemy);
   return chosen;
@@ -2094,6 +2487,8 @@ function enemyArcherTurn(enemy,dt,hasInfantry,targets) {
   flyArrow(enemy,target,Math.min(13,5 + Math.floor(siegePressure())));
   bowAims.delete(enemy);
   enemy.time = 2.05;
+  enemy.shots = (enemy.shots ?? 0) + 1;
+  if (enemy.shots >= 4) enemy.stage = 'retreat';
 }
 function ladderEntryX(ladder) { return ladder.x + 6; }
 function sendUpLadder(enemy, ladder) {
@@ -2155,7 +2550,7 @@ function openBreach(x) {
   playBattleSound('breach',x);
 }
 function scheduleNextCarrier() {
-  const delay = breacherMinCooldown + Math.random() * (breacherMaxCooldown - breacherMinCooldown);
+  const delay = breacherMinCooldown + siegeRoll() * (breacherMaxCooldown - breacherMinCooldown);
   game.nextBreacherAt = game.siegeTime + delay;
 }
 function detonateAtWall(enemy) {
@@ -2174,9 +2569,15 @@ function detonateAtWall(enemy) {
   enemy.hp = 0;
 }
 function gainWall(enemy) {
+  const ladderLanding=enemy.stage==='climb';
+  if(ladderLanding)game.climbed=(game.climbed??0)+1;
+  if(ladderLanding){
+    enemy.landedAt=game.siegeTime;
+    enemy.landingX=enemy.x;
+  }
   enemy.stage = 'wall';
   enemy.y = wallTop;
-  enemy.time = 1;
+  enemy.time = ladderLanding ? .25 : 1;
   enemy.stairX = closest(stairs,enemy.x).x;
 }
 function tunnelExitY(x) {
@@ -2190,13 +2591,16 @@ function enterCourtyard(enemy) {
   enemy.targetUnitId = null;
 }
 function guardStrikeDamage(unit,target) {
-  // Only a newly emerging infantryman benefits from cover at the mouth.
+  // New arrivals can use the lip of a tunnel or the top of a ladder as cover.
   // Use a stable roll per raider so all guards see the same opening, even
   // across a save. 80% take full damage, 10% partial, 10% glancing.
   const inMouth = unit.kind==='sword' && target.role==='infantry' && target.stage==='courtyard'
     && target.emergedAt!=null && game.siegeTime-target.emergedAt<=.65
     && Math.abs(target.x-target.tunnelX)<18 && target.y<=tunnelExitY(target.tunnelX)+14;
-  const cover = inMouth ? artNoise(target.id,83) : 1;
+  const atLadder = unit.kind==='sword' && target.role==='infantry' && target.stage==='wall'
+    && target.landedAt!=null && game.siegeTime-target.landedAt<=.65
+    && Math.abs(target.x-target.landingX)<18 && target.y<=wallTop+14;
+  const cover = inMouth || atLadder ? artNoise(target.id,83) : 1;
   return defenderDamage(unit,cover < .10 ? 11 : cover < .20 ? 19 : troops[unit.kind].melee);
 }
 function inCourtyard(enemy) {
@@ -2953,7 +3357,7 @@ function updateTowerStatus() {
   const statusLine=get('fire-status');
   statusLine.parentElement.hidden=!game.siegeTower;
   if (!game.siegeTower) return;
-  let status = 'The siege tower has collapsed.';
+  let status = 'Tower destroyed · Reinforcements in '+Math.max(0,Math.ceil(65+game.siegeTower.destroyedAt-game.siegeTime))+'s';
   if (tower) {
     const health = Math.ceil(100*tower.hp/towerMaxHealth);
     const action = tower.stage === 'assault' ? 'Attackers are crossing the bridge'
@@ -3038,7 +3442,7 @@ function staffSiegeTower(tower,dt) {
     crew[slot] = enemy;
   }
   if (crew.includes(null)) {
-    const nearby = game.enemies.filter(enemy => enemy.hp > 0 && enemy.haulingLadder == null
+    const nearby = game.enemies.filter(enemy => enemy.hp > 0 && enemy.role==='infantry' && enemy.haulingLadder == null
       && (enemy.stage === 'approach' || enemy.stage === 'volley' || enemy.stage === 'fallback')
       && Math.abs(enemy.x-tower.x) <= towerCrewReach+42
       && enemy.y <= tower.y-9 && enemy.y >= tower.y-towerCrewReach);
@@ -3101,8 +3505,9 @@ function spawnSiegeTower(state,x,y) {
   });
 }
 function advanceSiegeTower(dt) {
+  if (game.siegeTower?.stage==='destroyed'&&game.siegeTime-game.siegeTower.destroyedAt>=65)game.siegeTower=null;
   if (!game.siegeTower && game.siegeTime >= siegeTowerArrival) {
-    spawnSiegeTower(game,fieldWidth * (Math.random() < .5 ? .19 : .81),72);
+    spawnSiegeTower(game,fieldWidth * (siegeRoll() < .5 ? .19 : .81),72);
   }
   const tower = game.siegeTower;
   if (!tower || tower.stage === 'destroyed') return;
@@ -3386,18 +3791,7 @@ function fillAvailableBeds(queue,beds) {
 function hospitalQueueSpot(index) {
   return {x:791 + index%2*39,y:619 - Math.floor(index/2)%5*10};
 }
-// Only enemies who have actually entered the courtyard can disrupt support work.
-function courtyardAlarm() {
-  const raiders = game.enemies.filter(enemy => enemy.hp > 0 && inCourtyard(enemy));
-  // Watch the foot of the eastern stair, the tent and the approach to the intake.
-  if (raiders.some(enemy=>Math.hypot(Math.max(0,863-enemy.x),Math.max(0,395-screenY(enemy.y))) < 76)) {
-    game.wardSafeAt = game.siegeTime + 1.25;
-  }
-  return raiders;
-}
-function wardUnderThreat() {
-  return (game.wardSafeAt ?? 0) > game.siegeTime;
-}
+// Idle repair workers still seek cover. Medical care never checks for nearby enemies.
 function raidDistance(point,raiders) {
   let closest = Infinity;
   const y = screenY(point.y);
@@ -3412,13 +3806,12 @@ function raidDistance(point,raiders) {
 function refugePoint(worker,raiders,slot) {
   // Try several escape routes. The direction of the threat matters more than
   // being near home. Sample each path so crews don't run through an enemy.
-  const medical = worker.role == null;
-  const side = medical ? 1 : -1;
+  const side = -1;
   const stride = 113 + slot%3 * 12;
   const here = raidDistance(worker,raiders);
   let best = {x:worker.x,y:worker.y};
   let score = Math.min(152,here);
-  const reserved = game.bearers.concat(game.masons)
+  const reserved = game.masons
     .filter(other => other!==worker && other.refuge?.goal).map(other => other.refuge.goal);
   const evaluate = (x,y,bonus) => {
     x = Math.max(53,Math.min(1042,x));
@@ -3445,7 +3838,6 @@ function refugePoint(worker,raiders,slot) {
       best=point;
     }
   };
-  if (medical && worker.x>780 && worker.y>=490) evaluate(791+slot%2*13,610-33*(slot%3),38);
   for (const dir of [side,-side]) {
     const bias = dir===side ? 7 : 0;
     for (const [dx,dy] of [[1,.1],[.86,.7],[.4,1],[1,-.5],[.55,-.9]]) {
@@ -3458,10 +3850,9 @@ function takeCover(worker,raiders,dt,slot,speed) {
   if (worker.stairX!=null || worker.floor==='wall') return false;
   let refuge = worker.refuge;
   if (!raiders.length && !refuge) return false;
-  const alert = worker.role==='builder' ? 76 : worker.role==='carrier' ? 86 : 99;
+  const alert = worker.role==='builder' ? 76 : 86;
   const near = raidDistance(worker,raiders);
-  const intake = worker.role==null && worker.x>780 && worker.y>=490 && wardUnderThreat();
-  const danger = near<alert || intake;
+  const danger = near<alert;
   if (!refuge && !danger) return false;
   if (!refuge) {
     refuge = worker.refuge = {origin:{x:worker.x,y:worker.y},nextCheck:0};
@@ -3469,9 +3860,6 @@ function takeCover(worker,raiders,dt,slot,speed) {
   // Wait until both the crew and the abandoned work site have been clear for
   // a moment. This prevents a worker shuttling in and out of the same fight.
   if (danger || raidDistance(refuge.origin,raiders)<alert+14) refuge.safeAt=game.siegeTime+.95;
-  if (worker.role==null && refuge.origin.x>780 && refuge.origin.y>=490 && wardUnderThreat()) {
-    refuge.safeAt=Math.max(refuge.safeAt,game.wardSafeAt);
-  }
   if (game.siegeTime>=refuge.safeAt) {
     delete worker.refuge;
     return false;
@@ -3485,7 +3873,6 @@ function takeCover(worker,raiders,dt,slot,speed) {
   return true;
 }
 function patientsInTreatment() {
-  if (wardUnderThreat()) return [];
   return game.units.filter(unit => unit.recovering && unit.atHospital)
     .sort((a,b) => a.hospitalAdmissionOrder - b.hospitalAdmissionOrder)
     .slice(0,game.medics);
@@ -3497,25 +3884,10 @@ function stretcherStand(index) {
   if (index===1) return {x:797,y:535};
   return {x:752-(index-2)%7*79,y:481-Math.floor((index-2)/7)%3*48};
 }
-function moveStretcher(team,destination,floor,dt,speed,raiders) {
-  if (raiders.length && team.floor!==floor) {
-    const safe = stair => raidDistance({x:stair.x,y:stairBottom},raiders)>94;
-    if (team.stairX!=null) {
-      if (team.stairTo==='yard' && !safe({x:team.stairX})) team.stairTo='wall';
-    } else {
-      const nearest=stairForTrip(team,destination);
-      if (nearest && !safe(nearest)) {
-        const alternate=usableStairs().find(safe);
-        if (!alternate) return;
-        const landing={x:alternate.x,y:team.floor==='wall' ? stairTop : stairBottom};
-        if (walkMap(team,landing,dt*defenderStride(team)*speed)) {
-          team.stairX=alternate.x;
-          team.stairTo=floor;
-        }
-        return;
-      }
-    }
-  }
+function moveStretcher(team,destination,floor,dt,speed) {
+  if (orderActive('care')) dt *= 1.65;
+  // Use ordinary stair routing. Congestion can favour the other stair,
+  // but only physical damage makes a route impassable.
   // Use the strip of grass between the keep and the ward. A direct diagonal
   // from the western courtyard would take the litter across the keep roof.
   if (team.floor==='yard' && team.stairX===null) {
@@ -3536,7 +3908,7 @@ function releaseStretcher(team) {
   delete team.blockedCarryTime;
   delete team.pickupTimeLeft;
 }
-function workHospital(dt,raiders) {
+function workHospital(dt) {
   const waiting = new Set();
   const bedQueue = [];
   let beds = game.hospitalBeds;
@@ -3561,12 +3933,10 @@ function workHospital(dt,raiders) {
     if (unit.atHospital) beds--;
   });
   const treatment = patientsInTreatment();
-  const {staff} = stepWard(treatment);
+  stepWard(treatment);
   for (const unit of treatment) {
-    // A displaced medic must get back to their patient before care resumes.
-    if (staff.some(m=>m.returning && m.patientId===unit.id)) continue;
     const full = maxHealth(unit);
-    unit.hp = Math.min(full,unit.hp + full * treatmentRate * dt);
+    unit.hp = Math.min(full,unit.hp + full * treatmentRate * dt * (orderActive("care") ? 2 : 1));
     if (unit.hp === full) {
       unit.recovering = false;
       unit.atHospital = false;
@@ -3595,20 +3965,22 @@ function workHospital(dt,raiders) {
     }
   }
   const stairsOpen = usableStairs().length > 0;
-  for (const [index,team] of game.bearers.entries()) {
+  for (const team of game.bearers) {
     const patient = defenderById(team.patientId);
-    if (!patient?.recovering || patient.atHospital || patient.bedTime != null) releaseStretcher(team);
-    // Only reserve a waiting casualty if the team is actually on its way.
-    // A loaded team keeps the same patient for the whole retreat.
-    const hiding=takeCover(team,raiders,dt,index,team.carrying ? 101 : 144);
-    if (patient && !team.carrying && (hiding || (!stairsOpen && patient.floor === 'wall')
-      || !Number.isFinite(guardTravel(team,patient.x,patient.floor,patient.y)))) team.patientId=null;
-    if (hiding && team.carrying) Object.assign(patient,{x:team.x,y:team.y,
-      floor:team.floor,stairX:team.stairX,stairTo:team.stairTo});
+    if (!patient?.recovering || patient.atHospital || patient.bedTime != null) {
+      releaseStretcher(team);
+      continue;
+    }
+    // Keep each casualty reserved until delivered or physically cut off.
+    // A raider at the intake, on the stairs or beside a casualty cannot cancel a trip.
+    if (!team.carrying && ((!stairsOpen && patient.floor === 'wall')
+      || !Number.isFinite(guardTravel(team,patient.x,patient.floor,patient.y)))) {
+      releaseStretcher(team);
+      continue;
+    }
     waiting.delete(team.patientId);
   }
   game.bearers.forEach((team,index) => {
-    if (team.refuge) return;
     // Lift or lower while standing still, then move at a steady pace.
     const transfer=litterTransfers.get(team);
     if (transfer && game.siegeTime-transfer.time<.33) return;
@@ -3617,7 +3989,6 @@ function workHospital(dt,raiders) {
       for (const patientId of waiting) {
         const patient = defenderById(patientId);
         if (!stairsOpen && patient.floor === 'wall') continue;
-        if (patient.floor==='yard' && raiders.length && raidDistance(patient,raiders)<54) continue;
         const distance = guardTravel(team,patient.x,patient.floor,patient.y);
         if (distance < best) {
           best = distance;
@@ -3629,9 +4000,9 @@ function workHospital(dt,raiders) {
     const patient = defenderById(team.patientId);
     if (!patient) {
       const station = stretcherStand(index);
-      moveStretcher(team,station,'yard',dt,.85,raiders);
+      moveStretcher(team,station,'yard',dt,.85);
     } else if (!team.carrying) {
-      moveStretcher(team,patient,patient.floor,dt,.88,raiders);
+      moveStretcher(team,patient,patient.floor,dt,.88);
       if (team.floor === patient.floor && team.stairX === null && distanceBetween(team,patient) <= 2) {
         team.carrying = true;
         litterTransfers.set(team,{x:team.x,y:team.y,time:game.siegeTime});
@@ -3646,7 +4017,7 @@ function workHospital(dt,raiders) {
         moveDefender(team,{x:landing.x,y:stairTop},'wall',dt,.58);
       } else {
         delete team.blockedCarryTime;
-        moveStretcher(team,hospitalIntake,'yard',dt,.58,raiders);
+        moveStretcher(team,hospitalIntake,'yard',dt,.58);
       }
       Object.assign(patient,{x:team.x,y:team.y,floor:team.floor,stairX:team.stairX,stairTo:team.stairTo});
       if (stranded && team.blockedCarryTime >= blockedCarryGrace) {
@@ -4424,6 +4795,7 @@ function followingPartner(unit,ladder,goal) {
   return ahead > 0 && ahead < 26 && Math.abs(goal.x-partner.x)>18 && Math.abs(partner.y-unit.y)<26;
 }
 function pushLadderOff(ladder) {
+  game.toppled=(game.toppled??0)+1;
   playBattleSound('ladderPush',ladder.x);
   delete ladder.push;
   ladder.state = 'falling';
@@ -4504,7 +4876,7 @@ function resolveDefenderAttack(unit,target,rangedShot=false,towerShot=false) {
   const pose = !rangedShot ? 'swing-ready'
     : archerShotPose(unit,target) === 'shoot-inward' ? 'aim-inward' : 'shoot-draw';
   if (!attackReady(unit,target,pose,unit.cooldown,towerShot)) return;
-  unit.cooldown = towerShot ? fireArrowReload : troop.delay;
+  unit.cooldown = towerShot ? fireArrowReload : troop.delay*(game.siegeTime < game.rallyUntil ? .7 : 1);
   if (towerShot) {
     fireAtTower(unit,target);
     delete unit.fireRun;
@@ -4864,7 +5236,8 @@ function attackWithDefenders(dt) {
       order.progress = 0;
       continue;
     }
-    order.progress += order.ready === 2 ? dt * pushTime / pairedPushTime : dt;
+    const weighted=game.enemies.some(e=>e.hp>0&&e.stage==='climb'&&e.ladderId===ladder.id);
+    order.progress += (weighted?0.6:1)*(order.ready === 2 ? dt * pushTime / pairedPushTime : dt);
     if (order.progress >= pushTime - 1e-8) pushLadderOff(ladder);
   }
 }
@@ -4891,6 +5264,7 @@ function finishRepair({target,tunnel}) {
     game.stairRepairs = game.stairRepairs.filter(open => open !== target);
     return;
   }
+  game.sealed=(game.sealed??0)+1;
   game.patches.push({x:target.x});
   game.breaches = game.breaches.filter(open => open !== target);
   for (const stair of stairs) {
@@ -5035,19 +5409,41 @@ function workMasons(dt,raiders) {
   }
   return changed;
 }
+function recordFightbacks(dt){
+  let inside=0;
+  for(const e of game.enemies){
+    if(e.hp>0&&(e.stage==='wall'||e.stage==='stair'||inCourtyard(e)))inside++;
+  }
+  if(inside>=4)game.contested=true;
+  if(inside)game.secureFor=0;
+  if(!game.contested||inside||game.wall<=0)return;
+  game.secureFor=(game.secureFor??0)+dt;
+  if(game.secureFor>=5-1e-8){
+    game.contested=false;
+    game.foughtBack=(game.foughtBack??0)+1;
+    game.lastRecovery=game.siegeTime;
+    if(suspended)game.rescuedAt??=game.siegeTime;
+  }
+}
 function fight(dt) {
   const breachCount = game.breaches.length;
   const towerStage = game.siegeTower?.stage;
   game.gold += dt * passiveGoldRate(game.siegeTime);
   game.siegeTime += dt;
   game.spawn -= dt;
-  while (game.spawn <= 0) spawnAttacker();
+  while (game.spawn <= 0) {
+    // Delay the next deployment while the field is full. Squads always enter together.
+    const room = Math.min(65,24 + Math.floor(game.siegeTime / 16));
+    if (game.enemies.length < room) spawnAttacker();
+    else game.spawn += .25;
+  }
   advanceArrows(dt);
+  advanceCatapult(dt);
   moveAttackers(dt);
-  const raiders = courtyardAlarm();
-  const casualtiesChanged = workHospital(dt,raiders);
+  const raiders = game.enemies.filter(enemy=>enemy.hp>0 && inCourtyard(enemy));
+  const casualtiesChanged = workHospital(dt);
   attackWithDefenders(dt);
-  const masonryChanged = workMasons(dt,raiders);
+  const masonryChanged = workMasons(orderActive('repair') ? dt*1.85 : dt,raiders);
   game.enemies = game.enemies.filter(enemy => {
     if (enemy.detonated) return false;
     if (enemy.hp <= 0) {
@@ -5056,9 +5452,11 @@ function fight(dt) {
       game.gold += goldPerAttacker;
       return false;
     }
-    return enemy.y > 39;
+    return enemy.stage!=='retreat'||enemy.y>39;
   });
   spreadCrowds(dt);
+  recordFightbacks(dt);
+  rememberSiege();
   if (game.wall <= 0) {
     playBattleSound('defeat');
     update();
@@ -6631,15 +7029,15 @@ function drawWardMedic(medic,index) {
     rect(-9,-1,5,.75,'#392828');
     ctx.save();
     ctx.translate(0,hip);
-    ctx.rotate(kneel*(medic.sheltering ? .49 : .26+.065*beat));
+    ctx.rotate(kneel*(.26+.065*beat));
     ctx.beginPath();
     ctx.rect(-13,-27,24,28);
     ctx.clip();
     drawFigureFrame('medic','idle',-24,-23,48,48);
     ctx.restore();
     // The upper sleeve pivots with the torso, while the palm stays at chest level.
-    const hand = medic.sheltering ? 4 : 9+kneel*(8+beat);
-    const wristY=medic.sheltering ? hip-4 : hip-3+beat;
+    const hand = 9+kneel*(8+beat);
+    const wristY=hip-3+beat;
     const arm = [{x:-4,y:hip-7},{x:2,y:hip},{x:hand,y:wristY}];
     drawStroke(arm,'#54332b',4.5);
     drawStroke(arm,'#e1b48f',2.8);
@@ -6650,14 +7048,13 @@ function drawWardMedic(medic,index) {
     rect(.5,hip-2,2,1,'#ac8669');
     rect(hand-3,wristY-2,2,3.5,'#59785a');
     rect(hand-1,wristY-1,3,2,'#de9e72');
-    if(!medic.sheltering) rect(hand,wristY+.5,1.5,2+beat,'#fff1d0');
+    rect(hand,wristY+.5,1.5,2+beat,'#fff1d0');
   }
   ctx.restore();
 }
 function stepWard(treatment) {
   const beds = hospitalBedLayout(game.hospitalBeds);
   const rows = beds.length>5 ? 2 : 1;
-  const alarm = wardUnderThreat();
   const occupied = new Map(game.units.filter(unit => unit.atHospital).map(unit => [unit.bedIndex,unit]));
   const treating = treatment.filter(unit=>beds[unit.bedIndex]);
   const staff = game.wardTeam ??= [];
@@ -6670,66 +7067,42 @@ function stepWard(treatment) {
   // Keep each medic with the same patient when an earlier bed becomes free.
   const patients = new Set(treating.map(unit=>unit.id));
   for (const medic of staff) {
-    if (alarm) medic.returning=true;
-    else if (!patients.delete(medic.patientId)) medic.patientId = null;
-  }
-  // Assign cover once, right to left, so medics keep their order in the
-  // rear aisle. Free medics stage in unoccupied aisles, off the patients.
-  if (alarm && staff.some(m=>m.refuge==null)) {
-    const order = [...staff].sort((a,b)=>b.x-a.x || a.y-b.y);
-    order.forEach((m,i)=>m.refuge=1064-i*19);
+    if (!patients.delete(medic.patientId)) medic.patientId = null;
   }
   const waiting = patients.values();
   const stations = beds.filter((b,i)=>!treating.includes(occupied.get(i)));
   const free = stations.values();
-  const procession = alarm ? [...staff].sort((a,b)=>b.refuge-a.refuge) : staff;
-  for (const [i,medic] of procession.entries()) {
-    if (!alarm) medic.patientId ??= waiting.next().value;
-    if (!alarm) medic.refuge=null;
-    const bed = alarm ? null : beds[treating.find(unit=>unit.id===medic.patientId)?.bedIndex];
+  for (const medic of staff) {
+    medic.patientId ??= waiting.next().value;
+    const bed = beds[treating.find(unit=>unit.id===medic.patientId)?.bedIndex];
     const dt = Math.max(0,game.siegeTime-medic.time);
     medic.time = game.siegeTime;
     const station = bed ?? free.next().value;
-    const x = alarm ? medic.refuge : station.x-20;
-    const y = alarm ? wardRear+4 : bed ? bed.y+28 : station.y+(rows===2 && station.y===481 ? 49:61);
+    const x = station.x-20;
+    const y = bed ? bed.y+28 : station.y+(rows===2 && station.y===481 ? 49:61);
     if (!dt && medic.visible != null) continue;
     const arrived = Math.hypot(medic.x-x,medic.y-y)<.1;
-    medic.kneel = stepToward(medic.kneel,arrived && (bed || alarm) ? 1:0,dt*4);
+    medic.kneel = stepToward(medic.kneel,arrived && bed ? 1:0,dt*4);
     medic.moving = false;
     if (!medic.kneel) {
-      // Cross in an open aisle between rows. On an alarm, run up the side
-      // of the cot first, then along the back to take cover below the shelves.
+      // Cross in an open aisle between rows.
       const cross = Math.abs(medic.x-x)>.1;
       if (!cross) medic.via=null;
-      else if(alarm) medic.via=wardRear;
       else medic.via ??= medic.y<wardRear+8 ? wardRear : wardAisle;
       const next = cross ? {x:Math.abs(medic.y-medic.via)>.1 ? medic.x:x,y:medic.via} : {x,y};
-      // A second row may arrive behind a medic still leaving their bedside.
-      // Yield until there is room in the passage rather than overtaking.
-      if (alarm && i) {
-        const ahead=procession[i-1];
-        if (next.x>medic.x) next.x=Math.max(medic.x,Math.min(next.x,ahead.x-18));
-        if (Math.abs(medic.x-ahead.x)<14 && next.y<medic.y && medic.y>ahead.y) {
-          next.y=Math.min(medic.y,Math.max(next.y,ahead.y+9));
-        }
-      }
-      const travel = Math.min(distanceBetween(medic,next),dt*(alarm ? 130:82));
+      const travel = Math.min(distanceBetween(medic,next),dt*82);
       medic.moving = travel>0;
       medic.left = next.x<medic.x;
       walkTo(medic,next,travel);
       medic.phase += travel*.43;
     }
-    if(arrived) {
-      medic.sheltering = alarm;
-      if (!alarm && (!bed || medic.kneel>.5)) medic.returning=false;
-      medic.left = alarm;
-    }
+    if (arrived) medic.left=false;
     medic.visible = true;
   }
-  return {beds,rows,occupied,staff,alarm};
+  return {beds,rows,occupied,staff};
 }
 function drawHospitalWard() {
-  const {beds,rows,occupied,staff,alarm} = stepWard(patientsInTreatment());
+  const {beds,rows,occupied,staff} = stepWard(patientsInTreatment());
   drawWardPavilion(rows);
   // Depth order lets rear staff walk behind patients, then lean across them.
   const layers=beds.map((bed,i)=>({bed,i,y:bed.y+26}));
@@ -6739,7 +7112,7 @@ function drawHospitalWard() {
     if(medic) drawWardMedic(medic,i);
     else {
       const patient = occupied.get(i);
-      const attended = !alarm && patient && staff.some(m=>m.patientId===patient.id && m.kneel>.5);
+      const attended = patient && staff.some(m=>m.patientId===patient.id && m.kneel>.5);
       if (attended) wardDressings.set(patient,patient.hospitalAdmissionOrder);
       drawCot(bed,patient,patient && wardDressings.get(patient)===patient.hospitalAdmissionOrder,attended);
     }
@@ -8943,7 +9316,7 @@ function drawStretcherTeam(team) {
   const y = Math.round(screenY(team.y)-6);
   const destination = team.carrying ? hospitalIntake : patient;
   const floor = team.carrying ? 'yard' : patient?.floor;
-  const lowering = !team.refuge && destination && team.stairX==null && team.floor===floor
+  const lowering = destination && team.stairX==null && team.floor===floor
     ? ease(1-distanceBetween(team,destination)/22) : 0;
   const bend = Math.max(lowering,1-rise);
   const step = updateSpriteMotion(team,screenY(team.y));
@@ -8985,6 +9358,8 @@ function drawStairLayer(x,y,width,height) {
 function render() {
   ctx.drawImage(paintedScenery,0,0,fieldWidth,fieldHeight);
   drawHighKeepDamage();
+  drawKeepCatapult();
+  if (game.pitchPool) drawPitchPool(game.pitchPool);
   const activeClimbs = new Map();
   for (const enemy of game.enemies) {
     if (enemy.stage !== 'climb') continue;
@@ -9126,8 +9501,992 @@ function render() {
     ctx.lineTo(effect.toX,screenY(effect.toY));
     ctx.stroke();
   }
-
+  drawAimAndShot();
 }
+// A short in-memory history lets players try a different defence after a loss.
+// Keep actor identities intact across combat assignments, aims and pending swings.
+const historyFrames=[];
+const battleMemories=[wallSteps,archerAim,courtyardAim,tunnelGuardPosts,tunnelGuardTargets,
+  ladderHandoffs,formationOffsets,reactions,arrowFlinches,bowAims,chosenStairs,litterTransfers,
+  guardOpponents,guardWatch,patrolX,guardDuels,tumblingClimbers,motionFrames,combatPoses,attackWindups];
+function rememberSiege(){
+  if(game.wall<=0 || typeof structuredClone!=='function')return;
+  const latest=historyFrames.at(-1);
+  if(latest && game.siegeTime<latest.game.siegeTime+5-1e-8)return;
+  const actors=[...game.units,...game.bearers,...game.masons,...game.enemies,...game.ladders];
+  const links=battleMemories.map(memory=>actors.filter(a=>memory.has(a)).map(a=>[a,memory.get(a)]));
+  historyFrames.push(structuredClone({game,firingPlan,effects,links}));
+  if(historyFrames.length>13)historyFrames.shift();
+}
+function retryPoint(){
+  const target=game.siegeTime-60;
+  return historyFrames.find(s=>s.game.siegeTime>=target-1e-8 && s.game.siegeTime<=game.siegeTime-10);
+}
+function retryDefence(){
+  if(game.wall>0)return false;
+  const point=retryPoint();
+  if(!point)return false;
+  const copy=structuredClone(point);
+  historyFrames.splice(historyFrames.indexOf(point)+1);
+  resumePosition(copy);
+  save();
+  return true;
+}
+function resumePosition(copy) {
+  game=copy.game;
+  effects=copy.effects;
+  firingPlan=copy.firingPlan;
+  copy.links.forEach((links,i)=>{
+    const memory=battleMemories[i];
+    for(const [actor,value] of links){
+      if(memory===chosenStairs && value.via)value.via=stairs.find(s=>s.x===value.via.x);
+      memory.set(actor,value);
+    }
+  });
+  game.paused=true;
+  keepRuinLevel=-1;
+  lastPaintedTime=undefined;
+  simulationDebt=0;
+  moveSight(null);
+  clearAimNotice();
+  update();
+  if(game.wall>0)get('pause').focus();
+  return true;
+}
+get('retry').onclick=retryDefence;
+
+// The rescue is a real six-minute-forty position from this build. Restore
+// shared references (including Map keys) without running 12,000 warm-up ticks.
+let suspended=null;
+function rescuePosition() {
+  const data=[["o",{"game":[1],"firingPlan":[104],"effects":[109],"links":[112]}],["o",{"version":31,"rollState":-1608961415,"gold":310.0100000000113,"wall":900,"lastKeepHitAt":null,"siegeTime":400.0000000001026,"spawned":558,"units":[2],"enemies":[26],"arrows":[51],"nextEnemyId":624,"nextUnitId":23,"ladders":[54],"breaches":[73],"stairRepairs":[74],"masons":[75],"medics":3,"bearers":[82],"patches":[87],"nextLadderId":7,"spawn":3.6145274652455033,"nextBreacherAt":401.0464034725191,"siegeTower":[89],"paused":false,"wallFront":[91],"hospitalBeds":5,"losses":[99],"savedAt":1797612187775,"wardTeam":[100],"assaultGroupCount":91,"attackGroup":null,"assaultLaneCursor":4,"toppled":33,"secureFor":0,"sealed":1,"bowDeployments":41,"climbed":53,"contested":true,"rallyUntil":411.56666666676415,"nextRally":483.56666666676415}],["a",[[3],[4],[5],[6],[7],[8],[9],[10],[11],[12],[13],[14],[15],[16],[18],[19],[20],[21],[22],[23],[24],[25]]],["o",{"id":1,"kind":"archer","level":1,"cooldown":0.06666666666666676,"x":439.59042875926644,"home":55,"y":305,"floor":"wall","stairX":null,"stairTo":null,"hp":12,"inKeepReserve":false,"deploying":false,"recovering":true,"fieldTime":7.499999999999535}],["o",{"id":2,"kind":"archer","level":1,"cooldown":0.10000000000000009,"x":676.1771753937304,"home":131.15384615384616,"y":317.6303250120998,"floor":"wall","stairX":null,"stairTo":null,"hp":17,"inKeepReserve":false,"deploying":false,"recovering":true,"fieldTime":17.566666666666247}],["o",{"id":3,"kind":"archer","level":1,"cooldown":0,"x":822.9744351013829,"home":968.8461538461538,"y":408.5262123424712,"floor":"yard","stairX":null,"stairTo":null,"hp":17,"inKeepReserve":false,"deploying":false,"recovering":true}],["o",{"id":4,"kind":"archer","level":1,"cooldown":0.27000000000000013,"x":806,"home":1045,"y":390.2651162790687,"floor":"yard","stairX":823,"stairTo":"wall","hp":53.900000000000006,"inKeepReserve":false,"deploying":false,"recovering":false,"atHospital":false}],["o",{"id":5,"kind":"sword","level":1,"cooldown":0.6366666666666667,"x":821,"home":205,"y":611,"floor":"yard","stairX":null,"stairTo":null,"hp":49.212499999999935,"recovering":true,"atHospital":true,"bedIndex":0,"hospitalAdmissionOrder":4}],["o",{"id":6,"kind":"sword","level":1,"cooldown":0.2366666666666668,"x":821,"home":895,"y":611,"floor":"yard","stairX":null,"stairTo":null,"hp":27.387500000000006,"recovering":true,"atHospital":true,"bedIndex":1,"hospitalAdmissionOrder":5}],["o",{"id":7,"kind":"archer","level":1,"cooldown":0.43333333333333335,"x":189,"home":892.6923076923077,"y":305,"floor":"wall","stairX":null,"stairTo":null,"hp":12,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"fieldTime":12.63333333333285}],["o",{"id":8,"kind":"archer","level":1,"cooldown":0.5333333333333333,"x":929.7142502840422,"home":207.30769230769232,"y":338.2816869228454,"floor":"wall","stairX":null,"stairTo":null,"hp":12,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"atHospital":false,"fieldTime":14.366666666666177}],["o",{"id":9,"kind":"archer","level":1,"cooldown":0.4700000000000001,"x":419.50062684339554,"home":816.5384615384615,"y":326.7145791856533,"floor":"wall","stairX":null,"stairTo":null,"hp":11.850000000000001,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"fieldTime":22.766666666666506}],["o",{"id":10,"kind":"archer","level":1,"cooldown":0.0033333333333335075,"x":708.3567792863504,"home":283.46153846153845,"y":320.7244421445937,"floor":"wall","stairX":null,"stairTo":null,"hp":14.95,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"fieldTime":21.59999999999978}],["o",{"id":11,"kind":"archer","level":1,"cooldown":0.1033333333333335,"x":212.1562302939996,"home":740.3846153846154,"y":332.61195705445573,"floor":"wall","stairX":null,"stairTo":null,"hp":10.899999999999999,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"atHospital":false,"fieldTime":21.099999999999756}],["o",{"id":12,"kind":"archer","level":1,"cooldown":1.0333333333333332,"x":650.2105263157895,"home":359.61538461538464,"y":320,"floor":"wall","stairX":null,"stairTo":null,"hp":8,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"fieldTime":14.59999999999951}],["o",{"id":13,"kind":"archer","level":1,"cooldown":0.03333333333333343,"x":274,"home":664.2307692307693,"y":386.95310077519395,"floor":"wall","stairX":274,"stairTo":"yard","hp":11,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"atHospital":false}],["o",{"id":14,"kind":"archer","level":1,"cooldown":0.07000000000000017,"x":300.2664001761954,"home":435.7692307692308,"y":350,"floor":"wall","stairX":null,"stairTo":null,"hp":40.900000000000006,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":false,"atHospital":false,"returnFire":[17]}],["a",[]],["o",{"id":15,"kind":"archer","level":1,"cooldown":0.6333333333333333,"x":151,"home":588.0769230769231,"y":305,"floor":"wall","stairX":null,"stairTo":null,"hp":14,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":true,"fieldTime":9.099999999999529}],["o",{"id":16,"kind":"archer","level":1,"cooldown":0.7366666666666667,"x":823,"home":511.9230769230769,"y":403,"floor":"yard","stairX":823,"stairTo":"wall","hp":76,"deploying":false,"musterDelay":0,"inKeepReserve":false,"recovering":false,"atHospital":false}],["o",{"id":17,"kind":"sword","level":1,"cooldown":0.6366666666666667,"x":821,"home":796.4285714285714,"y":611,"floor":"yard","stairX":null,"stairTo":null,"hp":124.54999999999947,"deploying":false,"recovering":true,"atHospital":true,"bedIndex":3,"hospitalAdmissionOrder":3}],["o",{"id":18,"kind":"sword","level":1,"cooldown":0,"x":868.0117578156344,"home":303.57142857142856,"y":338.82887961989155,"floor":"wall","stairX":null,"stairTo":null,"hp":34,"deploying":false,"recovering":true,"fieldTime":19.366666666666337}],["o",{"id":19,"kind":"sword","level":1,"cooldown":0.7033333333333334,"x":866.1905708491736,"home":697.8571428571429,"y":328.55614782309175,"floor":"wall","stairX":null,"stairTo":null,"hp":38,"deploying":false,"recovering":true,"fieldTime":18.433333333332957}],["o",{"id":20,"kind":"sword","level":1,"cooldown":0.5366666666666667,"x":881.3071861553259,"home":402.1428571428571,"y":311.4896515498781,"floor":"wall","stairX":null,"stairTo":null,"hp":35,"deploying":false,"recovering":true,"fieldTime":16.399999999999523}],["o",{"id":21,"kind":"sword","level":1,"cooldown":0.40900000000000003,"x":806,"home":599.2857142857142,"y":390.2651162790687,"floor":"yard","stairX":823,"stairTo":"wall","hp":122.84999999999998,"deploying":false,"recovering":false,"atHospital":false}],["o",{"id":22,"kind":"sword","level":1,"cooldown":0.20900000000000007,"x":402.8402738868974,"home":500.7142857142857,"y":331.6665173104497,"floor":"wall","stairX":null,"stairTo":null,"hp":36.900000000000006,"deploying":false,"recovering":true,"fieldTime":24.966666666666615}],["a",[[27],[28],[29],[30],[31],[32],[33],[34],[35],[36],[37],[38],[39],[40],[41],[42],[43],[44],[45],[46],[47],[48],[49],[50]]],["o",{"role":"infantry","x":823,"spawnX":554.672652767226,"destination":578.4444777948781,"y":378.5599999999991,"hp":27,"max":39,"stage":"stair","time":2.1333333333333337,"ladderId":2,"id":584,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":389.33333333342745,"landingX":628.2105263157895,"stairX":823,"targetUnitId":21,"lastMeleeAt":395.63333333343246}],["o",{"role":"infantry","x":373.279950917498,"spawnX":272.1680110197514,"destination":254.1875769438222,"y":331.536260039344,"hp":13,"max":39,"stage":"wall","time":0.4666666666666647,"ladderId":1,"id":587,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":395.5333333334324,"landingX":483.7894736842106,"stairX":274,"targetUnitId":null,"lastMeleeAt":396.80000000010006}],["o",{"role":"infantry","x":376.0511879789255,"spawnX":222.38524385397324,"destination":239.33147496259772,"y":333.44383541094885,"hp":39,"max":39,"stage":"wall","time":2.3,"ladderId":1,"id":588,"shieldLeaderId":587,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":397.46666666676725,"landingX":483.7894736842106,"stairX":274,"targetUnitId":null,"lastMeleeAt":399.0000000001018}],["o",{"role":"infantry","x":373.0461748377658,"spawnX":258.8485486933496,"destination":261.64064133469947,"y":333.9973406009906,"hp":39,"max":39,"stage":"wall","time":1.399999999999999,"ladderId":1,"id":589,"shieldLeaderId":587,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":396.5000000000998,"landingX":483.7894736842106,"stairX":274,"targetUnitId":null,"lastMeleeAt":398.06666666676773}],["o",{"role":"infantry","x":813.7370113589603,"spawnX":401.18183639505884,"destination":389.7373229898513,"y":348.22799352665334,"hp":39,"max":39,"stage":"wall","time":0.25,"ladderId":2,"id":598,"towerApproach":false,"carrier":false,"testCount":true,"landedAt":396.40000000009974,"landingX":628.2105263157895,"stairX":823,"targetUnitId":null}],["o",{"role":"infantry","x":823,"spawnX":471.13997375206094,"destination":471.4044218518306,"y":374.7519999999992,"hp":39,"max":39,"stage":"stair","time":0.25,"ladderId":2,"id":599,"towerApproach":false,"carrier":false,"testCount":true,"landedAt":394.8333333334318,"landingX":628.2105263157895,"stairX":823,"targetUnitId":null}],["o",{"role":"infantry","x":823,"spawnX":1019.5014952332713,"destination":1044,"y":383.0026666666656,"hp":39,"max":39,"stage":"stair","time":0.6666666666666646,"ladderId":5,"id":601,"towerApproach":false,"carrier":false,"testCount":true,"landedAt":393.30000000009727,"landingX":980.2105263157895,"stairX":823,"targetUnitId":21,"lastMeleeAt":398.36666666676797}],["o",{"role":"infantry","x":823,"spawnX":1049.3206688780338,"destination":1044,"y":383.0026666666656,"hp":39,"max":39,"stage":"stair","time":1.0666666666666647,"ladderId":4,"id":603,"towerApproach":false,"carrier":false,"testCount":true,"landedAt":393.7000000000976,"landingX":980.2105263157895,"stairX":823,"targetUnitId":21,"lastMeleeAt":398.7666666667683}],["o",{"role":"infantry","x":823,"spawnX":935.2519491697196,"destination":963.2998576835264,"y":384.2651162790687,"hp":24,"max":39,"stage":"stair","time":0.499999999999998,"ladderId":null,"id":604,"towerApproach":false,"stairX":823,"targetUnitId":21,"lastMeleeAt":398.20000000010117}],["o",{"role":"infantry","x":278.2664001761954,"spawnX":43.88072407618165,"destination":56,"y":340.2788932508923,"hp":39,"max":39,"stage":"wall","time":1.4999999999999993,"ladderId":3,"id":609,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":395.90000000009934,"landingX":131.78947368421052,"stairX":274,"targetUnitId":14,"lastMeleeAt":399.20000000010197}],["o",{"role":"infantry","x":758.7662009757986,"spawnX":579.5280986032449,"destination":596.12490471825,"y":337.7120968092044,"hp":39,"max":39,"stage":"wall","time":0.25,"ladderId":2,"id":610,"towerApproach":false,"carrier":false,"testCount":true,"landedAt":397.46666666676725,"landingX":628.2105263157895,"stairX":823,"targetUnitId":null}],["o",{"role":"infantry","x":708.9489040660583,"spawnX":591.5548092395533,"destination":586.2862485222053,"y":328.18206540901645,"hp":39,"max":39,"stage":"wall","time":0.25,"ladderId":2,"id":611,"shieldLeaderId":610,"towerApproach":false,"carrier":false,"testCount":true,"landedAt":398.4333333334347,"landingX":628.2105263157895,"stairX":823,"targetUnitId":null}],["o",{"role":"infantry","x":629.7476709219713,"spawnX":605.5848712583072,"destination":632.054118070472,"y":310,"hp":39,"max":39,"stage":"climb","time":4.533333333333327,"ladderId":2,"id":612,"shieldLeaderId":610,"towerApproach":false,"carrier":false}],["o",{"role":"infantry","x":659.131607156318,"spawnX":637.3998698618263,"destination":634.4791578760371,"y":317.4925764111825,"hp":39,"max":39,"stage":"wall","time":0.25,"ladderId":2,"id":613,"towerApproach":false,"carrier":false,"testCount":true,"landedAt":399.4000000001021,"landingX":628.2105263157895,"stairX":823,"targetUnitId":null}],["o",{"role":"infantry","x":122.04046930272169,"spawnX":300.1988500726875,"destination":322.56994742224924,"y":310,"hp":39,"max":39,"stage":"climb","time":3.7999999999999963,"ladderId":3,"id":614,"towerApproach":false,"carrier":false}],["o",{"role":"infantry","x":131.5671167518836,"spawnX":230.79949873136357,"destination":236.8627938065678,"y":310,"hp":39,"max":39,"stage":"climb","time":4.7666666666666595,"ladderId":3,"id":615,"towerApproach":false,"carrier":false}],["o",{"role":"infantry","x":477.34171946364916,"spawnX":377.833694076119,"destination":338.70675997524523,"y":310,"hp":39,"max":39,"stage":"climb","time":4.066666666666662,"ladderId":1,"id":616,"towerApproach":false,"carrier":false}],["o",{"role":"archer","x":775.7917355231475,"spawnX":775.7917355231475,"destination":775.7917355231475,"y":157.30902160145342,"hp":39,"max":39,"stage":"volley","time":1.8833333333333329,"ladderId":null,"id":618,"shootingLine":157.30902160145342,"withoutTarget":0,"aimedUnitId":14,"aimedUntil":404.0333333334358,"shots":2}],["o",{"role":"archer","x":839.7917355231475,"spawnX":839.7917355231475,"destination":839.7917355231475,"y":169.30902160145342,"hp":39,"max":39,"stage":"volley","time":0.21666666666666368,"ladderId":null,"id":619,"shootingLine":169.30902160145342,"withoutTarget":0,"aimedUnitId":22,"aimedUntil":402.3666666667678,"shots":1}],["o",{"role":"archer","x":807.7917355231475,"spawnX":807.7917355231475,"destination":807.7917355231475,"y":163.30902160145342,"hp":39,"max":39,"stage":"volley","time":0.016666666666663707,"ladderId":null,"id":617,"shootingLine":163.30902160145342,"withoutTarget":0,"aimedUnitId":22,"aimedUntil":402.16666666676764,"shots":1}],["o",{"role":"infantry","x":820.289364332455,"spawnX":841.5520450093784,"destination":836.814845875185,"y":212.94347658220528,"hp":39,"max":39,"stage":"approach","time":0,"ladderId":6,"id":620,"towerApproach":false}],["o",{"role":"infantry","x":803.4296389018846,"spawnX":826.9122860738541,"destination":857.4216049052309,"y":174.69432545433463,"hp":39,"max":39,"stage":"approach","time":0,"ladderId":6,"id":621,"towerApproach":false}],["o",{"role":"infantry","x":709.1402756158653,"spawnX":749.9428447152488,"destination":785.8857240684331,"y":134.34746933770128,"hp":39,"max":39,"stage":"approach","time":0,"ladderId":2,"id":622,"towerApproach":false}],["o",{"role":"infantry","x":870.5276623187045,"spawnX":861.8263077693525,"destination":868.79992545438,"y":104.86166275549147,"hp":39,"max":39,"stage":"approach","time":0,"ladderId":null,"id":623,"towerApproach":true}],["a",[[52],[53]]],["o",{"hostile":true,"targetId":14,"shooterId":618,"expectedDamage":1.56,"damage":0,"x":775.7917355231475,"y":153.30902160145342,"toX":283.57787303082796,"toY":303.8158328262065,"fromScreenX":758.9917355231476,"fromScreenY":86.55897670512397,"offsetX":-16.688527145367466,"offsetY":-41.1841671737935,"arc":41,"life":0.41333333333333333,"duration":0.58,"toScreenX":283.57787303082796,"toScreenY":193.3158328262065}],["o",{"hostile":false,"targetId":604,"expectedDamage":14.9,"damage":7,"quality":"glancing","x":823,"y":399,"toX":823,"toY":379.2651162790687,"fromScreenX":842,"fromScreenY":339,"offsetX":0,"offsetY":0,"arc":2.0608372093024423,"life":0.14666666666666667,"duration":0.18,"toScreenX":823,"toScreenY":316.0999999999976}],["a",[[55],[58],[61],[64],[67],[70]]],["o",{"id":1,"x":462.00000000000006,"y":257,"destination":462.00000000000006,"state":"raised","crew":[56],"raisedAt":385.5666666667578,"fall":0,"hoistedAt":384.76666666675715,"push":[57]}],["a",[]],["o",{"unitId":null,"helperId":null,"progress":0,"blocked":false,"ready":0,"leftId":22,"rightId":null}],["o",{"id":2,"x":638,"y":257,"destination":638,"state":"raised","crew":[59],"raisedAt":370.7000000000793,"fall":0,"hoistedAt":370.0000000000787,"push":[60]}],["a",[]],["o",{"unitId":null,"helperId":null,"progress":0,"blocked":true,"leftId":null,"rightId":19,"ready":0}],["o",{"id":3,"x":110,"y":257,"destination":110,"state":"raised","crew":[62],"raisedAt":379.0000000000859,"fall":0,"hoistedAt":377.70000000008486,"push":[63]}],["a",[]],["o",{"unitId":null,"helperId":null,"progress":0,"blocked":false,"ready":0,"leftId":22,"rightId":null}],["o",{"id":4,"x":990,"y":257,"destination":990,"state":"raised","crew":[65],"raisedAt":365.3666666667417,"fall":0,"hoistedAt":363.00000000007316,"push":[66]}],["a",[]],["o",{"unitId":null,"helperId":null,"progress":0,"blocked":false,"leftId":null,"rightId":5,"ready":0}],["o",{"id":5,"x":990,"y":257,"destination":990,"state":"raised","crew":[68],"raisedAt":370.2000000000789,"fall":0,"hoistedAt":368.9666666667446,"push":[69]}],["a",[]],["o",{"unitId":null,"helperId":null,"progress":0,"blocked":false,"leftId":null,"rightId":6,"ready":0}],["o",{"id":6,"x":814,"y":257,"destination":814,"state":"raised","crew":[71],"hoistedAt":360.8000000000714,"raisedAt":366.83333333340954,"push":[72]}],["a",[]],["o",{"unitId":null,"helperId":null,"progress":0,"blocked":true,"leftId":null,"rightId":20,"ready":0}],["a",[]],["a",[]],["a",[[76],[77],[80],[81]]],["o",{"x":222,"y":570,"role":"builder","carrying":false,"job":null,"building":false,"atSite":false,"jobPosition":0,"hammerStarted":128.66666666666194}],["o",{"x":101,"y":553,"role":"carrier","carrying":false,"job":null,"dock":[78],"cartDirection":-1,"stop":[79],"deliveredAt":128.6333333333286}],["o",{"x":93,"y":399}],["o",{"x":148,"y":410.26315789473676}],["o",{"x":249,"y":570,"role":"builder","carrying":false,"job":null,"building":false,"atSite":false}],["o",{"x":167,"y":553,"role":"carrier","carrying":false,"job":null}],["a",[[83],[84],[85],[86]]],["o",{"x":821.5489716164227,"y":587.6047978091588,"floor":"yard","stairX":null,"stairTo":null,"patientId":18,"carrying":false}],["o",{"x":821.0059379078668,"y":610.7474589790567,"floor":"yard","stairX":null,"stairTo":null,"patientId":null,"carrying":false}],["o",{"x":274,"y":386.95310077519395,"floor":"wall","stairX":274,"stairTo":"yard","patientId":13,"carrying":true,"pickupTimeLeft":17.566666666666247}],["o",{"x":822.9744351013829,"y":408.5262123424712,"floor":"yard","stairX":null,"stairTo":null,"patientId":3,"carrying":true,"pickupTimeLeft":17.899999999999597}],["a",[[88]]],["o",{"x":56}],["o",{"x":891.0000000000001,"y":257,"stage":"assault","hp":30.529999999993684,"fireShots":6,"ignitedAt":360.93333333340485,"firstFireSite":0,"fireHits":[90],"bridgeAt":369.1333333334114,"nextEntry":390.13333333342723,"halfBurnedAt":384.3666666667568}],["a",[360.93333333340485,362.50000000007276,366.06666666674226,366.2000000000757,370.766666666746]],["o",{"lanes":[92]}],["a",[[93],[94],[95],[96],[97],[98]]],["o",{"x":125.60337157982457,"weight":18}],["o",{"x":278.2664001761954,"weight":4}],["o",{"x":420.1928641202705,"weight":22}],["o",{"x":658.1205857669821,"weight":18.938208987200486}],["o",{"x":825.0409635970788,"weight":24.09322145191621}],["o",{"x":996,"weight":4}],["o",{"field":0,"hospital":0}],["a",[[101],[102],[103]]],["o",{"x":879,"y":509,"phase":177.1600000000004,"kneel":1,"time":400.0000000001026,"patientId":5,"moving":false,"via":null,"left":false,"visible":true}],["o",{"x":1002,"y":509,"phase":155.26000000000022,"kneel":1,"time":400.0000000001026,"patientId":17,"moving":false,"via":null,"left":false,"visible":true}],["o",{"x":920,"y":517.3999999999804,"phase":66.53800000000845,"kneel":0,"time":400.0000000001026,"patientId":6,"moving":true,"via":null,"left":false,"visible":true}],["o",{"posts":[105],"delay":0.28333333333333277,"roster":[106],"reserves":[107],"standby":[108]}],["m",[[[16],303],[[6],987],[[19],645]]],["a",[[6],[16],[19]]],["m",[]],["m",[]],["a",[[110],[111]]],["o",{"sparks":true,"x":814.5,"screenImpactY":319.88947368420816,"life":0.006666666666666696}],["o",{"fallen":true,"kick":0,"kind":"raider","x":823,"y":325.5999999999976,"scale":1.5,"high":false,"left":false,"life":0.4966666666666667}],["a",[[113],[114],[117],[118],[119],[120],[121],[152],[169],[172],[175],[222],[231],[240],[241],[250],[299],[300],[301],[368]]],["a",[]],["a",[[115]]],["a",[[15],[116]]],["o",{"target":[27],"x":505.7894736842106}],["a",[]],["a",[]],["a",[]],["a",[]],["a",[[122],[124],[126],[128],[130],[132],[134],[136],[138],[140],[142],[144],[146],[148],[150]]],["a",[[28],[123]]],["o",{"x":0,"y":0}],["a",[[29],[125]]],["o",{"x":9.848708365319903,"y":3.517395844757108}],["a",[[30],[127]]],["o",{"x":-6.237963028689206,"y":2.7140426649654397}],["a",[[31],[129]]],["o",{"x":0,"y":0}],["a",[[36],[131]]],["o",{"x":0,"y":0}],["a",[[37],[133]]],["o",{"x":0,"y":0}],["a",[[38],[135]]],["o",{"x":0,"y":0}],["a",[[40],[137]]],["o",{"x":0,"y":0}],["a",[[44],[139]]],["o",{"x":0,"y":0}],["a",[[45],[141]]],["o",{"x":0,"y":0}],["a",[[46],[143]]],["o",{"x":0,"y":0}],["a",[[47],[145]]],["o",{"x":0,"y":0}],["a",[[48],[147]]],["o",{"x":-2.8255220236561804,"y":0.07894580664752088}],["a",[[49],[149]]],["o",{"x":0,"y":0}],["a",[[50],[151]]],["o",{"x":0,"y":0}],["a",[[153],[155],[157],[159],[161],[163],[165],[167]]],["a",[[7],[154]]],["o",{"type":"block","time":379.1666666667527,"left":true}],["a",[[8],[156]]],["o",{"type":"block","time":382.1333333334217,"left":true}],["a",[[20],[158]]],["o",{"type":"block","time":376.86666666675086,"left":true}],["a",[[21],[160]]],["o",{"type":"block","time":393.40000000009735,"left":true}],["a",[[22],[162]]],["o",{"type":"block","time":392.4666666667633,"left":true}],["a",[[23],[164]]],["o",{"type":"block","time":390.4333333334283,"left":false}],["a",[[24],[166]]],["o",{"type":"block","time":398.36666666676797,"left":false}],["a",[[25],[168]]],["o",{"type":"block","time":399.0000000001018,"left":false}],["a",[[170]]],["a",[[35],[171]]],["o",{"time":399.36666666676877,"kick":0.24,"fatal":false,"critical":false}],["a",[[173],[174]]],["a",[[45],[16]]],["a",[[46],[16]]],["a",[[176],[179],[182],[184],[186],[188],[190],[192],[194],[196],[198],[200],[202],[204],[206],[208],[210],[212],[214],[216],[218],[220]]],["a",[[6],[177]]],["o",{"via":[178],"floor":"yard","goal":987,"at":395.30000000009886}],["o",{"x":823}],["a",[[8],[180]]],["o",{"via":[181],"floor":"yard","goal":550,"at":131.43333333332845}],["o",{"x":274}],["a",[[9],[183]]],["o",{"via":[181],"floor":"yard","goal":113,"at":3.2333333333333316}],["a",[[10],[185]]],["o",{"via":[178],"floor":"yard","goal":911,"at":348.2666666667281}],["a",[[11],[187]]],["o",{"via":[181],"floor":"yard","goal":227,"at":28.73333333333392}],["a",[[12],[189]]],["o",{"via":[178],"floor":"yard","goal":569,"at":42.200000000000166}],["a",[[13],[191]]],["o",{"via":[181],"floor":"yard","goal":151,"at":267.1333333333302}],["a",[[14],[193]]],["o",{"via":[181],"floor":"yard","goal":379,"at":71.23333333333186}],["a",[[15],[195]]],["o",{"via":[178],"floor":"yard","goal":493,"at":351.80000000006424}],["a",[[16],[197]]],["o",{"via":[181],"floor":"yard","goal":189,"at":275.8333333333371}],["a",[[18],[199]]],["o",{"via":[181],"floor":"yard","goal":37,"at":111.23333333332958}],["a",[[19],[201]]],["o",{"via":[178],"floor":"yard","goal":645,"at":398.1666666667678}],["a",[[20],[203]]],["o",{"via":[178],"floor":"yard","goal":892.6666666666666,"at":130.89999999999515}],["a",[[21],[205]]],["o",{"via":[178],"floor":"yard","goal":678.5,"at":144.39999999999438}],["a",[[22],[207]]],["o",{"via":[178],"floor":"yard","goal":550,"at":158.89999999999355}],["a",[[23],[209]]],["o",{"via":[178],"floor":"yard","goal":635.6666666666666,"at":168.399999999993}],["a",[[24],[211]]],["o",{"via":[178],"floor":"yard","goal":707.2794464484255,"at":396.4333333334331}],["a",[[25],[213]]],["o",{"via":[178],"floor":"yard","goal":871.25,"at":183.89999999999213}],["a",[[83],[215]]],["o",{"via":[178],"floor":"yard","goal":868.0117578156344,"at":400.0000000001026}],["a",[[84],[217]]],["o",{"via":[178],"floor":"wall","goal":821,"at":393.96666666676447}],["a",[[85],[219]]],["o",{"via":[181],"floor":"wall","goal":821,"at":397.8333333334342}],["a",[[86],[221]]],["o",{"via":[178],"floor":"wall","goal":821,"at":396.8333333334334}],["a",[[223],[225],[227],[229]]],["a",[[83],[224]]],["o",{"x":821.0059379078668,"y":610.7474589790567,"time":399.2333333334353}],["a",[[84],[226]]],["o",{"x":821.0059379078668,"y":610.7474589790567,"time":399.70000000010236}],["a",[[85],[228]]],["o",{"x":505.7894736842106,"y":305,"time":394.0333333334312}],["a",[[86],[230]]],["o",{"x":875.1176286836208,"y":305,"time":395.63333333343246}],["a",[[232],[234],[235],[237],[238]]],["a",[[21],[233]]],["o",{"role":"infantry","x":823,"spawnX":991.2770939077716,"destination":955.4189505059737,"y":384.2651162790687,"hp":-13,"max":39,"stage":"stair","time":0.8333333333333313,"ladderId":4,"id":577,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":388.33333333342665,"landingX":980.2105263157895,"stairX":823,"targetUnitId":21,"lastMeleeAt":398.3333333334346}],["a",[[22],[233]]],["a",[[23],[236]]],["o",{"role":"infantry","x":895.3071861553259,"spawnX":1001.7101285514888,"destination":989.4016736742575,"y":329.4896515498781,"hp":-13,"max":39,"stage":"wall","time":1.099999999999998,"ladderId":5,"id":576,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":387.4000000000926,"landingX":980.2105263157895,"stairX":823,"targetUnitId":19,"lastMeleeAt":388.40000000009337}],["a",[[24],[28]]],["a",[[25],[239]]],["o",{"role":"infantry","x":282.15165539775285,"spawnX":189.16955235926434,"destination":155.49527860619128,"y":327.20770142494814,"hp":-2,"max":39,"stage":"wall","time":1.399999999999999,"ladderId":3,"id":608,"towerApproach":false,"carrier":false,"testCount":false,"landedAt":394.9333333334319,"landingX":131.78947368421052,"stairX":274,"targetUnitId":14,"lastMeleeAt":398.40000000010133}],["a",[]],["a",[[242],[243],[244],[245],[246],[247],[248],[249]]],["a",[[7],742.75]],["a",[[8],485.75]],["a",[[20],357.25]],["a",[[21],871.25]],["a",[[22],999.75]],["a",[[23],100.25]],["a",[[24],614.25]],["a",[[25],228.75]],["a",[[251],[253],[255],[257],[259],[261],[263],[265],[267],[269],[271],[273],[275],[277],[279],[281],[283],[285],[287],[289],[291],[293],[295],[297]]],["a",[[3],[252]]],["o",{"time":378.96666666675253,"left":false,"ranged":true}],["a",[[4],[254]]],["o",{"time":391.56666666676256,"left":true}],["a",[[5],[256]]],["o",{"time":387.2333333334258,"left":true,"ranged":true}],["a",[[6],[258]]],["o",{"time":400.0000000001026,"left":false}],["a",[[7],[260]]],["o",{"time":379.13333333341933,"left":true}],["a",[[8],[262]]],["o",{"time":382.10000000008836,"left":true}],["a",[[10],[264]]],["o",{"time":388.36666666676,"left":false}],["a",[[11],[266]]],["o",{"time":396.7666666667667,"left":false}],["a",[[12],[268]]],["o",{"time":395.6000000000991,"left":true}],["a",[[13],[270]]],["o",{"time":395.1000000000987,"left":true}],["a",[[14],[272]]],["o",{"time":388.5333333334268,"left":true}],["a",[[15],[274]]],["o",{"time":379.36666666675285,"left":false,"ranged":true}],["a",[[16],[276]]],["o",{"time":400.0000000001026,"left":true}],["a",[[19],[278]]],["o",{"time":400.0000000001026,"left":false,"ranged":true}],["a",[[20],[280]]],["o",{"time":376.80000000008414,"left":true}],["a",[[21],[282]]],["o",{"time":393.366666666764,"left":true}],["a",[[22],[284]]],["o",{"time":392.2666666667631,"left":true}],["a",[[23],[286]]],["o",{"time":390.40000000009496,"left":false}],["a",[[24],[288]]],["o",{"time":400.0000000001026,"left":false}],["a",[[25],[290]]],["o",{"time":398.96666666676845,"left":false}],["a",[[27],[292]]],["o",{"time":395.6000000000991,"left":false}],["a",[[28],[294]]],["o",{"time":398.96666666676845,"left":true}],["a",[[35],[296]]],["o",{"time":400.0000000001026,"left":true}],["a",[[36],[298]]],["o",{"time":400.0000000001026,"left":false}],["a",[]],["a",[]],["a",[[302],[304],[306],[308],[310],[312],[314],[316],[318],[320],[322],[324],[326],[328],[330],[332],[334],[336],[338],[340],[342],[344],[346],[348],[350],[352],[354],[356],[358],[360],[362],[364],[366]]],["a",[[3],[303]]],["o",{"pose":"shoot","until":380.6666666667537,"left":false}],["a",[[4],[305]]],["o",{"pose":"swing","until":390.76666666676175,"left":true}],["a",[[5],[307]]],["o",{"pose":"shoot","until":386.13333333342473,"left":false}],["a",[[6],[309]]],["o",{"pose":"swing","until":399.7000000001022,"left":false}],["a",[[7],[311]]],["o",{"pose":"swing","until":379.1000000000858,"left":true}],["a",[[8],[313]]],["o",{"pose":"swing","until":381.6666666667545,"left":true}],["a",[[9],[315]]],["o",{"pose":"shoot","until":386.1666666667581,"left":true}],["a",[[10],[317]]],["o",{"pose":"shoot","until":388.0000000000929,"left":false}],["a",[[11],[319]]],["o",{"pose":"swing","until":396.66666666676645,"left":false}],["a",[[12],[321]]],["o",{"pose":"swing","until":395.0333333334318,"left":true}],["a",[[13],[323]]],["o",{"pose":"swing","until":394.6333333334315,"left":true}],["a",[[14],[325]]],["o",{"pose":"swing","until":388.7333333334268,"left":true}],["a",[[15],[327]]],["o",{"pose":"shoot","until":384.7333333334236,"left":false}],["a",[[16],[329]]],["o",{"pose":"swing","until":399.50000000010203,"left":true}],["a",[[18],[331]]],["o",{"pose":"shoot","until":382.8333333334221,"left":true}],["a",[[19],[333]]],["o",{"pose":"shoot","until":400.16666666676923,"left":false}],["a",[[20],[335]]],["o",{"pose":"swing","until":376.80000000008397,"left":true}],["a",[[21],[337]]],["o",{"pose":"swing","until":391.066666666762,"left":false}],["a",[[22],[339]]],["o",{"pose":"swing","until":392.4666666667631,"left":true}],["a",[[23],[341]]],["o",{"pose":"swing","until":390.26666666676135,"left":false}],["a",[[24],[343]]],["o",{"pose":"swing","until":400.00000000010243,"left":false}],["a",[[25],[345]]],["o",{"pose":"swing","until":398.7666666667681,"left":false}],["a",[[27],[347]]],["o",{"pose":"swing","until":395.83333333343245,"left":false}],["a",[[28],[349]]],["o",{"pose":"swing","until":397.00000000010004,"left":true}],["a",[[29],[351]]],["o",{"pose":"swing","until":399.2000000001018,"left":true}],["a",[[30],[353]]],["o",{"pose":"swing","until":398.2666666667677,"left":true}],["a",[[33],[355]]],["o",{"pose":"swing","until":398.56666666676796,"left":true}],["a",[[34],[357]]],["o",{"pose":"swing","until":398.9666666667683,"left":true}],["a",[[35],[359]]],["o",{"pose":"swing","until":398.40000000010116,"left":true}],["a",[[36],[361]]],["o",{"pose":"swing","until":399.40000000010195,"left":false}],["a",[[44],[363]]],["o",{"pose":"shoot","until":400.0333333334358,"left":true}],["a",[[45],[365]]],["o",{"pose":"shoot","until":398.3666666667678,"left":true}],["a",[[46],[367]]],["o",{"pose":"shoot","until":398.16666666676764,"left":true}],["a",[[369],[371],[373],[375],[377],[379],[381],[383],[385]]],["a",[[3],[370]]],["o",{"pose":"shoot-draw","left":false,"fire":false,"readyAt":381.5400000000878,"lastSeen":381.5000000000879}],["a",[[4],[372]]],["o",{"pose":"swing-ready","left":true,"fire":false,"readyAt":391.6400000000958,"lastSeen":391.56666666676256}],["a",[[5],[374]]],["o",{"pose":"shoot-draw","left":true,"fire":false,"readyAt":387.64000000009264,"lastSeen":387.533333333426}],["a",[[12],[376]]],["o",{"pose":"swing-ready","left":true,"fire":false,"readyAt":395.5733333334323,"lastSeen":395.6000000000991}],["a",[[13],[378]]],["o",{"pose":"swing-ready","left":true,"fire":false,"readyAt":395.17333333343197,"lastSeen":395.1000000000987}],["a",[[15],[380]]],["o",{"pose":"shoot-draw","left":false,"fire":false,"readyAt":385.6066666667577,"lastSeen":385.60000000009114}],["a",[[16],[382]]],["o",{"pose":"swing-ready","left":true,"fire":false,"readyAt":400.0400000001025,"lastSeen":400.0000000001026}],["a",[[21],[384]]],["o",{"pose":"swing-ready","left":true,"fire":false,"readyAt":393.506666666764,"lastSeen":393.366666666764}],["a",[[46],[386]]],["o",{"pose":"shoot-draw","left":true,"fire":false,"readyAt":400.00666666676915,"lastSeen":400.0000000001026}]];
+  const nodes=data.map(([tag])=>tag==='m'?new Map():tag==='a'?[]:{});
+  const read=v=>Array.isArray(v)?nodes[v[0]]:v;
+  data.forEach(([tag,entry],i)=>{
+    const dest=nodes[i];
+    if(tag==='m')for(const [k,v] of entry)dest.set(read(k),read(v));
+    else if(tag==='a')for(const v of entry)dest.push(read(v));
+    else for(const [k,v] of Object.entries(entry))dest[k]=read(v);
+  });
+  return nodes[0];
+}
+function startRescue(){
+  if(!suspended) {
+    save();
+    suspended={game,firingPlan,effects,links:[],history:historyFrames.splice(0)};
+  }
+  historyFrames.length=0;
+  resumePosition(rescuePosition());
+  rememberSiege();
+}
+function leaveRescue(){
+  if(!suspended)return;
+  const siege=suspended;
+  suspended=null;
+  historyFrames.splice(0,historyFrames.length,...siege.history);
+  resumePosition(siege);
+  save();
+}
+get('rescue').onclick=()=>suspended?leaveRescue():startRescue();
+get('again').onclick=startRescue;
+
+for(const kind of ['pitch','care','repair'])get(kind).onclick=()=>issueOrder(kind);
+function updateCommands(alive){
+  get('aim-warning').hidden=!alive||Date.now()>=aimNoticeUntil;
+  const ready=loaded();
+  const t=game.siegeTime;
+  const left=Math.max(0,Math.ceil((game.nextShot??0)-t-1e-8));
+  const wait=Math.max(0,Math.ceil((game.nextOrder??0)-t));
+  const button=get('shot-panel');
+  const impact=game.impact;
+  const recent=impact && t-impact.at<4;
+  const armed=game.pitchLoaded;
+  const age=cycleAge(),gun=sightline(),order=game.fireOrder;
+  const goal=order||aimPoint;
+  const turning=goal&&!samePlace(gun,goal);
+  const travel=gun.travel;
+  const seconds=turning?(samePlace(travel,goal)?travel.duration-travel.elapsed:travelSeconds(gun,goal)):0;
+  const ammo=armed?'Fire pot':'Stone';
+  const centring=age>=rackTurnAt && age<crewClearAt && Math.abs(gun.x-fieldCenter)>.01;
+  const crewAction=age<.75?'Shot in flight':centring?'Centring':crewClock(age)<7.42?'Winding back':age<crewClearAt?'Loading '+ammo.toLowerCase():turning?'Aiming':ammo+' seated';
+  const buttonActive=!!order&&alive;
+  button.dataset.armed=String(!!armed);
+  button.dataset.loaded=canvas.dataset.loaded=String(ready);
+  button.dataset.locked=canvas.dataset.locked=String(buttonActive);
+  button.disabled=!buttonActive;
+  button.title=buttonActive?'Cancel the locked shot (Esc)':'Left-click or tap outside the wall to lock a shot. Right-click to load a fire pot.';
+  button.style.setProperty('--ready',100*clamp(1-((game.nextShot??0)-t)/reloadTime)+'%');
+  const changing=game.roundChange;
+  const title=changing&&alive?(order?'Target locked':changing.elapsed?'Loading fire pot':'Centring'):
+    !alive?'Keep lost':order?(game.paused?'Target locked':!ready?'Locked · '+left+'s':turning?'Locked · '+seconds.toFixed(1)+'s':'Target locked'):
+    !ready?'Reloading · '+left+'s':turning?'Aiming · '+seconds.toFixed(1)+'s':armed?'Fire pot ready':'Catapult ready';
+  const hint=!alive?'Siege ended':order?ammo+' · Tap to cancel':
+    changing?'Swapping stone':!ready?crewAction:turning?'Tap to lock a shot':'Aim beyond the wall';
+  setText(get('shot-title'),title);
+  setText(get('shot-hint'),hint);
+  setText(get('supply-note'),!alive?'Orders closed':wait?'Next order in '+wait+'s · 60 gold':'60 gold per order · One every 18s');
+  const report=get('hit-report');
+  const feedback=recent?[impact.struckTower?'Tower hit':'',impact.count?impact.count+(impact.count===1?' raider hit':' raiders hit'):''].filter(Boolean).join(' · '):'';
+  report.dataset.hit=String(!!feedback);
+  const score=(game.shotKills??0)+(game.shotKills===1?' catapult kill':' catapult kills');
+  const fired=game.shots+(game.shots===1?' shot':' shots');
+  setText(report,recent?(feedback||'Shot missed'):game.shots?score+' · '+fired:'Stones are free · 10s reload');
+  const injured=game.units.filter(u=>u.recovering&&!u.dead).length;
+  const sites=game.breaches.filter(b=>!b.closing).length+game.stairRepairs.length;
+  const potStatus=wait?'Supply cooldown, '+wait+(wait===1?' second':' seconds')+' remaining':
+    orderAvailable('pitch')?'Fire pot available to order':
+    alive&&!armed?'Fire pot requires '+supplyCost+' gold':'';
+  const describedAmmo=ammo+(ready?' loaded':' loading')+(potStatus?'. '+potStatus:'');
+  if(canvas.dataset.round!==describedAmmo){
+    canvas.dataset.round=describedAmmo;
+    canvas.setAttribute('aria-label','Aim beyond the outer wall. '+describedAmmo+'. Left-click or tap to lock a shot. Right-click to load a fire pot. Use the arrow keys to aim and Space to lock. Escape cancels.');
+  }
+  const info={pitch:armed?(ready?'Loaded':'Next shot'):'Burns for 5s',care:injured?injured+' wounded':'No wounded',repair:sites?sites+(sites===1?' repair site':' repair sites'):'No damage'};
+  for(const kind of ['pitch','care','repair']){
+    const el=get(kind);
+    const running=orderActive(kind);
+    el.disabled=!orderAvailable(kind);
+    el.dataset.active=String(kind==='pitch'?!!armed:running);
+    el.style.setProperty('--rest',wait?100*supplyProgress()+'%':'0%');
+    setText(get(kind+'-info'),running?'Active · '+Math.ceil(game.orderUntil-t)+'s':info[kind]);
+  }
+  get('pause').dataset.held=String(game.paused);
+  get('rescue').dataset.in=String(!!suspended);
+  setText(get('rescue'),suspended?'Back to siege':'Try 6:40 rescue');
+  get('drill').hidden=!suspended;
+  setText(get('restart'),suspended?'Try rescue again':'Start a new siege');
+  const point=!alive && retryPoint();
+  get('retry').hidden=!point;
+  if(point)setText(get('retry'),'Retry last '+Math.round(t-point.game.siegeTime)+'s');
+  if(suspended){
+    const foes=game.enemies.filter(e=>e.hp>0 && (e.stage==='wall'||e.stage==='stair'||inCourtyard(e))).length;
+    const won=(game.foughtBack??0)>0;
+    const time=game.rescuedAt??t;
+    const clock=Math.floor((time+1e-8)/60)+':'+String(Math.floor(time+1e-8)%60).padStart(2,'0');
+    setText(get('challenge'),won?'Ground retaken at '+clock+' · '+(alive?'Hold as long as you can.':'Rescue succeeded.'):
+      !alive?'The raiders held the keep. Try a different defence.':foes?
+      foes+' inside · Clear the wall, stairs and yard for 5s.'+(game.paused?' Press Resume to continue.':''):
+      'Clear for '+Math.min(5,Math.floor(game.secureFor??0))+' of 5 seconds');
+  }
+}
+function pointAt(event){
+  const r=canvas.getBoundingClientRect();
+  return {x:clamp((event.clientX-r.left)/r.width)*fieldWidth,
+          y:clamp((event.clientY-r.top)/r.height)*fieldHeight};
+}
+function moveSight(p){
+  blockedAim=!!p&&!validShotPoint(p.x,p.y);
+  aimPoint=blockedAim?null:p;
+  if(aimPoint&&!game.fireOrder)sightline().wanted={x:p.x,y:p.y};
+  if(aimPoint&&aimNoticeUntil&&get('aim-warning').dataset.kind==='wall')clearAimNotice();
+  canvas.dataset.blocked=String(blockedAim);
+  canvas.dataset.aim=String(!!aimPoint);
+  lastPaintedTime=undefined;
+}
+canvas.addEventListener('pointermove',event=>{if(event.pointerType!=='touch')moveSight(pointAt(event))});
+canvas.addEventListener('pointerleave',()=>moveSight(null));
+canvas.addEventListener('pointercancel',()=>moveSight(null));
+// A secondary click orders ammunition only. Keep the cursor, locked target
+// and shot in flight untouched, even when the crew is already turning.
+canvas.addEventListener('contextmenu',event=>{
+  if(game.wall<=0 || event.button!==2 || event.pointerType==='touch')return;
+  event.preventDefault();
+  if(issueOrder('pitch')){
+    clearAimNotice();
+    lastPaintedTime=undefined;
+    return;
+  }
+  const wait=Math.ceil((game.nextOrder??0)-game.siegeTime);
+  const reason=game.pitchLoaded?(loaded()?'Fire pot already loaded':'Fire pot already ordered'):
+    wait>0?'Supplies ready in '+wait+'s':'Fire pot needs '+supplyCost+' gold';
+  showAimNotice(reason,'supply');
+});
+canvas.addEventListener('click',event=>{
+  if(event.button!==0)return;
+  const p=pointAt(event);
+  moveSight(event.pointerType==='touch'?null:p);
+  if(!validShotPoint(p.x,p.y)){warnInside();return}
+  fireCatapult(p.x,p.y);
+});
+canvas.addEventListener('blur',()=>moveSight(null));
+canvas.addEventListener('keydown',event=>{
+  if(event.altKey||event.ctrlKey||event.metaKey)return;
+  if(event.key==='Escape'){
+    event.preventDefault();
+    moveSight(null);
+    cancelFire();
+    return;
+  }
+  const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowRight:[1,0],ArrowLeft:[-1,0]}[event.key];
+  const launch=event.key===' '||event.key==='Enter';
+  if(!delta&&!launch)return;
+  event.preventDefault();
+  if(launch&&blockedAim){warnInside();return}
+  const p=aimPoint||game.fireOrder||startAim();
+  if(delta){
+    const step=event.shiftKey?36:12;
+    moveSight({x:Math.max(0,Math.min(fieldWidth,p.x+delta[0]*step)),
+               y:Math.max(0,Math.min(fireLimit(),p.y+delta[1]*step))});
+    if(game.fireOrder)fireCatapult(aimPoint.x,aimPoint.y);
+  }else if(!event.repeat)fireCatapult(p.x,p.y);
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!event.defaultPrevented && game.wall>0 && game.fireOrder){
+    event.preventDefault();
+    cancelFire();
+  }
+});
+get('shot-panel').onclick=cancelFire;
+
+function roofLine(a,b,w,colour) {
+  ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.strokeStyle=colour;
+  ctx.lineWidth=w;ctx.lineCap='round';ctx.stroke();
+}
+function roofBeam(a,b,w,iron=false) {
+  const ink=iron?['#211b24','#686067','#bdb09a']:['#25191c','#855031','#d9a35e'];
+  roofLine(a,b,w+2.2,ink[0]);roofLine(a,b,w,ink[1]);
+  roofLine([a[0]-.25,a[1]-.26*w],[b[0]-.25,b[1]-.26*w],Math.max(.8,w*.23),ink[2]);
+}
+function roofRope(a,b,turn=0) {
+  roofLine(a,b,3.2,'#281c1a');
+  roofLine(a,b,1.8,'#af7741');
+  ctx.save();ctx.setLineDash([1.3,2.3]);ctx.lineDashOffset=turn%3.6;
+  roofLine([a[0],a[1]-.5],[b[0],b[1]-.5],.8,'#ffe19a');ctx.restore();
+}
+function roofShadow(x,y,w,h) {
+  ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);
+  ctx.fillStyle='#17131e8f';ctx.fill();
+}
+function roofPin(x,y,r=1.6){
+  circle(x,y,r+.5,'#271e22');circle(x,y,r*.79,'#b58144');
+  rect(x-r*.46,y-r*.6,r*.82,r*.63,'#ffe9aa');
+}
+// An open, iron-bound hatch, with the steps receding into the keep.
+function drawRoofHatch(){
+  ctx.save();ctx.translate(664,492);
+  roofShadow(3,6,29,15);
+  polygon([[-23,-10],[22,-10],[26,16],[-23,16]],'#211820');
+  polygon([[-20,-8],[20,-8],[23,13],[-20,13]],'#130f17');
+  polygon([[-20,-8],[-13,-8],[-15,13],[-21,13]],'#382620');
+  polygon([[19,-8],[12,-8],[14,13],[23,13]],'#4d3021');
+  for(let j=0;j<5;j++){
+    const w=12+j*.95,y=-7+j*4;
+    const colours=['#39211c','#59341e','#744329','#92572c','#aa713a'];
+    rect(-w,y,2*w,3.8,'#23191b');
+    rect(-w,y,2*w,1.9,colours[j]);rect(-w+1,y,2*w-2,.7,j>1?'#d69451':'#92542b');
+  }
+  const glow=ctx.createRadialGradient(-12,-6,0,-12,-6,27);
+  glow.addColorStop(0,'#ffaa42a3');glow.addColorStop(1,'#ff651400');
+  rect(-23,-26,46,39,glow);
+  for(const side of [-1,1]){
+    roofBeam([side*21,-9],[side*23,13],3.6);
+    roofLine([side*15,-6],[side*18,12],2,'#352327');
+    roofLine([side*15,-6],[side*18,12],.8,'#c78a49');
+  }
+  // Propped-up leaf with a diagonal batten and two iron strap hinges.
+  ctx.save();ctx.translate(0,-9);ctx.transform(1,0,.12,1,0,0);
+  rect(-22,-27,45,28,'#23191d');
+  for(let i=0;i<7;i++){
+    const dx=-20.5+i*6;
+    rect(dx,-25,5.65,24,['#80502e','#925d34','#77482d'][i%3]);
+    rect(dx,-25,1,24,'#b57b44');
+    rect(dx+2+i%3,-23+2*(i%4),.7,6+(i*3)%10,'#58311f');
+  }
+  roofBeam([-17,-3],[16,-22],2.5);
+  rect(-21,-26,43,1.4,'#d8a063');
+  for(const x of [-16,16]){
+    rect(x-2,-24,4.5,25,'#2b2325');rect(x-1.3,-23,2.7,23,'#554b48');
+    rect(x-1.3,-22,.8,21,'#989089');
+    for(const y of [-21,-6])roofPin(x,y,1.05);
+    roofBeam([x-2.5,0],[x+2.5,0],2.35,true);
+  }
+  rect(-3,-24,6,5,'#2a2328');circle(0,-18,3.5,'#261c1c');circle(0,-18,2.6,'#d6a763');
+  circle(0,-18,1.6,'#56331e');roofPin(0,-21,1.45);
+  ctx.restore();
+  roofBeam([23,6],[20,-27],1.45,true);
+  // A caged oil lamp lights the hatch even when no fire pot is selected.
+  rect(-23,-19,6,10,'#25191c');rect(-22,-18,4,7,'#ffaf44');rect(-21,-16,2,5,'#fff4b7');
+  rect(-24,-20,8,1.8,'#281f22');rect(-24,-11,8,2,'#2d1e20');
+  roofLine([-23,-14],[-17,-14],.8,'#83451f');
+  ctx.restore();
+}
+function hatchSill(){
+  roofBeam([641,506],[687,506],3.8);
+  for(const x of [643,685])roofPin(x,506,1.5);
+}
+const clayPot={
+  edge:'#291720',shade:'#92391f',body:'#d65e28',light:'#ed8334',neck:'#452122',
+  lip:'#311a21',rim:'#ffb252',tie:'#64291c',cord:'#ffcd81',glint:'#ffd796'
+};
+const greyPot={
+  edge:'#191a1e',shade:'#56585c',body:'#86898c',light:'#a1a4a7',neck:'#35363a',
+  lip:'#232428',rim:'#c6c8cb',tie:'#3b3c40',cord:'#d8d9da',glint:'#d9dadc'
+};
+function ball(x,y,r,fire,lit=true,paint=clayPot) {
+  ctx.save();ctx.translate(x,y);ctx.scale(r/7,r/7);
+  if(fire){
+    if(lit) {
+      const glow=ctx.createRadialGradient(0,-9,1,0,-9,18);
+      glow.addColorStop(0,'#ff973879');glow.addColorStop(1,'#ff520000');
+      circle(0,-9,18,glow);
+    }
+    circle(0,0,8,paint.edge);circle(0,-.3,6.8,paint.shade);
+    circle(-1.1,-1.2,5.6,paint.body);circle(-2,-2,3.6,paint.light);
+    rect(-3.8,-9,7.6,4.5,paint.neck);rect(-4.75,-9.5,9.5,2.6,paint.lip);
+    rect(-3.8,-9.1,7.5,1.3,paint.rim);
+    for(const side of [-1,1]){
+      roofLine([side*-5,-3.2],[side*5,4.3],2,paint.tie);
+      roofLine([side*-5,-3.6],[side*5,3.9],.9,paint.cord);
+    }
+    rect(-4,-4.6,2,1.5,paint.glint);
+    if(lit)drawTowerFlame(.6,-7.5,14,3);
+  }else{
+    circle(0,.5,8,'#211c28');circle(0,0,6.85,'#5b5765');
+    circle(-.8,-1.2,5.9,'#908891');
+    polygon([[-5,-2],[-4,-4],[-1,-6],[3,-5],[4,-2],[1,0],[-4,0]],'#bdb09e');
+    rect(-3.6,-4.8,3.6,1.5,'#f4e4c7');rect(2,2,1.6,1,'#615665');
+    rect(-3,1,1,.9,'#75666d');
+  }
+  ctx.restore();
+}
+// Split the character at the belt. The feet plant independently while the
+// elbows follow the grips or cradle a round between the two palms.
+function drawArtillerist(x,y,face,id,pose={}) {
+  const {step=0,bend=0,lean=0,hands=null,breath=0}=pose;
+  ctx.save();ctx.translate(x,y);ctx.scale(face,1);
+  const dip=bend+Math.abs(step)*1.15+breath;
+  const hip=[-lean*.09,-15+dip*.63],neck=[1.5+lean,-27.2+dip];
+  const dark='#261c24';
+  const link=(a,b,w,mid,shine)=>{
+    roofLine(a,b,w+1.7,dark);roofLine(a,b,w,mid);
+    roofLine([a[0]-.65,a[1]-.8],[b[0]-.65,b[1]-.8],w*.34,shine);
+  };
+  for(const side of [1,-1]){
+    const z=step*side,foot=[side*4.4+z*5.7,-2-Math.max(0,-z)*2.4];
+    const knee=[(foot[0]+hip[0])*.5+2.05+bend*.38,-8.8+dip*.39-Math.max(0,-z)];
+    link([hip[0]+side*2,hip[1]],knee,4.6,'#66544a','#ae8b67');
+    link(knee,foot,3.7,'#59342b','#a2643d');
+    roofLine([foot[0]-1,foot[1]+.35],[foot[0]+3.7,foot[1]+.55],3.5,dark);
+    rect(foot[0]-1.55,foot[1]-.8,5,1.8,'#8a4a2a');
+    rect(foot[0]+1,foot[1]-.9,2.3,.85,'#d0945d');
+  }
+  function arm(near){
+    const a=[neck[0]+(near?-4:3),neck[1]+2.6];
+    const tip=hands?hands[near?0:1]:[near?1:9,-14+dip*.55];
+    const dx=tip[0]-a[0],dy=tip[1]-a[1],d=Math.max(.1,Math.hypot(dx,dy));
+    const reach=Math.min(6.7,Math.sqrt(Math.max(1.7,8.5*8.5-d*d*.25)));
+    const elbow=[a[0]+dx*.46-dy*reach/d,a[1]+dy*.46+dx*reach/d];
+    link(a,elbow,4.6,near?'#b69369':'#825637',near?'#ffdc9b':'#c09259');
+    link(elbow,tip,3.4,near?'#b86f46':'#8c4f34','#f1b776');
+    rect(elbow[0]-1.85,elbow[1]-1.5,3.8,2.4,'#d8b17c');
+    const cuff=[lerp(elbow[0],tip[0],.65),lerp(elbow[1],tip[1],.65)];
+    roofLine([cuff[0]-1.9*(tip[1]-elbow[1])/8,cuff[1]+1.9*(tip[0]-elbow[0])/8],
+      [cuff[0]+1.9*(tip[1]-elbow[1])/8,cuff[1]-1.9*(tip[0]-elbow[0])/8],1.6,'#5e3424');
+    circle(...tip,2.35,dark);circle(tip[0],tip[1]-.2,1.75,'#ba7448');
+    rect(tip[0]-1.15,tip[1]-1.4,2.25,1.1,'#ffd398');
+  }
+  arm(false);
+  const [hx,hy]=hip,[nx,ny]=neck;
+  polygon([[hx-7,hy+3],[nx-6,ny+1],[nx-3,ny-2],[nx+5,ny-1],[nx+6,ny+6],[hx+6,hy+3]],dark);
+  polygon([[hx-5.5,hy+2],[nx-5,ny+1],[nx+1,ny],[nx+5,ny+3],[hx+4.5,hy+2]],'#2d555d');
+  polygon([[hx-2.5,hy],[nx-3,ny+1],[nx+3,ny+3],[hx+2,hy]],'#407981');
+  roofLine([nx-1,ny+1],[hx+4,hy-1],2.6,'#532f24');
+  roofLine([nx-.6,ny+1],[hx+4,hy-1],1,'#d89250');
+  polygon([[hx-5.5,hy],[hx+5,hy],[hx+4,hy+4],[hx-6.6,hy+3]],'#1d363e');
+  polygon([[hx-4.6,hy],[hx+3,hy],[hx+1.6,hy+3],[hx-5.5,hy+2]],'#44777a');
+  roofLine([hx-4.5,hy-1.5],[hx+4.4,hy-.65],3,'#382328');
+  roofLine([hx-4.5,hy-2.1],[hx+4.4,hy-1.25],.9,'#9f6941');
+  rect(hx+1,hy-2,2.5,2.2,'#e4b365');rect(hx+1.7,hy-1.5,1,1,'#743d27');
+  ctx.save();ctx.translate(nx,ny);ctx.rotate(.035*lean+.025*bend);
+  // Use the keep's own head sprites and their original pixel outlines.
+  const [kind,u,v,w,h]=[['mason',24,0,16,15],['stoneCarrier',32,0,16,15],['bearerLead',23,0,16,15],['bearer',24,0,16,15]][id];
+  const f=artManifest.frames[kind].idle,cols=artManifest.frameColumns,size=artManifest.frameSize;
+  if(illustratedArt.figures){
+    ctx.drawImage(illustratedArt.figures,f%cols*size+u,Math.floor(f/cols)*size+v,w,h,-5.5,-12.4,13.6,13.3);
+  }else{
+    circle(1,-5,6,dark);circle(1,-5,5,'#ca8551');rect(-5,-10,12,4,'#936235');rect(3,-6,1.5,1.5,dark);
+  }
+  roofLine([-3,0],[2,2],2.6,'#6c3026');roofLine([-3,-.5],[1,1],1.2,'#e09549');
+  ctx.restore();
+  arm(true);
+  ctx.restore();
+}
+// Native sprite heads, articulated arms and a single projected pivot.
+// The renderer reads siege time and gun position. It never advances either.
+const roofCrew=(()=>{
+const phase=(t,a,b)=>ease((t-a)/(b-a)),tau=2*Math.PI,rad=Math.PI/180;
+const ink='#251a20',brass='#cd8639',glint='#ffd485';
+function oval(x,y,a,b,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,a,b,0,0,2*Math.PI);ctx.fill()}
+function stroke(points,fill,col=ink,w=.86) {
+  polygon(points,fill);
+  ctx.lineWidth=w;ctx.strokeStyle=col;ctx.lineJoin='round';ctx.stroke();
+}
+const line=roofLine;
+const bolt=(p,r=1.65)=>roofPin(...p,r);
+function boxbeam(a,b,w,metal=false,wood=0){
+ const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+ ctx.save();ctx.translate(...a);ctx.rotate(Math.atan2(dy,dx));
+ const woodCol=wood===1?['#dca058','#a76432','#623520']:wood===2?['#af783e','#774025','#4b2b21']:['#c78a49','#91502a','#593020'];
+ const colors=metal?['#ffe29b','#d99641','#834024']:woodCol;
+ const h=w/2;
+ ctx.fillStyle=ink;ctx.fillRect(-1,-h-1,len+2,w+2);
+ rect(0,-h,len,w,colors[1]);rect(0,-h,len,w*.24,colors[0]);rect(0,h-w*.18,len,w*.18,colors[2]);
+ if(!metal&&len>13){
+    for(let i=1;i<5;i++) {
+      const pos=len*(.05+.12*i);
+      rect(pos,((i*7)%5-2)*w/10,len*.23+1,.35,i%2?'#51231599':'#ffd68055')
+    }
+    rect(1,-h+.16,len*.64,.51,'#ffdb9570');
+ }
+ ctx.restore()
+}
+function shift(p,x,y){return [p[0]+x,p[1]+y]}
+function gear(x,y,r,n=10,spin=0){
+   ctx.save();ctx.translate(x,y);ctx.rotate(spin);
+   for(let j=0;j<n;j++){
+      rect(-1.45,-r-1.35,2.9,3,ink);rect(-1,-r-.9,2,2.2,brass);ctx.rotate(Math.PI*2/n)
+   }
+   circle(0,0,r,ink);circle(0,0,r-.65,brass);circle(0,0,r-1.45,'#60351e');
+   for(let i=0;i<3;i++){rect(-r+1.1,-.5,2*r-2.2,1,glint);ctx.rotate(Math.PI/3)}
+   bolt([0,0],r*.41);ctx.restore()
+}
+function disc(heading){
+ ctx.save();ctx.translate(507,495);
+ roofShadow(1,7,75,31);
+ for(const [r,dy,col] of [[71,7,ink],[70,5,'#5e3925'],[68,3,'#a86935'],[71,2,ink],[70,1,'#716267']])oval(0,dy,r,r*.42,col);
+ for(let i=0;i<17;i++){
+   const a=(i+.5)*Math.PI/17;
+   if(i%2===0)bolt([68*Math.cos(a),28.5*Math.sin(a)+5.7],1.22);
+ }
+ ctx.scale(1,.42);
+ for(let i=0;i<72;i++){
+   rect(-2.2,-72.8,4.4,5,ink);rect(-1.6,-72.1,3.2,4.5,'#847471');rect(-1.6,-72.1,3.2,1,'#c3a687');ctx.rotate(Math.PI/36)
+ }
+ ctx.rotate(heading-.74);
+ circle(0,0,69.9,ink);circle(0,0,68.6,'#5a4a44');circle(0,0,66.1,ink);circle(0,0,64.8,'#c98c46');
+ ctx.beginPath();ctx.arc(0,0,63.5,0,Math.PI*2);ctx.clip();
+ for(let i=0;i<14;i++){
+   let y=-66+i*10;
+   rect(-72,y,144,10,ink);rect(-72,y+.9,144,8.8,['#935629','#a45f31','#88502b','#955529'][i%4]);
+   rect(-72,y+1,144,.86,'#ce8743');
+   for(let j=0;j<11;j++){
+     rect(-68+artNoise(i,j)*123,y+2+6*artNoise(j,i),5+20*artNoise(i,j+4),.5, j%2?'#55271977':'#ffc37b4a')
+   }
+ }
+ ctx.restore();
+ for(let i=0;i<12;i++)bolt([507+61*Math.cos(i*Math.PI/6+heading-.74),495+25.62*Math.sin(i*Math.PI/6+heading-.74)],1.16);
+}
+const dock=90, strikeTime=releaseAt, picked=2.55, placed=8.56, supplied=7.17;
+const add=(a,x,y)=>[a[0]+x,a[1]+y];
+const mix=(a,b,k)=>[lerp(a[0],b[0],k),lerp(a[1],b[1],k)];
+function route(t,points){
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i];
+  if(t<=b[0])return mix(a.slice(1),b.slice(1),phase(t,a[0],b[0]));
+ }
+ return points.at(-1).slice(1);
+}
+function pose(t,aim){
+ const down=9,stop=94;
+ const fraction=clamp((t-.88)/6.54);
+ const w=fraction-Math.sin(tau*fraction)*.047;
+ const turn=6*tau*w;
+ const settles=Math.max(0,t-strikeTime);
+ const angle=t<strikeTime ? lerp(down,stop,(t/strikeTime)**1.72):
+    lerp(stop,down,w)-4.8*Math.abs(Math.sin(settles*23))*Math.exp(-settles*8)+.56*Math.sin(turn);
+ const heading=(aim+90)*rad;
+ const side=Math.sin(heading),foreshort=Math.cos(heading);
+ const p=(a,b,z=0)=>[507+(a-5)*foreshort-b*side,495+.407*((a-5)*side+b*foreshort)-z];
+ const arm=u=>p(u*Math.cos(angle*rad),0,11+u*Math.sin(angle*rad));
+ const cup=(u=0,b=0,h=0)=>{
+   const c=Math.cos(angle*rad),s=Math.sin(angle*rad);
+   return p((79+u)*c-h*s,b,11+(79+u)*s+h*c)
+ };
+ const far=foreshort>=0?-1:1;
+ return {p,angle,heading,side,foreshort,arm,cup,far,turn,t,aim,seat:cup(0,0,7.2)};
+}
+function joinMan(feet,handle,id,face,lean,bend,t,weight=1){
+ const dx=(handle[0]-feet[0])*face,dy=handle[1]-feet[1];
+ const hands=[[lerp(1,dx,weight),lerp(-14,dy,weight)],[lerp(9,dx+2.5,weight),lerp(-14,dy-.5,weight)]];
+ roofShadow(...feet,10,2.95);
+ drawArtillerist(...feet,face,id,{lean,bend,hands,breath:.38*Math.sin(t*2.5+id)});
+}
+function steer(p,heading,t){
+ // The aiming crank and the teeth move only when the turntable moves.
+ const spin=(heading-dock*rad)*8.5,a=p(2,-42,0);
+ const axle=add(a,0,-18.5);
+ const grip=add(axle,4.5*Math.sin(spin)+4,-5.1*Math.cos(spin));
+ roofShadow(...a,10,3.5);
+ boxbeam(add(a,-8,0),add(a,7,0),3.4);
+ boxbeam(add(a,-3,-1),add(axle,-3,-.2),3.2,true);
+ gear(...add(a,-5,-12),5.15,10,-spin*.7);
+ gear(...axle,3.52,7,spin);
+ roofBeam(axle,add(grip,-3,0),1.8,true);roofBeam(add(grip,-3,0),grip,1.9);
+ const feet=add(a,15,-4.8*Math.cos(heading));
+ joinMan(feet,grip,1,-1,1.8-.55*Math.cos(spin)-1.8*Math.sin(spin),1.9-1.6*Math.cos(spin),t);
+}
+function wind(p,turn,t){
+ const swivel=p(0,22,11),shaft=p(0,35,11),hub=p(0,35,19);
+ oval(...swivel,5.5,6.0,ink);circle(...swivel,4.9,'#ba8045');circle(...swivel,3.65,'#47372e');bolt(swivel,2.3);
+ roofBeam(swivel,shaft,3.1,true);
+ roofBeam(shaft,hub,4.6,true);
+ gear(...shaft,3.85,8,-turn);
+ gear(...hub,3.45,7,turn);
+ const a=turn+.77;
+ const tip=add(hub,4.5*Math.cos(a),6.1*Math.sin(a)),hand=add(tip,-5.5,1.3);
+ roofBeam(hub,tip,2.3,true);roofBeam(tip,hand,2.25);bolt(hub,2.06);bolt(tip,1.5);
+ const weight=phase(t,.4,.9)-phase(t,7.45,7.97);
+ const feet=add(shaft,-17,10.5+(shaft[1]-swivel[1])*.64);
+ joinMan(feet,hand,0,1,weight*(1.8+Math.sin(a)*1.55+1.85*Math.cos(a)),weight*(3.3+3.2*Math.sin(a)),t,weight);
+}
+function bowl(cup){
+ const rim=(radius,height)=>Array.from({length:28},(_,i)=>cup(radius*Math.cos(tau*i/28),radius*Math.sin(tau*i/28),height));
+ const upper=rim(9.4,1.5),bottom=rim(7.7,-3.4);
+ polygon(bottom,'#5b2e24');
+ for(let j=0;j<28;j++){
+  const n=(j+1)%28;
+  stroke([upper[j],upper[n],bottom[n],bottom[j]],['#9b5225','#b96e31','#8b4925'][j%3],'#412327',.55)
+ }
+ for(const i of [2,5,9,12])bolt(mix(upper[i],bottom[i],.49),.75);
+ stroke(upper,'#683422',ink,1.15);
+ stroke(rim(8.4,1.5),'#4a2421','#e6a054',1.25);
+}
+function machine(s,hot){
+ const {t,arm,p,cup,turn,heading,far,foreshort,side}=s;
+ const end=arm(79);
+ disc(heading);
+ if(far===-1)steer(p,heading,t);else wind(p,turn,t);
+ const rail=k=>{
+   boxbeam(p(-49,22*k,5),p(59,22*k,5),7.6,false,k<0?2:1);
+   for(const at of [-45,-14,33,55])bolt(p(at,22*k,5),1.35);
+ };
+ function post(k) {
+   boxbeam(p(-10,22*k,6),p(-10,22*k,64),7,false,k<0?0:1);
+   boxbeam(p(-46,22*k,8),p(-10,22*k,40),5.2);
+   boxbeam(p(-10,22*k,6),p(-10,22*k,12),8,true);
+   for(const z of [9,39,60])bolt(p(-10,22*k,z),z===60?2:1.45)
+ }
+ polygon([p(-53,-21,0),p(57,-21,0),p(60,25,0),p(-51,25,0)],'#25161b5c');
+ for(const at of [-43,51])boxbeam(p(at,-22,4),p(at,22,4),5.4,false,2)
+ rail(far);post(far);
+ // Single drum across the bottom of the frame.
+ boxbeam(p(0,-23,11),p(0,23,11),5.6,false,2);
+ for(const sign of [-1,1])for(let i=5;i<20;i+=2){
+   const pt=p(0,i*sign,11);line(shift(pt,-1.5,-4.2),shift(pt,1.6,3.3),3.3,'#452622');
+   line(shift(pt,-1.5,-4.2),shift(pt,1.6,3.3),1.9,'#d09453');
+   line(shift(pt,-1.45,-4),shift(pt,-.2,-1.1),1,'#ffe0a0');
+   const stripe=3*Math.sin(turn+i*.26);
+   line(shift(pt,stripe*.38-.52,stripe-1.0),shift(pt,stripe*.38+.2,stripe),1.05,'#81502a');
+ }
+ // The stop runs between the two uprights. The throwing arm swings on the low pivot.
+ boxbeam(p(-10,-25,60),p(-10,25,60),7.6,false,1);
+ boxbeam(p(-10,-5.5,60),p(-10,5.5,60),8.45,false,2);
+ for(const i of [-4,4])boxbeam(p(-10,i-1,60),p(-10,i+1,60),8.7,true);
+ for(const k of [-1,1])bolt(p(-10,22*k,60),1.7);
+ boxbeam(arm(0),arm(78),6.4,false,1);
+ for(const i of [6,61,69])boxbeam(arm(i),arm(i+2.7),7.35,true);
+ 
+ bowl(cup);
+ const near=-far;
+ rail(near);post(near);
+ if(hot!==null&&(t<strikeTime||t>=placed))ball(...s.seat,6.6,hot,true);
+ if(far===-1)wind(p,turn,t);else steer(p,heading,t);
+ const dt=t-strikeTime;
+ if(dt>=0&&dt<.23&&!reducedMotion?.matches){
+   ctx.save();ctx.globalAlpha=(1-dt/.23)**1.4;
+   for(let i=0;i<8;i++){
+     const a=i*tau/8+.4,u=4+dt*55,v=u+6.5;
+     const q=p(-6,0,60);
+     polygon([add(q,Math.cos(a-.21)*u,Math.sin(a-.21)*u),add(q,Math.cos(a+.21)*u,Math.sin(a+.21)*u),add(q,Math.cos(a)*v,Math.sin(a)*v)],i%2?'#e59844':'#ffeeae');
+   }
+   ctx.restore()
+ }
+}
+// Fixed stores and two independent trips.
+const pile=[585,531.5],jars=[572,538];
+function stores(t,hot,noSpare=false){
+ ctx.save();ctx.translate(-37,28);
+ const gap=t>=picked && t<supplied;
+ roofShadow(620,523,24,5.3);
+ for(let i=0;i<3;i++)ball(612+10.8*i,517.5,5.65,false);
+ for(let i=0;i<2;i++)ball(617.6+i*10.8,510.3,5.55,false);
+ if(!noSpare)ball(599,516.4,6.3,true,false);
+ if(hot||!gap)ball(622,503.5,6.15,false);
+ if(!hot||!gap)ball(609,510,6.2,true,false);
+ ctx.restore();
+}
+function rackFront(){
+ ctx.save();ctx.translate(-37,28);
+ roofBeam([591,523],[641,523],2.9);
+ for(const x of [592,607,640]){roofBeam([x,520],[x,525],2,true);roofPin(x,522,1.3)}
+ ctx.restore();
+}
+function walker(pos,id,face,step,bend,payload,lean=1.5,lit=false,reach=null){
+ const [x,y]=pos;
+ const grip=[[.5+step*5,-14+bend],[9-step*3.5,-14+bend]];
+ const target=payload||reach;
+ if(target){
+   const dx=face*(target[0]-x),dy=target[1]-y;
+   const weight=payload?1:reach[2];
+   grip[0]=mix(grip[0],[dx-3.4,dy+3.3],weight);
+   grip[1]=mix(grip[1],[dx+3.5,dy+2.2],weight);
+ }
+ drawArtillerist(x,y,face,id,{step,lean,bend,hands:grip,breath:.35*Math.sin(game.siegeTime*2.9+id)});
+ if(payload){
+   const [a,b,hot]=payload;
+   ball(a,b,6.58,hot,lit);
+   line([a-face*5.9,b+2.4],[a-face*2.7,b+5],3.3,'#4a2522');
+   line([a-face*5.9,b+2.4],[a-face*2.7,b+5],1.65,'#fabe81');
+ }
+}
+function stride(t,path){
+ const [x,y]=route(t,path),[a,b]=route(t+.06,path);
+ return Math.sin(t*11)*clamp(Math.hypot(a-x,b-y)/1.2)
+}
+function runner(t,hot){
+ const slot=hot?jars:pile;
+ const path=[[0,626,519],[.5,626,519],[1.35,649,509],[2.7,656,494],[3.24,656,494],[4.6,648,509],[5.65,626,520],[6.72,slot[0]+13,slot[1]+10],[7.41,slot[0]+13,slot[1]+10],[9.42,626,519],[10,626,519]];
+ const sunk=phase(t,1.35,2.7)-phase(t,3.24,4.60);
+ const [x,y]=route(t,path),foot=y+59*sunk;
+ const step=stride(t,path);
+ const drop=phase(t,6.74,supplied);
+ const lean=phase(t,6.6,7.12)-phase(t,7.22,7.71);
+ const payload=t>3.24&&t<supplied?[...mix([x-12.8,foot-19+Math.abs(step)],slot,drop),hot]:null;
+ const face=t<.5||t>9.42||t>3.24&&t<7.41?-1:1;
+ if(!sunk)roofShadow(x,y,10.2,2.88);
+ ctx.save();
+ if(sunk>0){ctx.beginPath();ctx.rect(626,422,47,92);ctx.clip()}
+ if(sunk<1)walker([x,foot],3,face,step,lean*6+sunk*2,payload,1.7+lean*2.7,false,t>=supplied?[...slot,1-phase(t,supplied,7.41)]:null);
+ ctx.restore()
+}
+function loader(t,hot,seat){
+ const slot=hot?jars:pile;
+ const pickX=slot[0]-12.7;
+ const path=[[0,527,551],[1.26,527,551],[2.15,pickX,slot[1]+13],[2.93,pickX,slot[1]+13],[4.29,532,551],[6.72,532,551],[7.94,523,525],[8.65,523,525],[9.52,527,551],[10,527,551]];
+ const [x,y]=route(t,path);
+ const step=stride(t,path);
+ const lean=phase(t,2.06,picked)-phase(t,picked,3);
+ let cargo=null;
+ if(t>=picked&&t<placed){
+    const lift=phase(t,picked,2.98),swing=phase(t,2.95,3.47);
+    const hand=[x+13*(1-2*swing),y-19+Math.abs(step)+Math.sin(t*4)*.45];
+    const reach=phase(t,7.61,8.30);
+    const end=add(seat,0,-2.5+2.5*phase(t,8.30,placed));
+    const orb=mix(mix(slot,hand,lift),end,reach);
+    cargo=[...orb,hot];
+ }
+ const face=t<3.2||t>8.99?1:-1;
+ const reach=t<picked ? [...slot,phase(t,2.04,picked)] : [...seat,1-phase(t,placed,8.87)];
+ const stretch=phase(t,7.63,8.26)-phase(t,8.57,8.94);
+ roofShadow(x,y,10.4,3.2);
+ walker([x,y],2,face,step,lean*6+stretch*.45,cargo,1.2+lean*2.6+stretch*1.53,hot&&t>=8.47,reach);
+}
+// A late order swaps a seated stone for a fire pot at the same loading station.
+// One pass of the loader, without rewinding the arm or restarting the timer.
+function exchangeRound(k,seat){
+ const path=[[0,527,551],[.155,523,525],[.21,523,525],[.39,543,548],
+  [.49,549,554],[.56,549,554],[.79,523,525],[.87,523,525],[1,527,551]];
+ const feet=route(k,path),[x,y]=feet;
+ const step=Math.sin(31*k)*clamp(Math.hypot(...add(route(k+.01,path),-x,-y))/2.2);
+ const grip=[x-13,y-18],spare=[562,544.4];
+ const side=k>=.39&&k<.63?1:-1;
+ const dip=phase(k,.4,.49)-phase(k,.55,.63);
+ let load=null,reach=null;
+ if(k<.17)reach=[...seat,phase(k,.02,.17)];
+ else if(k<.37){
+   const st=mix(seat,grip,phase(k,.17,.29));
+   load=[...mix(st,[538,545],phase(k,.29,.37)),false];
+ }else{
+   const roll=phase(k,.37,.67);
+   if(roll<1)ball(538+64*roll,545-4*Math.sin(Math.PI*roll),6.6,false);
+   if(k<.51)reach=[...spare,phase(k,.41,.51)];
+   else if(k<.86){
+     const hand=[x+13*(1-2*phase(k,.56,.70)),y-18];
+     const target=mix(spare,hand,phase(k,.51,.62));
+     load=[...mix(target,seat,phase(k,.69,.86)),true];
+   }else reach=[...seat,1-phase(k,.86,.94)];
+ }
+ roofShadow(x,y,10.2,3);
+ walker(feet,2,side,step,6*dip,load,2.1+dip*2.3,k>.835,reach);
+}
+function releasePoint(x){
+  const [px,py]=pose(strikeTime,gunAngle(x)).seat;
+  return [roofMount.x+roofMount.scale*(px-507),roofMount.y+roofMount.scale*(py-495)];
+}
+function paint(){
+  const age=cycleAge();
+  // Keep the actual release frame, then compress the return choreography
+  // so even the longest traverse fits inside the ten-second cooldown.
+  const crewTime=crewClock(age);
+  const t=reducedMotion?.matches?(age<releaseAt?0:age<6.25 ? .88:age<crewClearAt?7.43:10):crewTime;
+  const s=pose(t,gunAngle(sightline().x));
+  const swapping=!!game.roundChange;
+  const hot=!!game.pitchLoaded&&!swapping;
+  const change=swapping&&game.roundChange.elapsed>0;
+  let k=change?clamp(game.roundChange.elapsed/swapSeconds):0;
+  if(reducedMotion?.matches)k=k<.7?0:1;
+  ctx.save();
+  ctx.translate(roofMount.x,roofMount.y);
+  ctx.scale(roofMount.scale,roofMount.scale);
+  ctx.translate(-507,-495);
+  ctx.save();ctx.translate(-14,8);drawRoofHatch();ctx.restore();
+  if(t>4.60){ctx.save();ctx.translate(-14,8);hatchSill();ctx.restore()}
+  if(t<5.9||t>=8.63)runner(t,hot);
+  if(t<=4.6){ctx.save();ctx.translate(-14,8);hatchSill();ctx.restore()}
+  stores(t,hot,k>=.51);
+  if(t>=5.9&&t<8.63)runner(t,hot);
+  const seated=change?(k<.17?false:k<.86?null:true):age<releaseAt?!!game.shot?.pitch:hot;
+  machine(s,seated);
+  if(change)exchangeRound(k,s.seat);
+  else loader(t,hot,s.seat);
+  rackFront();
+  ctx.restore();
+}
+return {paint,releasePoint};
+})();
+function drawKeepCatapult(){roofCrew.paint()}
+// Clip the footprint and effects in field coordinates, before translating to
+// the landing spot. The projectile itself still flies over the keep and wall.
+function clipOuterField(){
+  ctx.beginPath();ctx.rect(0,0,fieldWidth,fireLimit());ctx.clip();
+}
+function drawPitchPool(fire){
+  ctx.save();clipOuterField();ctx.translate(fire.x,fire.y);
+  ctx.globalAlpha=clamp((5-(game.siegeTime-fire.at))*2)*.9;
+  const glow=ctx.createRadialGradient(0,0,4,0,0,pitchRadius);
+  glow.addColorStop(0,'#df60165c');glow.addColorStop(.75,'#e5551057');glow.addColorStop(1,'#ed77220a');
+  circle(0,0,pitchRadius,glow);
+  for(let i=0;i<23;i++){
+    const a=i*2.397,r=Math.sqrt((i+.5)/23)*pitchRadius;
+    drawTowerFlame(Math.cos(a)*r,Math.sin(a)*r+7,14+artNoise(i,15)*13,i);
+  }
+  ctx.restore();
+}
+// A white open centre keeps small moving units visible. The dashed gold rim
+// tracks actual traverse. A complete green rim means the shot can go now.
+// The preview follows the same siege clock as loading, including a late
+// swap at the central loading position. It never advances the simulation.
+function sightRound(goal){
+  const now=game.siegeTime,shot=game.shot;
+  const throwing=shot && !game.fireOrder && samePlace(shot,goal) && now-shot.start<releaseAt;
+  const fire=throwing?!!shot.pitch:!!game.pitchLoaded;
+  let left=Math.max(0,(game.nextShot??now)-now);
+  let span=reloadTime;
+  if(game.roundChange){
+    const gun=sightline(),home={x:fieldCenter,y:gun.y},motion=gun.travel;
+    const turn=samePlace(motion,home)?motion.duration-motion.elapsed:travelSeconds(gun,home);
+    const exchange=Math.max(0,crewClearAt-cycleAge(),turn)+swapSeconds-game.roundChange.elapsed;
+    left=Math.max(left,exchange);
+    const start=game.pitchOrderedAt??now;
+    span=left+now-(start<game.nextShot?game.nextShot-reloadTime:start);
+  }
+  const ready=loaded();
+  const progress=ready?1:clamp(1-left/Math.max(.001,span));
+  return {fire,ready,progress,seconds:ready?0:Math.max(1,Math.ceil(left-1e-8)),
+    potAvailable:orderAvailable('pitch'),potProgress:supplyProgress()};
+}
+// Keep the target itself open. The lock, ammunition and countdown share
+// one marker that stays on-screen at the edges and moves with the order.
+function drawSightRound(p,locked,round){
+  const {fire,ready,seconds}=round;
+  const count=seconds?seconds+'s':'';
+  const size=Math.min(1.9,Math.max(1,760/(canvas.clientWidth||fieldWidth)));
+  const lockSpace=locked?15:0, timeSpace=count?(seconds>=10?26:19):0;
+  const half=(28+lockSpace+timeSpace)/2;
+  const margin=(half+2)*size;
+  let x=Math.max(margin,Math.min(fieldWidth-margin,p.x));
+  const offset=21+13*size;
+  const below=p.y<offset+15*size || (Math.abs(x-fieldCenter)<240 && p.y<offset+53*size);
+  let y=p.y+(below?offset:-offset);
+  if(size>1.12){
+    // On a phone, leave the small ring unobstructed by moving the marker
+    // to its side. Prefer the side opposite the moving turntable sight.
+    const gap=(fire?pitchRadius:stoneRadius)+8+margin;
+    const space=gap+margin+31*size;
+    const roomLeft=p.x>=space,roomRight=p.x<=fieldWidth-space;
+    const onLeft=roomLeft&&(!roomRight||sightline().x>p.x);
+    x=p.x+(onLeft?-gap:gap);
+    y=Math.min(fireLimit()-15*size,Math.max(15*size,p.y));
+    if(y<65*size&&Math.abs(x-fieldCenter)<270)y=65*size;
+  }
+  const colour=fire?'#ffad5c':'#ded8c8';
+  ctx.save();
+  ctx.translate(x,y);ctx.scale(size,size);
+  ctx.beginPath();
+  ctx.arc(half-12,0,12,-Math.PI/2,Math.PI/2);
+  ctx.arc(12-half,0,12,Math.PI/2,Math.PI*1.5);
+  ctx.closePath();
+  ctx.strokeStyle='#1d1319';ctx.lineWidth=4;ctx.stroke();
+  ctx.fillStyle=fire?'#351d18':'#211f26';ctx.fill();
+  ctx.strokeStyle=colour;ctx.lineWidth=1.4;ctx.stroke();
+  if(locked){
+    const u=11-half;
+    ctx.beginPath();ctx.arc(u,-1.5,3.5,Math.PI,2*Math.PI);
+    ctx.strokeStyle='#ffe6aa';ctx.lineWidth=2;ctx.stroke();
+    rect(u-5,-1.8,10,7.5,'#ffe6aa');circle(u,1.3,1.35,'#422814');
+  }
+  const center=14-half+lockSpace;
+  if(fire){
+    // Keep the same bound clay pot as the one carried up from the keep.
+    ball(center,1.7,7.7,true,false);
+    if(ready)drawTowerFlame(center+.5,-6.8,10,3);
+  }else ball(center,-.5,9.55,false);
+  if(count){
+    ctx.font='bold 14px system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='#fff1cf';ctx.fillText(count,center+11.5+timeSpace/2,0,timeSpace+1);
+  }
+  ctx.restore();
+  drawPotOffer(p,x,y,margin,size,round);
+}
+// The small ring tracks time. Only the coloured pot and plus mean
+// a new order is possible, even when the supply timer has finished.
+function drawPotOffer(p,x,y,margin,size,{potAvailable,potProgress}){
+  const scale=size>1.12?size:1;
+  // On small screens the ammunition label sits outside the radius.
+  // Put the offer alongside it so the reload arc remains visible.
+  let side,cx,cy;
+  if(size>1.12){
+    side=x<p.x?-1:1;
+    cx=x+side*(margin+15*scale);
+    cy=Math.max(15.5*size,y);
+  }else{
+    side=p.x+Math.max(49,margin+31)>fieldWidth?-1:1;
+    cx=p.x+side*32.5;
+    cy=Math.min(fireLimit()-13,Math.max(16,p.y));
+    // At the corners the clamped lock and timer can extend past the cross.
+    if(Math.abs(cy-y)<31 && Math.abs(cx-x)<margin+14)cx=x+side*(margin+15);
+  }
+  ctx.save();
+  ctx.translate(cx,cy);ctx.scale(scale,scale);
+  circle(0,0,12.6,'#19161b');
+  const green='#94fa93';
+  circle(0,0,11.6,potProgress>=1?green:'#56585f');
+  circle(0,0,9.3,potAvailable?'#1b3326':'#25262a');
+  if(potProgress>0&&potProgress<1){
+    const start=-Math.PI/2;
+    ctx.beginPath();
+    ctx.arc(0,0,10.45,start,start+Math.PI*2*potProgress);
+    ctx.lineWidth=2.3;ctx.lineCap='butt';ctx.strokeStyle=green;ctx.stroke();
+  }
+  ball(0,.9,7.1,true,false,potAvailable?clayPot:greyPot);
+  if(potAvailable){
+    const u=side*7.2,v=-8.2;
+    circle(u,v,7.05,'#18221a');
+    circle(u,v,5.9,'#a6ff9d');
+    rect(u-3.8,v-1,7.6,2,'#154429');
+    rect(u-1,v-3.8,2,7.6,'#154429');
+  }
+  ctx.restore();
+}
+function drawTargetCross(p,locked,round){
+  ctx.save();ctx.translate(p.x,p.y);
+  ctx.lineCap='round';
+  ctx.beginPath();
+  for(const side of [-1,1]){
+    ctx.moveTo(side*4,0);ctx.lineTo(side*16,0);
+    ctx.moveTo(0,side*4);ctx.lineTo(0,side*16);
+    if(locked)for(const top of [-1,1]){
+      ctx.moveTo(side*9,top*18);ctx.lineTo(side*18,top*18);ctx.lineTo(side*18,top*9);
+    }
+  }
+  ctx.strokeStyle='#1b1316e8';ctx.lineWidth=5;ctx.stroke();
+  ctx.strokeStyle='#fff';ctx.lineWidth=2.25;ctx.stroke();
+  ctx.restore();
+  drawSightRound(p,locked,round);
+}
+// Advance across the visible circumference only. Each clockwise quarter
+// can lose a piece to either adjacent field edge, including at corners.
+function reloadArcEnd(p,r,fraction){
+  const q=Math.PI/2;
+  const edges=[p.y,fieldWidth-p.x,fireLimit()-p.y,p.x];
+  if(edges.every(d=>d>=r))return -q+4*q*fraction;
+  const inset=edges.map(d=>Math.acos(clamp(d/r)));
+  const length=inset.map((a,i)=>Math.max(0,q-a-inset[(i+1)%4]));
+  let remaining=length.reduce((sum,n)=>sum+n,0)*fraction;
+  for(let i=0;i<4;i++){
+    if(length[i]>0&&remaining<=length[i]+1e-9)return (i-1)*q+inset[i]+remaining;
+    remaining-=length[i];
+  }
+  return 3*q;
+}
+function drawRange(p,r,aligned,alpha=1,progress=1){
+  ctx.save();clipOuterField();ctx.translate(p.x,p.y);
+  ctx.globalAlpha=alpha;
+  const loading=progress<1;
+  const tone=aligned?'#99ff9d':'#ffd473';
+  ctx.beginPath();ctx.arc(0,0,r,0,2*Math.PI);
+  ctx.fillStyle=aligned?'#64ee7921':'#e9a72c13';ctx.fill();
+  if(loading){
+    // The outer edge is the blast radius. The bright arc advances clockwise
+    // from twelve o'clock, leaving the unfilled portion visible as a track.
+    ctx.strokeStyle='#21171bd9';ctx.lineWidth=5.6;ctx.stroke();
+    ctx.strokeStyle='#d2c5aa72';ctx.lineWidth=2;ctx.stroke();
+    if(progress>0){
+      const start=-Math.PI/2,end=reloadArcEnd(p,r,progress);
+      ctx.beginPath();ctx.arc(0,0,r,start,end);
+      ctx.strokeStyle='#ffca64';ctx.lineWidth=3.4;ctx.stroke();
+      const x=r*Math.cos(end),y=r*Math.sin(end);
+      circle(x,y,4.2,'#331e13');circle(x,y,3.05,'#fff3bc');
+    }
+  }else{
+    if(!aligned)ctx.setLineDash([8,5]);
+    ctx.lineWidth=4.2;ctx.strokeStyle='#261b19bd';ctx.stroke();
+    ctx.lineWidth=2.3;ctx.strokeStyle=tone;ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.beginPath();
+  for(const side of [-1,1]){
+    ctx.moveTo(0,side*(r-9));ctx.lineTo(0,side*(r+5));
+    ctx.moveTo(side*(r-9),0);ctx.lineTo(side*(r+5),0);
+  }
+  ctx.lineCap='round';ctx.lineWidth=5;ctx.strokeStyle='#25171acc';ctx.stroke();
+  ctx.lineWidth=2.6;ctx.strokeStyle=loading?'#f5d59d':tone;ctx.stroke();
+  if(!aligned){circle(0,0,3.4,'#22190e');circle(0,0,2.2,tone)}
+  ctx.restore();
+}
+function drawAimAndShot(){
+  if(game.wall<=0)return;
+  const t=game.siegeTime,goal=game.fireOrder||aimPoint;
+  const gun=sightline(),shot=game.shot;
+  if(shot){
+    const age=t-shot.start;
+    if(!goal&&age<.5)drawRange(shot,shot.radius,true,clamp((.5-age)/.26));
+    if(age>=releaseAt){
+      const p=clamp((age-releaseAt)/(shot.duration-releaseAt));
+      const [ox,oy]=roofCrew.releasePoint(shot.x);
+      const dx=shot.x-ox,dy=shot.y-oy;
+      const x=ox+dx*p,y=oy+dy*p;
+      const height=reducedMotion?.matches?0:4*p*(1-p)*Math.min(128,62+Math.hypot(dx,dy)*.13);
+      ctx.save();ctx.globalAlpha=.4;circle(x,y+27*(1-p),6-3*Math.sin(Math.PI*p),'#201a22');ctx.restore();
+      ball(x,y-height,6.25+2*Math.sin(Math.PI*p),shot.pitch);
+    }
+  }
+  const impact=game.impact;
+  if(impact && t-impact.at<.56){
+    const p=clamp((t-impact.at)/.56);
+    ctx.save();clipOuterField();ctx.translate(impact.x,impact.y);
+    ctx.globalAlpha=(1-p)*.8;
+    const size=impact.pitch?pitchRadius:stoneRadius;
+    const colour=impact.pitch?'#ffb757':'#f5d39d';
+    ctx.lineWidth=2.6*(1-p);ctx.strokeStyle=colour;
+    ctx.beginPath();ctx.arc(0,0,size*(1-(1-p)**3),0,Math.PI*2);ctx.stroke();
+    if(!reducedMotion?.matches)for(let i=0;i<19;i++){
+      const a=i*2.4,r=size*(.4+artNoise(i,4)*.75)*p;
+      const px=Math.cos(a)*r,py=Math.sin(a)*r;
+      ctx.globalAlpha=(1-p)**2*.48;
+      circle(px,py,6+p*13,colour);
+      ctx.globalAlpha=1-p;
+      rect(px,py-70*p*(1-p),3+i%3,3+i%2,i%2?'#473032':colour);
+    }
+    ctx.restore();
+  }
+  if(goal){
+    const round=sightRound(goal);
+    drawRange(gun,round.fire?pitchRadius:stoneRadius,round.ready&&samePlace(gun,goal),1,round.progress);
+    drawTargetCross(goal,!!game.fireOrder,round);
+  }
+}
+
 let last, lastUi, lastSave, lastPaintedTime;
 let simulationDebt = 0;
 let started = false;
@@ -9155,7 +10514,7 @@ document.addEventListener('visibilitychange', () => {
   if (!started || game.wall <= 0) return;
   simulationDebt = 0;
   if (document.hidden) { save(); return; }
-  if (game.wall > 0) game.gold += awayGold(game.siegeTime,game.savedAt);
+  
   save();
   update();
 });
